@@ -171,14 +171,29 @@ window.WJUI = (function () {
   /* ---------------- 首页 ---------------- */
 
   function home(state) {
-    /* 首页只做一件事：把「这个 App 能做什么」摆清楚，点一下就进。
-       热榜、作品库都走底部导航，不在首页铺内容。 */
-    var h = '<div class="hero">';
-    h += '<div class="hero-row"><i class="dot pulse"></i>' +
-      '<span class="eyebrow">文匠 · 二创工作台</span></div>';
-    h += '<h1 class="h1">把一条链接<br>写成<em>你的</em>稿</h1>';
-    h += '<p class="lead">粘一条链接，选一种语气，拿到可以直接发布的成稿。原文、观点、配图，一次给全。</p>';
+    /* 首页只做一件事：说清能干什么，一处主入口 + 四个次入口。
+       额度与作品数放进右侧材质面板，省掉一块纯装饰卡片。 */
+    var left = Math.max(0, state.quota.total - state.quota.used);
+    var h = '<section class="hero">';
+    h += '<div class="hero-copy">';
+    h += '<div class="hero-row"><i class="dot pulse"></i><span class="eyebrow">本地运行 · 无需登录</span></div>';
+    h += '<h1>把一条链接<br>写成<em>你的</em>稿</h1>';
+    h += '<p class="lead">粘一条链接，选一种语气，拿到能直接发布的成稿。原文、观点、原帖配图，一次给全。</p>';
     h += '</div>';
+
+    h += '<aside class="hero-panel" aria-label="今日状态">';
+    h += '<div class="hp-row"><span class="hp-k">今日额度</span><span class="hp-v">' + left +
+      '<small>/ ' + state.quota.total + '</small></span></div>';
+    h += '<div class="hp-split"></div>';
+    h += '<div class="hp-row"><span class="hp-k">已存作品</span><span class="hp-v">' + state.works.length +
+      '<small>篇</small></span></div>';
+    h += '<div class="hp-split"></div>';
+    h += '<button class="btn btn-primary btn-block" data-act="start" data-mode="link">' + ic('link', 16) + ' 粘贴链接开始</button>';
+    h += '<button class="mini-btn" style="width:100%;justify-content:center" data-act="tab" data-tab="rank">' +
+      ic('fire', 13) + ' 看实时热榜</button>';
+    h += '<p class="hp-note">解析失败也可以直接粘全文，改写效果一样。所有内容只存在这台设备。</p>';
+    h += '</aside>';
+    h += '</section>';
 
     h += '<div class="entries">';
     h += '<button class="entry primary" data-act="tab" data-tab="create">' +
@@ -199,12 +214,7 @@ window.WJUI = (function () {
       '<div class="etxt"><b>写条评论</b><span>贴链接或正文，只出评论，挑一条就发</span></div></button>';
     h += '</div>';
 
-    h += '<button class="entry mt-m" data-act="tab" data-tab="rank">' +
-      '<div class="ico">' + ic('fire', 16) + '</div>' +
-      '<div class="etxt"><b>看实时热榜</b><span>微博、抖音、知乎等平台当下热搜，点底部「热榜」也可进入</span></div>' +
-      '<span class="arrow">' + ic('right', 16) + '</span></button>';
-
-    h += '<div class="ver">WENJIANG · ' + (state.version || 'v2.0') + '</div>';
+    h += '<div class="ver">文匠 ' + (state.version || 'v3.0') + '<br>本地优先，解析与模型都能自己配</div>';
     return '<div class="screen">' + h + '</div>';
   }
 
@@ -216,10 +226,8 @@ window.WJUI = (function () {
     var list = (src && src.items) || [];
 
     var h = '<div class="screen">';
-    h += '<div style="padding-top:6px"><div class="eyebrow">Live board</div>' +
-      '<h1 class="h1" style="font-size:27px">热榜</h1></div>';
 
-    h += '<div class="hscroll mt-m">' +
+    h += '<div class="hscroll mt-s">' +
       window.WJLive.SOURCES.map(function (s) {
         var st = state.hot.bySrc[s.id];
         return '<button class="chip' + (s.id === active ? ' on' : '') + '" data-act="hot-src" data-src="' + s.id + '">' +
@@ -227,13 +235,14 @@ window.WJUI = (function () {
       }).join('') + '</div>';
 
     var isLive = src && src.via === 'live';
-    h += '<div style="display:flex;align-items:center;gap:10px;margin:16px 0 6px">' +
-      liveBadge(src) +
+    h += '<div class="rank-head">' + liveBadge(src) +
       '<span class="sec-sub">' + (src && src.at
         ? (isLive ? '更新于 ' + fmtClock(src.at) + ' · 每分钟自动刷新' : '缓存于 ' + fmtTime(src.at) + ' · ' + ago(src.at))
         : '正在连接') + '</span>' +
       '<div class="spacer"></div>' +
       '<button class="mini-btn" data-act="hot-reload">' + ic('refresh', 13) + ' 刷新</button></div>';
+
+    h += '<div class="rank-split"><div class="rank-main">';
 
     if (state.hot.loading && !list.length) {
       h += '<div class="panel" style="padding:16px">' + new Array(6).fill('<div class="sk" style="margin-bottom:14px"></div>').join('') + '</div>';
@@ -247,36 +256,38 @@ window.WJUI = (function () {
       h += emptyState('alert', '没抓到数据', '换个源试试，或稍后刷新。接口偶尔会限流。',
         '<button class="btn btn-soft mt-m" data-act="hot-reload">' + ic('refresh', 15) + ' 重试</button>');
     }
+    h += '</div>';
 
-    /* 其它平台实时热榜速览：一次把已接通的平台都摊开，不再只盯着一个源。
-       每个平台给前 6 条，点标题直接用那条去写；点平台名切过去看完整榜。 */
+    /* 侧栏：其他平台速览 + 抓取说明，桌面靠右，手机落到列表下方 */
     var others = (window.WJLive.SOURCES || []).filter(function (s) {
       var o = state.hot.bySrc[s.id];
       return s.id !== active && o && o.ok && o.items && o.items.length && o.via === 'live';
     });
+
+    h += '<aside class="rank-side">';
     if (others.length) {
-      h += '<section class="sec mt-l"><div class="sec-head"><div class="h2">其他平台实时榜</div>' +
-        '<span class="sec-sub">' + others.length + ' 个平台</span></div>';
+      h += '<section class="sec"><div class="sec-head"><div class="h2" style="font-size:14px">其他平台</div>' +
+        '<span class="sec-sub">' + others.length + ' 个在跑</span></div>';
       others.forEach(function (s) {
         var o = state.hot.bySrc[s.id];
         h += '<div class="pt-block"><div class="pt-head">' +
           '<button data-act="hot-src" data-src="' + s.id + '"><b>' + esc(s.name) + ' · ' + esc(s.nick || '热榜') + '</b>' + ic('right', 13) + '</button>' +
           '<span class="sec-sub">' + fmtClock(o.at) + ' · ' + o.items.length + ' 条</span></div>' +
-          '<div class="rank-list compact">' + o.items.slice(0, 6).map(function (it, i) {
+          '<div class="rank-list compact">' + o.items.slice(0, 4).map(function (it, i) {
             return rankRow(it, i, s.id);
           }).join('') + '</div></div>';
       });
       h += '</section>';
     }
 
-    h += '<div class="note mt-l">' + ic('globe', 14) +
-      '<div>数据来自微博、知乎、头条、百度、抖音、B 站等公开榜单接口，仅保留标题与热度值，不做任何加工。抓取失败会明确显示，不会用假数据填充。</div></div>';
+    h += '<div class="panel" style="padding:16px">' +
+      '<div style="font-size:14px;font-weight:600;color:var(--ink)">公众号没有公开热榜</div>' +
+      '<div class="sec-sub" style="margin-top:6px;line-height:1.65">微信不对外提供公众号热文榜。要看某篇公众号文章，把链接贴进来就能取正文。</div>' +
+      '<button class="btn btn-soft btn-block mt-m" data-act="wx-parse">' + ic('link', 15) + ' 粘贴链接解析</button></div>';
 
-    /* 公众号：微信不提供公开热文榜，这里只做「贴链接取正文」 */
-    h += '<div class="card mt-s" style="padding:16px">' +
-      '<div style="font-size:14px;font-weight:600">公众号没有公开热榜</div>' +
-      '<div class="sec-sub" style="margin-top:6px;line-height:1.65">微信不对外提供公众号热文榜，市面上号称「公众号热榜」的多是二手抓取。要看某篇公众号文章，把链接贴进来，点解析就能取到正文。</div>' +
-      '<button class="btn btn-soft btn-block mt-m" data-act="wx-parse">' + ic('link', 15) + ' 粘贴公众号链接解析</button></div>';
+    h += '<div class="note">' + ic('globe', 14) +
+      '<div>数据来自微博、知乎、头条、百度、抖音、B 站等公开接口，只保留标题与热度。抓取失败会明确显示，不用假数据填充。</div></div>';
+    h += '</aside></div>';
 
     h += '</div>';
     return h;
@@ -287,10 +298,7 @@ window.WJUI = (function () {
   function compose(state) {
     var c = state.compose;
     var h = '<div class="screen tight">';
-    h += '<div style="padding-top:6px"><div class="eyebrow">New piece</div>' +
-      '<h1 class="h1" style="font-size:27px">新建一篇</h1></div>';
-
-    h += '<div class="seg mt-m" data-seg="mode">' +
+    h += '<div class="seg" data-seg="mode">' +
       '<span class="thumb"></span>' +
       ['link|链接', 'text|文案', 'merge|双素材'].map(function (x) {
         var p = x.split('|');
@@ -298,7 +306,7 @@ window.WJUI = (function () {
       }).join('') + '</div>';
 
     if (c.mode === 'link') {
-      h += '<div class="field mt-m"><div class="field-head"><span class="lbl">Source URL</span>' +
+      h += '<div class="field mt-m"><div class="field-head"><span class="lbl">链接地址</span>' +
         '<span class="cnt">' + (c.link1 ? '已粘贴' : '公众号 / 头条 / 新闻站') + '</span></div>' +
         '<textarea class="tall" style="min-height:92px;height:92px" data-field="link1" placeholder="https://mp.weixin.qq.com/s/...">' + esc(c.link1) + '</textarea>' +
         '<div class="foot"><button class="mini-btn" data-act="paste">' + ic('copy', 12) + ' 从剪贴板</button>' +
@@ -317,7 +325,7 @@ window.WJUI = (function () {
         '</div>';
     }
     } else if (c.mode === 'text') {
-      h += '<div class="field mt-m"><div class="field-head"><span class="lbl">Raw text</span>' +
+      h += '<div class="field mt-m"><div class="field-head"><span class="lbl">原文</span>' +
         '<span class="cnt"><span data-cnt="text1">0</span> 字</span></div>' +
         '<textarea class="tall" data-field="text1" placeholder="把原文粘进来，至少 30 字。观点、数据、案例都可以。">' + esc(c.text1) + '</textarea>' +
         '<div class="foot"><button class="mini-btn" data-act="paste-clip">' + ic('copy', 12) + ' 读剪贴板</button>' +
@@ -335,10 +343,10 @@ window.WJUI = (function () {
       h += '<div class="note mt-s">' + ic('info', 13) + '<div>' + esc(c.sourceNote) + '</div></div>';
     }
     } else {
-      h += '<div class="field mt-m"><div class="field-head"><span class="lbl">Material A</span>' +
+      h += '<div class="field mt-m"><div class="field-head"><span class="lbl">素材 A</span>' +
         '<span class="cnt"><span data-cnt="text1">0</span> 字</span></div>' +
         '<textarea data-field="text1" placeholder="第一篇素材：事实、数据、时间线">' + esc(c.text1) + '</textarea></div>';
-      h += '<div class="field mt-s"><div class="field-head"><span class="lbl">Material B</span>' +
+      h += '<div class="field mt-s"><div class="field-head"><span class="lbl">素材 B</span>' +
         '<span class="cnt"><span data-cnt="text2">0</span> 字</span></div>' +
         '<textarea data-field="text2" placeholder="第二篇素材：不同角度、补充案例">' + esc(c.text2) + '</textarea></div>';
       h += '<div class="note mt-s">' + ic('layers', 13) +
@@ -385,7 +393,7 @@ window.WJUI = (function () {
       '<span class="chev" style="transform:rotate(' + (c.adv ? '90' : '0') + 'deg);transition:transform .3s">' + ic('right', 15) + '</span></button>';
 
     if (c.adv) {
-      h += '<div class="field mt-s"><div class="field-head"><span class="lbl">Extra instruction</span></div>' +
+      h += '<div class="field mt-s"><div class="field-head"><span class="lbl">补充要求</span></div>' +
         '<textarea style="min-height:64px" data-field="extra" placeholder="例如：结尾加一句提问；不要出现「赋能」「闭环」这类词">' + esc(c.extra) + '</textarea></div>';
 
       h += '<div class="rows mt-s">' +
@@ -437,10 +445,7 @@ window.WJUI = (function () {
   function commentView(state) {
     var c = state.comment;
     var h = '<div class="screen tight">';
-    h += '<div style="padding-top:6px"><div class="eyebrow">Reply like a human</div>' +
-      '<h1 class="h1" style="font-size:27px">写评论</h1></div>';
-    h += '<div class="sec-sub" style="margin-top:8px;line-height:1.7">只出评论，不改写。粘一条链接或一段正文，' +
-      '按普通读者的口气写几条，挑一条复制就能发。</div>';
+    h += '<p class="sec-sub" style="line-height:1.7">只出评论，不改写。粘一条链接或一段正文，按普通读者的口气写几条，挑一条复制就能发。</p>';
 
     h += '<div class="seg mt-m" data-seg="cmode"><span class="thumb"></span>' +
       ['link|链接', 'text|正文'].map(function (x) {
@@ -449,14 +454,14 @@ window.WJUI = (function () {
       }).join('') + '</div>';
 
     if (c.mode === 'link') {
-      h += '<div class="field mt-m"><div class="field-head"><span class="lbl">Source URL</span>' +
+      h += '<div class="field mt-m"><div class="field-head"><span class="lbl">链接地址</span>' +
         '<span class="cnt">' + (c.link ? '已粘贴' : '微博 / 小红书 / 公众号 / 抖音') + '</span></div>' +
         '<textarea class="tall" style="min-height:84px;height:84px" data-field="clink" placeholder="https://...">' + esc(c.link) + '</textarea>' +
         '<div class="foot"><button class="mini-btn" data-act="cpaste">' + ic('copy', 12) + ' 从剪贴板</button>' +
         (c.link ? '<button class="mini-btn" data-act="cclear">' + ic('close', 12) + ' 清空</button>' : '') +
         '<div class="spacer"></div><span class="sec-sub">解析后只用来写评论</span></div></div>';
     } else {
-      h += '<div class="field mt-m"><div class="field-head"><span class="lbl">Raw text</span>' +
+      h += '<div class="field mt-m"><div class="field-head"><span class="lbl">原文</span>' +
         '<span class="cnt">' + ((c.text || '').trim().length || '') + (c.text ? ' 字' : '') + '</span></div>' +
         '<textarea class="tall" style="min-height:140px" data-field="ctext" placeholder="把要评论的帖子正文粘进来，至少 30 字。">' + esc(c.text) + '</textarea></div>';
     }
@@ -631,28 +636,24 @@ window.WJUI = (function () {
 
   function works(state) {
     var h = '<div class="screen">';
-    h += '<div style="padding-top:6px"><div class="eyebrow">Archive</div>' +
-      '<h1 class="h1" style="font-size:27px">作品库</h1></div>';
 
     if (!state.works.length) {
-      return h + emptyState('book', '还没有作品', '生成第一篇后，会自动归档在这里，带原创度和原文对照。',
-        '<button class="btn btn-primary mt-m" data-act="tab" data-tab="home">去创作</button>') + '</div>';
+      return h + '<div class="mt-m">' + emptyState('book', '还没有作品', '生成第一篇后会自动归档在这里，带改写幅度与原文对照。',
+        '<button class="btn btn-primary mt-m" data-act="tab" data-tab="home">去创作</button>') + '</div></div>';
     }
 
-    h += '<div class="rows mt-m stagger">' + state.works.map(function (w, i) {
-      return '<div class="row" style="--i:' + i + '">' +
-        '<button class="row" style="padding:0;border:0;background:none;width:auto;flex:0 0 auto" data-act="open-work" data-id="' + w.id + '">' +
-        '<span class="ri">' + ic('book', 15) + '</span></button>' +
-        '<button class="rt" style="text-align:left" data-act="open-work" data-id="' + w.id + '">' +
-        '<b>' + esc(w.title || '未命名') + '</b>' +
-        '<small>' + esc(w.styleName) + ' · ' + esc(w.platformName || '') + ' · ' + w.words + ' 字 · ' + ago(w.at) + '</small></button>' +
-        '<span class="rv" style="color:' + (w.score >= 80 ? 'var(--acc)' : 'var(--ink-3)') + '">' + w.score + '</span>' +
-        '<button class="iconbtn" data-act="work-menu" data-id="' + w.id + '">' + ic('more', 16) + '</button></div>';
+    h += '<div class="works-grid mt-m stagger">' + state.works.map(function (w, i) {
+      return '<div class="work-card" style="--i:' + i + '">' +
+        '<button class="wt" style="all:unset;cursor:pointer" data-act="open-work" data-id="' + w.id + '">' + esc(w.title || '未命名') + '</button>' +
+        '<div class="wm">' + ic('book', 12) + '<span>' + esc(w.styleName) + ' · ' + esc(w.platformName || '') + ' · ' + w.words + ' 字 · ' + ago(w.at) + '</span>' +
+        '<span class="score">' + w.score + '</span>' +
+        '<button class="iconbtn" data-act="work-menu" data-id="' + w.id + '" aria-label="更多操作">' + ic('more', 16) + '</button></div>' +
+        '</div>';
     }).join('') + '</div>';
 
     h += '<div class="note mt-l">' + ic('shield', 14) +
       '<div>作品只存在这台设备的浏览器里。换设备不会同步，清除浏览器数据会丢失。</div></div>';
-    h += '<div class="ver">' + state.works.length + ' pieces</div></div>';
+    h += '<div class="ver">' + state.works.length + ' pieces · 本地存储</div></div>';
     return h;
   }
 
@@ -663,15 +664,13 @@ window.WJUI = (function () {
     var totalWords = state.works.reduce(function (a, b) { return a + (b.words || 0); }, 0);
     var left = Math.max(0, state.quota.total - state.quota.used);
 
-    var h = '<div class="screen">';
-    h += '<div style="padding-top:6px"><div class="eyebrow">Studio</div>' +
-      '<h1 class="h1" style="font-size:27px">我的</h1></div>';
+    var h = '<div class="screen me"><div class="me-grid"><div class="me-col">';
 
     h += '<div class="card pad-lg mt-m" style="display:flex;align-items:center;gap:14px">' +
       '<div class="avatar">匠</div>' +
       '<div style="flex:1"><div style="font-size:15px;font-weight:600">本地创作者</div>' +
       '<div class="sec-sub" style="margin-top:3px">' + state.works.length + ' 篇 · ' + totalWords + ' 字 · ' + (s.model ? '已接入模型' : '本机引擎') + '</div></div>' +
-      '<button class="iconbtn solid" data-act="theme" aria-label="外观">' + ic(state.theme === 'light' ? 'sun' : 'moon', 16) + '</button></div>';
+      '<button class="iconbtn solid" data-act="theme" aria-label="外观与风格">' + ic('layers', 16) + '</button></div>';
 
     /* 额度 */
     h += '<div class="card mt-s" style="padding:14px 16px">' +
@@ -699,7 +698,8 @@ window.WJUI = (function () {
       '<span class="chev">' + ic('right', 15) + '</span></button>';
     h += '</div></div>';
 
-    /* 偏好 */
+    /* 偏好 / 关于：桌面进第二列 */
+    h += '</div><div class="me-col">';
     h += '<div class="sec"><div class="sec-head"><div class="h2" style="font-size:15px">偏好</div></div>';
     h += '<div class="rows">';
     h += '<button class="row" data-act="open-style"><span class="ri">' + ic('sparkle', 15) + '</span>' +
@@ -710,9 +710,12 @@ window.WJUI = (function () {
       '<span class="rt"><b>装到主屏幕</b><small>全屏打开、断网可用</small></span>' +
       '<span class="chev">' + ic('right', 15) + '</span></button>';
     var themeName = state.theme === 'light' ? '浅色' : state.theme === 'dark' ? '深色' : '跟随系统';
-    h += '<button class="row" data-act="theme"><span class="ri">' + ic(state.theme === 'light' ? 'sun' : 'moon', 15) + '</span>' +
-      '<span class="rt"><b>外观</b><small>当前：' + themeName + '</small></span>' +
-      '<span class="rv">' + themeName + '</span>' +
+    var skinName = ({ glass: '玻璃', ink: '铅字', night: '夜作' })[state.skin] || '玻璃';
+    /* 夜作强制深色，写「跟随系统」会骗人 */
+    if (state.skin === 'night') themeName = '深色';
+    h += '<button class="row" data-act="theme"><span class="ri">' + ic('layers', 15) + '</span>' +
+      '<span class="rt"><b>界面风格</b><small>三套皮肤 · 玻璃 / 铅字 / 夜作</small></span>' +
+      '<span class="rv">' + skinName + ' · ' + themeName + '</span>' +
       '<span class="chev">' + ic('right', 15) + '</span></button>';
     h += '</div></div>';
 
@@ -741,8 +744,8 @@ window.WJUI = (function () {
       '<span class="rt"><b style="color:var(--danger)">清除本机数据</b><small>作品、额度、配置全部重置</small></span></button>';
     h += '</div></div>';
 
-    h += '<div class="ver">WENJIANG ' + (state.version || 'v2.0') + ' · 本地优先</div>';
-    h += '</div>';
+    h += '<div class="ver">WENJIANG ' + (state.version || 'v3.0') + ' · 本地优先</div>';
+    h += '</div></div></div>';
     return h;
   }
 

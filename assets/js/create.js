@@ -913,16 +913,15 @@ window.WJCreate = (function () {
 
   function viewHome(state) {
     var c = state.create;
-    var h = '<div class="screen">';
+    var h = '<div class="screen tight">';
     h += '<div class="cr-hero">' +
-      '<div class="eyebrow">Original · 任务原创</div>' +
       '<h1 class="h1">接一条任务<br>写一篇<em>自己的</em></h1>' +
       '<p class="lead">贴活动帖 → 拆任务 → 联网查证 → 成稿。不洗别人的稿，不编数字，每条事实都能点回出处。</p>' +
       '</div>';
 
     h += stepBar(0);
 
-    h += '<div class="field mt-m"><div class="field-head"><span class="lbl">Task link</span>' +
+    h += '<div class="field mt-m"><div class="field-head"><span class="lbl">活动帖链接</span>' +
       '<span class="cnt">小蜜蜂 / 抖音 / 小红书 / 头条</span></div>' +
       '<textarea style="min-height:84px" data-cr-field="url" placeholder="粘贴活动帖链接，例如 mifengs.com/reader/...">' + esc(c.url) + '</textarea>' +
       '<div class="foot">' +
@@ -937,7 +936,7 @@ window.WJCreate = (function () {
       (c.showRaw ? ' 收起手动粘贴' : ' 没有链接？直接粘活动正文') + '</button>';
 
     if (c.showRaw) {
-      h += '<div class="field mt-s"><div class="field-head"><span class="lbl">Paste text</span><span class="cnt">手动粘贴活动正文</span></div>' +
+      h += '<div class="field mt-s"><div class="field-head"><span class="lbl">活动正文</span><span class="cnt">手动粘贴活动正文</span></div>' +
         '<textarea data-cr-field="raw" placeholder="把活动帖正文整段粘进来，我按同样规则拆任务（至少 40 字）">' + esc(c.raw || '') + '</textarea>' +
         '<div class="foot"><button class="mini-btn" data-act="cr-parse-text">' + U.ic('wand', 12) + ' 用这段文字拆任务</button></div></div>';
     }
@@ -950,7 +949,7 @@ window.WJCreate = (function () {
     h += '<div class="sec"><div class="sec-head"><div class="h2" style="font-size:15px">支持的平台</div>' +
       '<span class="sec-sub">活动页 / 任务帖</span></div>' +
       '<div class="hscroll">' + ['网易小蜜蜂', '抖音', '小红书', '今日头条', '微博', '公众号'].map(function (x) {
-        return '<span class="chip">' + x + '</span>';
+        return '<span class="tag">' + x + '</span>';
       }).join('') + '</div></div>';
 
     h += '<div class="sec"><div class="sec-head"><div class="h2" style="font-size:15px">为什么不是"伪原创"</div></div>' +
@@ -986,10 +985,10 @@ window.WJCreate = (function () {
   function viewTask(state) {
     var c = state.create;
     var t = c.task;
-    if (!t) return '<div class="screen">' + U.emptyState('alert', '还没有任务', '先回去贴一条活动链接', '<button class="btn btn-soft mt-m" data-act="tab" data-tab="create">回去贴链接</button>') + '</div>';
+    if (!t) return '<div class="screen tight">' + U.emptyState('alert', '还没有任务', '先回去贴一条活动链接', '<button class="btn btn-soft mt-m" data-act="tab" data-tab="create">回去贴链接</button>') + '</div>';
 
     var h = '<div class="screen tight">';
-    h += '<div style="padding-top:4px"><div class="eyebrow">Step 2 · 拆任务</div>' +
+    h += stepBar(1) + '<div style="padding-top:4px">' +
       '<h1 class="h1" style="font-size:25px">' + (t.ways.length > 1 ? '这条活动能拆成 ' + t.ways.length + ' 种玩法' : '确认一下，是不是这个任务') + '</h1></div>';
 
     h += '<div class="tk-src">' +
@@ -1054,9 +1053,9 @@ window.WJCreate = (function () {
       '<span class="chev">' + U.ic('right', 15) + '</span></button>';
 
     if (c.edit) {
-      h += '<div class="field mt-s"><div class="field-head"><span class="lbl">Title</span></div>' +
+      h += '<div class="field mt-s"><div class="field-head"><span class="lbl">标题</span></div>' +
         '<input data-cr-field="tTitle" value="' + esc(t.title) + '"></div>';
-      h += '<div class="field mt-s"><div class="field-head"><span class="lbl">Deadline</span><span class="cnt">原文写法</span></div>' +
+      h += '<div class="field mt-s"><div class="field-head"><span class="lbl">截止时间</span><span class="cnt">原文写法</span></div>' +
         '<input data-cr-field="tDeadline" value="' + esc(t.deadline) + '" placeholder="2026年11月20日—11月30日"></div>';
       h += '<div class="field mt-s"><div class="field-head"><span class="lbl">Hashtags</span><span class="cnt">空格分隔</span></div>' +
         '<input data-cr-field="tTags" value="' + esc(t.hashtags.join(' ')) + '" placeholder="我和小蜜蜂的两周年"></div>';
@@ -1084,7 +1083,7 @@ window.WJCreate = (function () {
     if (!t) return viewTask(state);
 
     var h = '<div class="screen tight">';
-    h += '<div style="padding-top:4px"><div class="eyebrow">Step 3 · 查资料 + 写</div>' +
+    h += stepBar(2) + '<div style="padding-top:4px">' +
       '<h1 class="h1" style="font-size:25px">先把真事找齐<br>再动笔</h1></div>';
 
     /* 任务摘要 */
@@ -1241,7 +1240,7 @@ window.WJCreate = (function () {
     if (!r) return viewStudio(state);
     var t = c.task || {};
     var h = '<div class="screen tight">';
-    h += '<div style="padding-top:4px"><div class="eyebrow">Step 4 · 原创成稿</div></div>';
+    h += stepBar(3);
     h += '<h1 class="og-title">' + esc(r.title) + '</h1>';
     h += '<div class="og-meta">' + esc(platformName(r.platform || c.set.platform) || t.platformName || '') +
       ' · ' + r.words + ' 字' + (r.rounds > 1 ? ' · 自检修过一稿' : '') + ' · ' + esc(r.model || '') + '</div>';

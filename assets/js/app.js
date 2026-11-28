@@ -6,7 +6,7 @@
 
   var D = window.WJData, E = window.WJEngine, L = window.WJLive, U = window.WJUI, C = window.WJCreate;
 
-  var VERSION = 'v2.30.1';
+  var VERSION = 'v3.0.0';
   var DAILY = 20;
   var KEY = 'wj.v2';
 
@@ -24,6 +24,7 @@
   var state = {
     route: 'home',
     theme: 'auto',
+    skin: 'glass',
     version: VERSION,
     quota: { used: 0, total: DAILY, day: dayKey() },
     works: [],
@@ -68,6 +69,7 @@
       var raw = JSON.parse(localStorage.getItem(KEY) || 'null');
       if (!raw) return;
       if (raw.theme) state.theme = raw.theme;
+      if (raw.skin) state.skin = raw.skin;
       if (raw.quota) state.quota = raw.quota;
       if (raw.works) state.works = raw.works;
       if (raw.settings) Object.assign(state.settings, raw.settings);
@@ -173,6 +175,7 @@
     try {
       localStorage.setItem(KEY, JSON.stringify({
         theme: state.theme,
+        skin: state.skin,
         quota: state.quota,
         works: state.works.slice(0, 60),
         settings: state.settings,
@@ -375,8 +378,8 @@
   function topbarHtml(route) {
     var left = '', right = '';
     if (route === 'home') {
-      left = U.brand();
-      right = '<button class="iconbtn" data-act="hot-reload">' + U.ic('refresh', 17) + '</button>';
+      left = U.brand() + '<h1 class="static page-name">工作台</h1>';
+      right = '<button class="iconbtn" data-act="hot-reload" aria-label="刷新热榜">' + U.ic('refresh', 17) + '</button>';
     } else if (route === 'compose' || route === 'result' || route === 'comment') {
       left = '<button class="iconbtn" data-act="back">' + U.ic('left', 18) + '</button>' +
         '<h1 class="static">' + (route === 'compose' ? '新建' : route === 'comment' ? '写评论' : '成稿') + '</h1>';
@@ -403,13 +406,24 @@
       { k: 'works', i: 'folder', t: '作品' },
       { k: 'me', i: 'user', t: '我的' }
     ];
-    /* navthumb：滑动的激活指示块，跟手但不抢戏 */
-    return '<span class="navthumb" aria-hidden="true"></span>' + items.map(function (it) {
+    var left = Math.max(0, state.quota.total - state.quota.used);
+    /* 桌面端这块是左侧栏：品牌 + 竖排导航 + 额度页脚；手机端只留中间那行导航 */
+    var brand = '<div class="rail-brand">' + U.brand() +
+      '<div class="roster">本地优先 · 无需登录</div></div>';
+    var nav = items.map(function (it) {
       if (!it) return '<span></span>';
       var on = state.route === it.k || (it.k === 'create' && ['task', 'studio', 'origin'].indexOf(state.route) > -1);
-      return '<button class="' + (on ? 'on' : '') + '" data-act="tab" data-tab="' + it.k + '">' +
+      return '<button class="' + (on ? 'on' : '') + '" data-act="tab" data-tab="' + it.k + '"' +
+        (on ? ' aria-current="page"' : '') + '>' +
         U.ic(it.i, 21, on ? 1.9 : 1.6) + '<span>' + it.t + '</span></button>';
     }).join('');
+    var foot = '<div class="rail-foot">' +
+      '<div class="rf-k">今日额度</div>' +
+      '<div class="rf-v">' + left + ' / ' + state.quota.total + '</div>' +
+      '<div class="rf-k" style="margin-top:8px">' + (state.version || '') + '</div></div>';
+    /* navthumb：滑动的激活指示块，跟手但不抢戏 */
+    return brand + '<span class="navthumb" aria-hidden="true"></span>' +
+      '<div class="rail-nav">' + nav + '</div>' + foot;
   }
 
   /* 指示块贴齐当前激活的导航项；首次同步不动画（避免开场滑过） */
@@ -550,7 +564,7 @@
 
   function loadingHtml() {
     var h = '<div class="screen">';
-    h += '<div style="padding-top:12px"><div class="eyebrow">Crafting</div>' +
+    h += '<div style="padding-top:12px"><div class="eyebrow">正在生成</div>' +
       '<h1 class="h1" id="genNote" style="font-size:26px">' + (state.genNote || '正在写') + '</h1></div>';
     h += '<div class="card mt-l"><div class="steps">' + STEPS.map(function (s, i) {
       return '<div class="step" data-step="' + i + '"><span class="si">' + U.ic('check', 11, 2.4) + '</span>' + s + '</div>';
@@ -3640,7 +3654,16 @@
         save();
         closeSheet();
         render('tab');
-        toast('外观：' + THEME_LABEL[state.theme]);
+        toast('明暗：' + THEME_LABEL[state.theme]);
+        break;
+
+      case 'set-skin':
+        state.skin = t.dataset.v;
+        applySkin();
+        save();
+        closeSheet();
+        render('tab');
+        toast('风格：' + SKINS[state.skin].name);
         break;
 
       case 'parse-service':
@@ -3926,11 +3949,30 @@
     }
   }
 
+  /* 三套皮肤：glass 玻璃 / ink 铅字 / night 夜作。
+     夜作本身是深色工作台，切过去时强制 dark，避免出现「浅色夜作」这种四不像。 */
+  var SKINS = {
+    glass: { name: '玻璃', tag: 'Liquid Glass', desc: '导航与控件用液态玻璃，内容层保持实色。iOS 材质语言。' },
+    ink: { name: '铅字', tag: 'Editorial', desc: '纸墨排印：衬线标题、发丝线、印章红。像一本排版讲究的刊物。' },
+    night: { name: '夜作', tag: 'Night studio', desc: '深色工作台，密排信息，青瓷色强调。长时间写稿不刺眼。' }
+  };
+  var SKIN_ORDER = ['glass', 'ink', 'night'];
+
+  function applySkin() {
+    if (!SKINS[state.skin]) state.skin = 'glass';
+    document.documentElement.setAttribute('data-skin', state.skin);
+    applyTheme();
+  }
+
   function applyTheme() {
     var t = resolvedTheme();
+    if (state.skin === 'night') t = 'dark';
     document.documentElement.setAttribute('data-theme', t);
+    var bg = { glass: '#f8fafc', ink: '#fbfaf5', night: '#0e1013' }[state.skin] || '#f8fafc';
     var m = document.querySelector('meta[name="theme-color"]');
-    if (m) m.setAttribute('content', t === 'dark' ? '#1c1c1e' : '#ffffff');
+    if (m) m.setAttribute('content', t === 'dark'
+      ? (state.skin === 'night' ? '#0e1013' : state.skin === 'ink' ? '#14120f' : '#0b0d11')
+      : bg);
   }
 
   function watchSystemTheme() {
@@ -3946,23 +3988,54 @@
     } catch (e) { /* ignore */ }
   }
 
-  /* 外观：跟随系统 / 深色 / 浅色 */
+  /* 外观：先选风格（三套），再选明暗（夜作固定深色） */
   var THEME_LABEL = { auto: '跟随系统', dark: '深色', light: '浅色' };
 
+  function swatchStyle(k) {
+    var map = {
+      glass: 'background:#f8fafc;border-color:#e4e9f0',
+      ink: 'background:#fbfaf5;border-color:#e2dccc',
+      night: 'background:#0e1013;border-color:#232932'
+    };
+    return map[k] || map.glass;
+  }
+
   function openThemeSheet() {
-    var opts = [
-      { v: 'auto', name: '跟随系统', desc: '白天浅色、夜里深色，按手机设置自动切' },
-      { v: 'dark', name: '深色', desc: '石墨黑底，长时间看不刺眼' },
-      { v: 'light', name: '浅色', desc: '纸白底，白天户外更清楚' }
-    ];
-    var html = '<div class="rows">' + opts.map(function (o) {
-      return '<button class="row" data-act="set-theme" data-v="' + o.v + '">' +
-        '<span class="ri">' + U.ic(o.v === 'light' ? 'sun' : 'moon', 15) + '</span>' +
-        '<span class="rt"><b>' + o.name + '</b><small>' + o.desc + '</small></span>' +
-        (state.theme === o.v ? '<span style="color:var(--acc)">' + U.ic('check', 15) + '</span>' : '') +
+    var cards = SKIN_ORDER.map(function (k) {
+      var on = state.skin === k;
+      var dots = {
+        glass: '<i style="background:#2563eb"></i><i style="background:#6b25eb"></i><i style="background:#ebad25"></i>',
+        ink: '<i style="background:#17140f"></i><i style="background:#a32e22"></i><i style="background:#c9c0ac"></i>',
+        night: '<i style="background:#ecf0f4"></i><i style="background:#46c0a4"></i><i style="background:#232932"></i>'
+      }[k];
+      return '<button class="skin-card' + (on ? ' on' : '') + '" data-act="set-skin" data-v="' + k + '">' +
+        '<span class="sp" style="' + swatchStyle(k) + '">' + dots + '</span>' +
+        '<span class="sn"><b>' + SKINS[k].name + '</b><em>' + SKINS[k].tag + '</em></span>' +
+        '<span class="sd">' + SKINS[k].desc + '</span>' +
+        (on ? '<span class="sc">' + U.ic('check', 13, 2.4) + '</span>' : '') +
         '</button>';
-    }).join('') + '</div>';
-    openSheet(html, { title: '外观' });
+    }).join('');
+
+    var opts = [
+      { v: 'auto', name: '跟随系统', desc: '白天浅色、夜里深色' },
+      { v: 'dark', name: '深色', desc: '低亮度环境更省眼' },
+      { v: 'light', name: '浅色', desc: '强光下更清楚' }
+    ];
+    var themeRows = state.skin === 'night' ? '<div class="note mt-m">' + U.ic('moon', 14) +
+      '<div>夜作本身是深色工作台，明暗切换对它是关闭的。</div></div>'
+      : '<div class="sec-head mt-m"><div class="h2" style="font-size:15px">明暗</div>' +
+        '<span class="sec-sub">当前：' + THEME_LABEL[state.theme] + '</span></div>' +
+        '<div class="rows">' + opts.map(function (o) {
+          return '<button class="row" data-act="set-theme" data-v="' + o.v + '">' +
+            '<span class="ri">' + U.ic(o.v === 'light' ? 'sun' : o.v === 'dark' ? 'moon' : 'settings', 15) + '</span>' +
+            '<span class="rt"><b>' + o.name + '</b><small>' + o.desc + '</small></span>' +
+            (state.theme === o.v ? '<span style="color:var(--acc)">' + U.ic('check', 15) + '</span>' : '') +
+            '</button>';
+        }).join('') + '</div>';
+
+    openSheet('<div class="sec-head"><div class="h2" style="font-size:15px">风格</div>' +
+      '<span class="sec-sub">三套随时切换</span></div><div class="skin-grid">' + cards + '</div>' + themeRows,
+      { title: '外观' });
   }
 
   /* ---------------- 启动 ---------------- */
@@ -3981,7 +4054,7 @@
     /* v2.25：打开就有一条免费通道兜底，不注册、不填 Key 也能写。
        ensureFreeProviders 按 base 去重，不会重复添加；已有默认服务商不会被顶掉。 */
     ensureFreeProviders();
-    applyTheme();
+    applySkin();
     watchSystemTheme();
 
     pinViewport();
