@@ -6,7 +6,7 @@
 
   var D = window.WJData, E = window.WJEngine, L = window.WJLive, U = window.WJUI, C = window.WJCreate;
 
-  var VERSION = 'v3.0.0';
+  var VERSION = 'v3.1.0';
   var DAILY = 20;
   var KEY = 'wj.v2';
 
@@ -562,12 +562,25 @@
 
   var STEPS = ['读取素材', '拆句与关键词', '结构重组', '语体适配', '原创度自检'];
 
+  var STEP_PCT = [14, 36, 60, 84, 100];
+
   function loadingHtml() {
-    var h = '<div class="screen">';
+    var v = STEP_PCT[Math.min(state.genStep || 0, 4)];
+    var h = '<div class="screen gen-screen">';
     h += '<div style="padding-top:12px"><div class="eyebrow">正在生成</div>' +
       '<h1 class="h1" id="genNote" style="font-size:26px">' + (state.genNote || '正在写') + '</h1></div>';
+
+    /* 进度主视觉：大百分比 + 实时进度条，让等待有「走到哪了」的感觉 */
+    h += '<div class="gen-progress mt-l" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + v + '">' +
+      '<div class="gp-head"><span class="gp-pct" id="genPct">' + v + '%</span>' +
+      '<span class="sec-sub" id="genPctNote">' + (STEPS[state.genStep || 0] || '') + '</span></div>' +
+      '<div class="gbar"><div class="gbar-fill" id="genBarFill" style="width:' + v + '%"></div></div></div>';
+
     h += '<div class="card mt-l"><div class="steps">' + STEPS.map(function (s, i) {
-      return '<div class="step" data-step="' + i + '"><span class="si">' + U.ic('check', 11, 2.4) + '</span>' + s + '</div>';
+      var st = i < (state.genStep || 0) ? ' done' : i === (state.genStep || 0) ? ' on' : '';
+      return '<div class="step' + st + '" data-step="' + i + '">' +
+        '<span class="si"><i>' + (i + 1) + '</i>' + U.ic('check', 12, 2.6) + '</span>' +
+        '<span class="st">' + s + '</span></div>';
     }).join('') + '</div></div>';
     h += '<div class="mt-l">' +
       '<div class="sk" style="width:92%;height:14px;margin-bottom:14px"></div>' +
@@ -585,6 +598,17 @@
       list[i].classList.toggle('done', i < n);
       list[i].classList.toggle('on', i === n);
     }
+    var v = STEP_PCT[Math.min(n, STEP_PCT.length - 1)];
+    var bar = document.getElementById('genBarFill');
+    if (bar) bar.style.width = v + '%';
+    var pct = document.getElementById('genPct');
+    if (pct) {
+      pct.textContent = v + '%';
+      var pb = pct.closest('.gen-progress');
+      if (pb) pb.setAttribute('aria-valuenow', String(v));
+    }
+    var note = document.getElementById('genPctNote');
+    if (note) note.textContent = STEPS[Math.min(n, STEPS.length - 1)] || '';
   }
 
   /* ---------------- 热榜 ---------------- */
@@ -1053,10 +1077,13 @@
   }
 
   function closeSheet() {
+    /* 关闭也要有交代：150ms 下滑 + 淡出，播完再清节点 */
+    layerEl.classList.add('closing');
     layerEl.classList.remove('on');
     setTimeout(function () {
-      if (!layerEl.classList.contains('on')) layerEl.innerHTML = '';
-    }, 340);
+      layerEl.classList.remove('closing');
+      layerEl.innerHTML = '';
+    }, 180);
   }
 
   function bindDrag() {
@@ -1083,6 +1110,23 @@
       if (dy > 90) closeSheet();
     });
   }
+
+  /* 点击涟漪：按下位置扩散一圈水波，玻璃/夜作的「手感」来源之一。
+     只加在实色按钮上；chips 有 44px 热区伪元素，overflow 会裁掉它，走按压缩放反馈。 */
+  document.addEventListener('pointerdown', function (e) {
+    var t = e.target.closest('.btn, .mini-btn, .fab');
+    if (!t || t.disabled) return;
+    if (document.documentElement.dataset.vt && e.pointerType === 'touch') { /* 触屏也照常给 */ }
+    var r = t.getBoundingClientRect();
+    var d = Math.round(Math.max(r.width, r.height) * 2.1);
+    var sp = document.createElement('span');
+    sp.className = 'ripple';
+    sp.style.width = sp.style.height = d + 'px';
+    sp.style.left = Math.round(e.clientX - r.left - d / 2) + 'px';
+    sp.style.top = Math.round(e.clientY - r.top - d / 2) + 'px';
+    t.appendChild(sp);
+    sp.addEventListener('animationend', function () { sp.remove(); });
+  }, { passive: true });
 
   /* 文章详情 */
   function openArticle(id) {

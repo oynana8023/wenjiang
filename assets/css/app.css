@@ -356,8 +356,15 @@ svg {
   position: relative;
   display: flex;
   flex-direction: column;
-  height: var(--app-h, 100dvh);
+  /* 先给 vh 保底：不认识 dvh 的浏览器会整壳塌陷，导航被内容顶出屏幕 */
+  height: var(--app-h, 100vh);
   background: var(--bg);
+}
+
+@supports (height: 100dvh) {
+  .app {
+    height: var(--app-h, 100dvh);
+  }
 }
 
 .topbar {
@@ -4630,4 +4637,441 @@ html[data-vt] .view > * {
   .has-dock .view {
     padding-bottom: calc(var(--sp-9) + 24px);
   }
+}
+
+/* ============================================================
+   v3.1 交互手感与皮肤性格
+   目标：按下有反馈、开关有动画、进度看得见、皮肤不止换色
+   ============================================================ */
+
+/* ---------- 弹层：进 200ms 上滑，关 170ms 下沉交代 ---------- */
+.layer.on .backdrop {
+  animation: fadeIn 200ms var(--ease-enter) both;
+}
+
+.layer.closing .backdrop {
+  animation: fadeOut 170ms var(--ease-exit) both;
+}
+
+.layer.closing .sheet {
+  animation: sheetOut 170ms var(--ease-exit) both;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fadeOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes sheetOut {
+  to {
+    opacity: 0;
+    transform: translate3d(0, 28px, 0) scale(0.97);
+  }
+}
+
+/* ---------- 生成进度：大百分比 + 进度条 + 步骤三态 ---------- */
+/* 之前五个勾从头挂到尾，等的人不知道走到了哪；现在：待办是空圈数字，
+   进行中转圈，完成才弹勾，配合顶部百分比逐段推进 */
+.gen-progress {
+  padding: var(--sp-4);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: var(--r-l);
+}
+
+.gp-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-3);
+}
+
+.gp-pct {
+  font-size: 40px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.gbar {
+  height: 8px;
+  border-radius: var(--r-xs);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+
+.gbar-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--acc);
+  transition: width 320ms var(--ease-enter);
+  position: relative;
+}
+
+.step {
+  align-items: center;
+}
+
+.step .si {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1.5px solid var(--line);
+  background: var(--surface);
+  position: relative;
+}
+
+.step .si i {
+  font-style: normal;
+  font-family: var(--f-mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-3);
+  line-height: 1;
+}
+
+.step .si svg {
+  display: none;
+}
+
+.step .st {
+  color: var(--ink-2);
+  transition: color 120ms;
+}
+
+/* 进行中：转圈 */
+.step.on .si {
+  border: 2px solid var(--line);
+  border-top-color: var(--acc);
+  animation: spin 700ms linear infinite;
+}
+
+.step.on .si i {
+  display: none;
+}
+
+.step.on .st {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* 完成：弹勾 */
+.step.done .si {
+  border-color: transparent;
+  background: var(--acc-soft);
+}
+
+.step.done .si i {
+  display: none;
+}
+
+.step.done .si svg {
+  display: block;
+  color: var(--acc);
+  animation: stepPop 240ms var(--ease-enter) both;
+}
+
+@keyframes stepPop {
+  from {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* ---------- 涟漪：按在哪儿，就从哪儿扩散 ---------- */
+.btn,
+.mini-btn,
+.fab {
+  position: relative;
+  overflow: hidden;
+}
+
+.ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.16;
+  transform: scale(0);
+  animation: ripple 460ms var(--ease-enter) forwards;
+  pointer-events: none;
+}
+
+@keyframes ripple {
+  60% {
+    opacity: 0.12;
+  }
+  to {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+
+/* ---------- 按压反馈：chips/入口/行不容 overflow，走缩放与底色 ---------- */
+.chip:active,
+.mtab:active,
+.preset:active {
+  transform: scale(0.95);
+}
+
+.entry:active {
+  transform: scale(0.985);
+  background: var(--surface-2);
+}
+
+.row:active {
+  background: var(--surface-2);
+}
+
+.btn:active {
+  transform: translateY(1px) scale(0.98);
+}
+
+/* ---------- 导航固定底部：不再跟着内容滚 ---------- */
+/* 手机档：全宽钉死在视口底，transform 归零避免与浮岛规则打架 */
+@media (max-width: 767.5px) {
+  .nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: auto;
+    transform: none;
+    border-left: 0;
+    border-right: 0;
+    border-radius: 0;
+    box-shadow: 0 -4px 24px rgba(15, 23, 42, 0.06);
+  }
+
+  .view {
+    padding-bottom: calc(var(--tab-h) + var(--sp-3) + env(safe-area-inset-bottom, 0px));
+  }
+
+  #dockHost {
+    padding-bottom: calc(var(--tab-h) + var(--sp-1) + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* 平板档：浮岛本来就是 fixed，只需给内容和操作条让出高度（岛高 58 + 底距 12） */
+@media (min-width: 768px) and (max-width: 1179.5px) {
+  .view {
+    padding-bottom: 84px;
+  }
+
+  #dockHost {
+    padding-bottom: 72px;
+  }
+}
+
+/* ---------- 防竖排/挤压护栏：所有一行文字的容器不许塌成窄列 ---------- */
+.nav button span,
+.topbar h1,
+.dock-row .btn {
+  white-space: nowrap;
+}
+
+.rank .t,
+.entry .etxt,
+.row .rt,
+.step .st,
+.work-card .wm,
+.work-card .wt,
+.hp-row,
+.hp-v,
+.sec-head .h2,
+.metarow {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+/* ---------- 热榜前三名：序号给颜色，榜单一眼有层次 ---------- */
+.rank-list .rank:nth-child(1) .no {
+  color: #e0444b;
+}
+
+.rank-list .rank:nth-child(2) .no {
+  color: #ee7a1f;
+}
+
+.rank-list .rank:nth-child(3) .no {
+  color: #d9a514;
+}
+
+/* ============================================================
+   皮肤性格：按钮即皮肤
+   ============================================================ */
+
+/* ---- 玻璃：液态玻璃要有厚度——分层阴影 + 内高光 + 按下压进 ---- */
+[data-skin="glass"] .btn {
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.1),
+    0 4px 14px -4px rgba(37, 99, 235, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+
+[data-skin="glass"] .btn:hover {
+  transform: translateY(-1px);
+  box-shadow:
+    0 2px 4px rgba(15, 23, 42, 0.1),
+    0 8px 20px -6px rgba(37, 99, 235, 0.38),
+    inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+
+[data-skin="glass"] .btn:active {
+  transform: translateY(1px) scale(0.98);
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.12),
+    inset 0 2px 6px rgba(15, 23, 42, 0.16);
+}
+
+[data-skin="glass"] .btn-primary {
+  background: linear-gradient(180deg, #3d7ef7, #2563eb 60%, #2058d6);
+}
+
+[data-skin="glass"] .card,
+[data-skin="glass"] .panel,
+[data-skin="glass"] .entry {
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.04),
+    0 4px 16px -8px rgba(15, 23, 42, 0.1);
+}
+
+/* 玻璃面板要「立」起来：顶部内高光 + 底部投影，两道缺一不可 */
+[data-skin="glass"] .hero-panel {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.75),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.25),
+    0 1px 2px rgba(15, 23, 42, 0.06),
+    0 12px 32px -8px rgba(15, 23, 42, 0.14);
+}
+
+/* 强调词用主色→辅色的渐变文字，配色不再只有一种蓝 */
+[data-skin="glass"] .screen h1 em {
+  background: linear-gradient(120deg, #2563eb, #6b25eb);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+[data-skin="glass"] .gbar-fill {
+  background: linear-gradient(90deg, #2563eb, #6b25eb);
+}
+
+/* ---- 铅字：活字印刷的立体感——硬边 + 错位硬阴影，按下去「盖印」 ---- */
+[data-skin="ink"] .btn {
+  border-radius: 3px;
+  border: 1px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+  font-family: var(--serif);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+[data-skin="ink"] .btn:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+
+[data-skin="ink"] .btn:active {
+  transform: translate(3px, 3px);
+  box-shadow: 0 0 0 var(--ink);
+}
+
+[data-skin="ink"] .btn-primary {
+  background: var(--acc);
+  color: #fbfaf5;
+}
+
+[data-skin="ink"] .card,
+[data-skin="ink"] .panel,
+[data-skin="ink"] .entry {
+  box-shadow: 4px 4px 0 rgba(23, 20, 15, 0.07);
+}
+
+[data-skin="ink"] .entry:hover,
+[data-skin="ink"] .card:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 5px 5px 0 rgba(23, 20, 15, 0.12);
+}
+
+[data-skin="ink"] .entry:active,
+[data-skin="ink"] .card:active {
+  transform: translate(2px, 2px);
+  box-shadow: 0 0 0 rgba(23, 20, 15, 0.1);
+}
+
+[data-skin="ink"] .gbar {
+  border-radius: 0;
+  border-color: var(--ink);
+}
+
+[data-skin="ink"] .gbar-fill {
+  background: var(--acc);
+  border-radius: 0;
+}
+
+[data-skin="ink"] .gen-progress {
+  border-radius: 0;
+  border-color: var(--ink);
+}
+
+/* ---- 夜作：终端工作台的荧光感——青瓷辉光，按下去光收紧 ---- */
+[data-skin="night"] .btn-primary {
+  background: linear-gradient(180deg, #4fc9af, #37a98e);
+  box-shadow:
+    0 0 0 1px rgba(70, 192, 164, 0.35),
+    0 4px 20px -2px rgba(70, 192, 164, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+[data-skin="night"] .btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow:
+    0 0 0 1px rgba(70, 192, 164, 0.45),
+    0 8px 28px -4px rgba(70, 192, 164, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+[data-skin="night"] .btn:active {
+  transform: translateY(1px) scale(0.98);
+  box-shadow:
+    0 0 0 1px rgba(70, 192, 164, 0.25),
+    0 2px 8px -2px rgba(70, 192, 164, 0.3);
+}
+
+[data-skin="night"] .gp-pct {
+  font-family: var(--f-mono);
+}
+
+[data-skin="night"] .gbar-fill {
+  background: linear-gradient(90deg, #37a98e, #46c0a4);
+  box-shadow: 0 0 12px rgba(70, 192, 164, 0.5);
+}
+
+[data-skin="night"] .gen-progress {
+  background: var(--surface);
+  border-color: rgba(70, 192, 164, 0.2);
 }
