@@ -138,7 +138,11 @@ window.WJUI = (function () {
   /* ---------------- 通用块 ---------------- */
 
   function brand() {
-    return '<div class="brand"><div class="mark">匠</div><div class="bt"><b>文匠</b><small>rewrite studio</small></div></div>';
+    /* v3.3 晨光玻璃：logo 换成参考站的液滴镜片图形（赤陶色描边），其余皮肤保持「匠」字印 */
+    var mark = document.documentElement.getAttribute('data-skin') === 'glass'
+      ? '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3C12 3 6 10 6 14a6 6 0 0 0 12 0c0-4-6-11-6-11Z"/><path d="M9.5 14.5a2.8 2.8 0 0 0 2.2 2.6"/></svg>'
+      : '匠';
+    return '<div class="brand"><div class="mark">' + mark + '</div><div class="bt"><b>文匠</b><small>rewrite studio</small></div></div>';
   }
 
   function quotaPill(state) {

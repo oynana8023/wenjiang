@@ -6,7 +6,7 @@
 
   var D = window.WJData, E = window.WJEngine, L = window.WJLive, U = window.WJUI, C = window.WJCreate;
 
-  var VERSION = 'v3.2.1';
+  var VERSION = 'v3.3.0';
   var DAILY = 20;
   var KEY = 'wj.v2';
 
@@ -1130,6 +1130,15 @@
     sp.style.top = Math.round(e.clientY - r.top - d / 2) + 'px';
     t.appendChild(sp);
     sp.addEventListener('animationend', function () { sp.remove(); });
+  }, { passive: true });
+
+  /* v3.3 晨光玻璃：镜面高光斑随指针在玻璃弧面上流动（触屏无 hover，自然无感） */
+  document.addEventListener('pointermove', function (e) {
+    var t = e.target && e.target.closest ? e.target.closest('.dock, .nav, .layer .sheet, .hero-panel') : null;
+    if (!t) return;
+    var r = t.getBoundingClientRect();
+    t.style.setProperty('--mx', (((e.clientX - r.left) / r.width) * 100).toFixed(1) + '%');
+    t.style.setProperty('--my', (((e.clientY - r.top) / r.height) * 100).toFixed(1) + '%');
   }, { passive: true });
 
   /* 文章详情 */
@@ -4000,7 +4009,7 @@
   /* 三套皮肤：glass 玻璃 / ink 铅字 / night 夜作。
      夜作本身是深色工作台，切过去时强制 dark，避免出现「浅色夜作」这种四不像。 */
   var SKINS = {
-    glass: { name: '玻璃', tag: 'Liquid Glass', desc: '导航与控件用液态玻璃，内容层保持实色。iOS 材质语言。' },
+    glass: { name: '晨光', tag: 'Liquid Glass', desc: '晨光色场上的液态玻璃：赤陶强调、透镜边、深墨胶囊按钮。' },
     ink: { name: '铅字', tag: 'Editorial', desc: '纸墨排印：衬线标题、发丝线、印章红。像一本排版讲究的刊物。' },
     night: { name: '夜作', tag: 'Night studio', desc: '深色工作台，密排信息，青瓷色强调。长时间写稿不刺眼。' }
   };
@@ -4016,10 +4025,10 @@
     var t = resolvedTheme();
     if (state.skin === 'night') t = 'dark';
     document.documentElement.setAttribute('data-theme', t);
-    var bg = { glass: '#f8fafc', ink: '#fbfaf5', night: '#0e1013' }[state.skin] || '#f8fafc';
+    var bg = { glass: '#F5ECDD', ink: '#fbfaf5', night: '#0e1013' }[state.skin] || '#F5ECDD';
     var m = document.querySelector('meta[name="theme-color"]');
     if (m) m.setAttribute('content', t === 'dark'
-      ? (state.skin === 'night' ? '#0e1013' : state.skin === 'ink' ? '#14120f' : '#0b0d11')
+      ? (state.skin === 'night' ? '#0e1013' : state.skin === 'ink' ? '#14120f' : '#1A1410')
       : bg);
   }
 
@@ -4041,7 +4050,7 @@
 
   function swatchStyle(k) {
     var map = {
-      glass: 'background:#f8fafc;border-color:#e4e9f0',
+      glass: 'background:#F5ECDD;border-color:#FFF7EE',
       ink: 'background:#fbfaf5;border-color:#e2dccc',
       night: 'background:#0e1013;border-color:#232932'
     };
@@ -4052,7 +4061,7 @@
     var cards = SKIN_ORDER.map(function (k) {
       var on = state.skin === k;
       var dots = {
-        glass: '<i style="background:#2563eb"></i><i style="background:#6b25eb"></i><i style="background:#ebad25"></i>',
+        glass: '<i style="background:#FFB454"></i><i style="background:#FF7D6B"></i><i style="background:#5FC8D8"></i>',
         ink: '<i style="background:#17140f"></i><i style="background:#a32e22"></i><i style="background:#c9c0ac"></i>',
         night: '<i style="background:#ecf0f4"></i><i style="background:#46c0a4"></i><i style="background:#232932"></i>'
       }[k];
