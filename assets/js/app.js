@@ -6,7 +6,7 @@
 
   var D = window.WJData, E = window.WJEngine, L = window.WJLive, U = window.WJUI, C = window.WJCreate;
 
-  var VERSION = 'v3.2.0';
+  var VERSION = 'v3.2.1';
   var DAILY = 20;
   var KEY = 'wj.v2';
 
@@ -354,6 +354,8 @@
     var showChrome = !state.genLoading &&
       (NAV_ROUTES.indexOf(route) > -1 || (window.innerWidth || 0) >= 1180);
       navEl.classList.toggle('hide', !showChrome);
+      /* no-chrome：手机流程页（新建/成稿/写评论）没有底栏，dock 贴底不再让位 */
+      app.classList.toggle('no-chrome', !showChrome);
       fabEl.classList.toggle('hide', !showChrome);
       navEl.innerHTML = navHtml();
       syncNavThumb();

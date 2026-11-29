@@ -4870,19 +4870,30 @@ html[data-vt] .view > * {
     padding-bottom: calc(var(--tab-h) + var(--sp-3) + env(safe-area-inset-bottom, 0px));
   }
 
-  #dockHost {
-    padding-bottom: calc(var(--tab-h) + var(--sp-1) + env(safe-area-inset-bottom, 0px));
+  /* dock 不用再 padding-bottom：bottom 偏移已经给 tab 让过位，再垫一次会悬在半空。
+     流程页（新建/成稿/写评论）手机上没有底栏，dock 直接贴底 */
+  .app.no-chrome #dockHost {
+    bottom: calc(var(--sp-3) + env(safe-area-inset-bottom, 0px));
+  }
+
+  .app.no-chrome .dock {
+    margin-bottom: 0;
   }
 }
 
-/* 平板档：浮岛本来就是 fixed，只需给内容和操作条让出高度（岛高 58 + 底距 12） */
+/* 平板档：浮岛本来就是 fixed，只需给内容让出高度（岛高 58 + 底距 12）；
+   dock 靠 bottom 偏移让位，不再垫 padding-bottom（会重复让位悬空） */
 @media (min-width: 768px) and (max-width: 1179.5px) {
   .view {
     padding-bottom: 84px;
   }
 
-  #dockHost {
-    padding-bottom: 72px;
+  .app.no-chrome #dockHost {
+    bottom: calc(var(--sp-3) + env(safe-area-inset-bottom, 0px));
+  }
+
+  .app.no-chrome .dock {
+    margin-bottom: 0;
   }
 }
 
