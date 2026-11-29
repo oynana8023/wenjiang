@@ -3039,6 +3039,39 @@ window.WJLive = (function () {
   }
 
   async function chatChain(list, messages, opts) {
+    /* v3.3.2 钉定模式：用户设了默认模型就只跑这一个。
+       不参与健康排序、不竞速、不自动换人——推理模型思考 30 秒以上也不会被换跑
+       （旧版竞速 18 秒就判慢退场，把慢而好的模型全挤掉了）。
+       只有接口明确报错（网络 / 4xx / 5xx / 空回复）才抛出失败，
+       由上层明确提示用户换模型，而不是后台悄悄换人接着跑。 */
+    if (opts && opts.pin) {
+      var pinned = null;
+      for (var pi = 0; pi < (list || []).length; pi++) {
+        if (list[pi].id === opts.pin) { pinned = list[pi]; break; }
+      }
+      if (!pinned) pinned = (list || [])[0];
+      if (!pinned) {
+        var eNP = new Error('还没有可用的模型服务商，去「我的 → 模型服务」加一个');
+        eNP.code = 'NO_MODEL';
+        throw eNP;
+      }
+      var pt0 = Date.now();
+      try {
+        var ptxt = await chat(
+          { base: pinned.base, key: pinned.key, model: pinned.model },
+          messages,
+          { maxTokens: opts.maxTokens, temperature: opts.temperature, ms: 180000 }
+        );
+        markGood(pinned, Date.now() - pt0);
+        return { text: ptxt, provider: pinned, model: pinned.model };
+      } catch (pe) {
+        var pwhy = (pe && pe.message) || '调用失败';
+        var perr = new Error(pwhy + '。有些模型思考时间较长，可以稍等再试一次；或在「我的 → 模型服务」里换一个默认模型。');
+        perr.code = pe && pe.code === 'EMPTY' ? 'EMPTY' : 'PIN_FAIL';
+        perr.detail = pwhy;
+        throw perr;
+      }
+    }
     var ordered = rankCandidates(list);
     if (!ordered.length) {
       var e0 = new Error('还没有可用的模型服务商，去「我的 → 模型服务」加一个');

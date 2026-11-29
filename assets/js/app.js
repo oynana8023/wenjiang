@@ -6,7 +6,7 @@
 
   var D = window.WJData, E = window.WJEngine, L = window.WJLive, U = window.WJUI, C = window.WJCreate;
 
-  var VERSION = 'v3.3.1';
+  var VERSION = 'v3.3.2';
   var DAILY = 20;
   var KEY = 'wj.v2';
 
@@ -852,8 +852,9 @@
         var msgs = aiPrompt(src, c);
         var res, o, check, tries = 0;
         while (true) {
-          res = await L.chatChain(chain, msgs);
-          if (res.switched && !tries) toast('已自动切到 ' + (res.provider.name || '备用'), 3000);
+          /* v3.3.2 钉定默认模型：只跑用户选的那一个，慢模型等它想完（180s），
+             不再竞速换跑；明确失败后向上抛，提示用户自己换模型 */
+          res = await L.chatChain(chain, msgs, { pin: state.settings.activeId });
           o = parseAI(res.text);
           /* 自检要带上标签一起看：标签在单独字段里，不然小红书永远被判「缺话题标签」 */
           var chkText = E.tidyBody(o.body) +
@@ -900,9 +901,10 @@
           at: Date.now()
         };
       } catch (e) {
-        /* 都调不通就退回本机引擎，而不是把人卡在报错页 */
-        toast('模型都没调通，已用本机引擎', 3000);
-        if (e && e.detail) state.genNote = '模型失败，改用本机引擎';
+        /* v3.3.2 不再悄悄退回本机引擎：默认模型明确失败就如实报错，
+           让用户自己决定换模型还是重试（有些模型只是想得久） */
+        state.genNote = '模型失败';
+        throw e;
       }
     }
 
@@ -1003,7 +1005,7 @@
       state.genLoading = false;
       state.route = 'compose';
       render('pop');
-      toast('模型调用失败：' + (e.message || '') + '（已保留本机引擎）');
+      toast('生成失败：' + (e.message || '模型没调通'), 4500);
       state.busy = false;
       return;
     }
@@ -1132,13 +1134,21 @@
     sp.addEventListener('animationend', function () { sp.remove(); });
   }, { passive: true });
 
-  /* v3.3 晨光玻璃：镜面高光斑随指针在玻璃弧面上流动（触屏无 hover，自然无感） */
+  /* v3.3 晨光玻璃：镜面高光斑随指针在玻璃弧面上流动（触屏无 hover，自然无感）
+     v3.3.2 加 rAF 节流：pointermove 每秒上百次直接写样式会拖慢点击响应 */
+  var lensPending = null, lensLast = null;
   document.addEventListener('pointermove', function (e) {
     var t = e.target && e.target.closest ? e.target.closest('.dock, .nav, .layer .sheet, .hero-panel') : null;
-    if (!t) return;
-    var r = t.getBoundingClientRect();
-    t.style.setProperty('--mx', (((e.clientX - r.left) / r.width) * 100).toFixed(1) + '%');
-    t.style.setProperty('--my', (((e.clientY - r.top) / r.height) * 100).toFixed(1) + '%');
+    if (!t) { lensLast = null; return; }
+    lensLast = { t: t, x: e.clientX, y: e.clientY };
+    if (lensPending) return;
+    lensPending = requestAnimationFrame(function () {
+      lensPending = null;
+      if (!lensLast) return;
+      var r = lensLast.t.getBoundingClientRect();
+      lensLast.t.style.setProperty('--mx', (((lensLast.x - r.left) / r.width) * 100).toFixed(1) + '%');
+      lensLast.t.style.setProperty('--my', (((lensLast.y - r.top) / r.height) * 100).toFixed(1) + '%');
+    });
   }, { passive: true });
 
   /* 文章详情 */
@@ -1658,7 +1668,7 @@
   function openModelSheet() {
     var ps = providers();
     var act = activeProvider();
-    var html = '<p style="color:var(--ink-2)">可以同时接好几家服务商。生成时用<b>默认</b>那家；它超时、限流或 Key 失效，会自动换下一家，不打断你。</p>';
+    var html = '<p style="color:var(--ink-2)">可以同时接好几家服务商。生成时<b>只用你设为默认的那一个</b>，等它写完为止——推理模型思考久也不会被中途换掉。只有它明确报错时才会提示你，要不要换模型由你决定。</p>';
 
     if (ps.length) {
       html += '<div class="provs mt-m">' + ps.map(providerCard).join('') + '</div>';
