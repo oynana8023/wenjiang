@@ -6,7 +6,7 @@
 
   var D = window.WJData, E = window.WJEngine, L = window.WJLive, U = window.WJUI, C = window.WJCreate;
 
-  var VERSION = 'v3.1.0';
+  var VERSION = 'v3.2.0';
   var DAILY = 20;
   var KEY = 'wj.v2';
 
@@ -350,7 +350,9 @@
       /* 底部 */
       dockHost.innerHTML = dockHtml;
       app.classList.toggle('has-dock', !!dockHtml.trim());
-      var showChrome = !state.genLoading && NAV_ROUTES.indexOf(route) > -1;
+      /* 桌面 ≥1180 左侧栏全程在场；手机只在主标签页显示底部导航 */
+    var showChrome = !state.genLoading &&
+      (NAV_ROUTES.indexOf(route) > -1 || (window.innerWidth || 0) >= 1180);
       navEl.classList.toggle('hide', !showChrome);
       fabEl.classList.toggle('hide', !showChrome);
       navEl.innerHTML = navHtml();
@@ -412,7 +414,7 @@
       '<div class="roster">本地优先 · 无需登录</div></div>';
     var nav = items.map(function (it) {
       if (!it) return '<span></span>';
-      var on = state.route === it.k || (it.k === 'create' && ['task', 'studio', 'origin'].indexOf(state.route) > -1);
+      var on = state.route === it.k || (it.k === 'create' && ['task', 'studio', 'origin', 'compose', 'result', 'comment'].indexOf(state.route) > -1);
       return '<button class="' + (on ? 'on' : '') + '" data-act="tab" data-tab="' + it.k + '"' +
         (on ? ' aria-current="page"' : '') + '>' +
         U.ic(it.i, 21, on ? 1.9 : 1.6) + '<span>' + it.t + '</span></button>';

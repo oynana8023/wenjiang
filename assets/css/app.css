@@ -5075,3 +5075,157 @@ html[data-vt] .view > * {
   background: var(--surface);
   border-color: rgba(70, 192, 164, 0.2);
 }
+
+/* ============================================================
+   v3.2 PC 专属布局：桌面有自己的版式，不再是手机的等比放大
+   - 成稿：左正文 + 右指标栏（吸附）
+   - 创作：左素材输入 + 右参数面板（风格/强度/平台/字数一屏放完）
+   - 任务创作：左输入解析 + 右说明与历史
+   - 手机/平板完全不受影响，全部单列堆叠
+   ============================================================ */
+
+/* 按钮文字永不折行：弹层底部按钮被挤成竖排的根因 */
+.btn,
+.mini-btn {
+  white-space: nowrap;
+}
+
+.sheet-foot .btn {
+  flex: 1 1 0;
+  min-width: 0;
+  justify-content: center;
+}
+
+/* 桌面断点 */
+@media (min-width: 1180px) {
+  /* 通用：紧版式页放宽，表单不再挤在 720 里 */
+  .screen.tight {
+    max-width: 880px;
+  }
+
+  /* 双栏容器：手机上是普通块级堆叠，桌面变栅格 */
+  .rs-grid,
+  .cm-grid,
+  .cr-grid {
+    display: grid;
+    align-items: start;
+  }
+
+  /* 装双栏的页面放宽到 1080：rs-grid 直接在 screen 上，
+     cm/cr 是 screen 的子栅格，限宽挂在页面上 */
+  .screen.tight.rs-grid,
+  .screen.tight.cm-page,
+  .screen.tight.cr-page {
+    max-width: 1080px;
+  }
+
+  /* 成稿：左正文（阅读列 ~700px）+ 右指标栏 */
+  .rs-grid {
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: var(--sp-7, 48px) var(--sp-6);
+  }
+
+  .rs-main {
+    grid-column: 1;
+    min-width: 0;
+    max-width: 728px;
+  }
+
+  .rs-side {
+    grid-column: 2;
+    grid-row: 1;
+    position: sticky;
+    top: var(--sp-4);
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-3);
+  }
+
+  .rs-side .metrics {
+    margin-top: 0;
+  }
+
+  /* 创作：左素材 + 右参数，操作条加宽对齐内容 */
+  .cm-grid {
+    grid-template-columns: minmax(0, 1fr) 380px;
+    gap: var(--sp-7, 48px) var(--sp-6);
+  }
+
+  .cm-left {
+    min-width: 0;
+  }
+
+  .cm-right {
+    min-width: 0;
+    position: sticky;
+    top: var(--sp-4);
+  }
+
+  .cm-right .sec {
+    margin-top: var(--sp-4);
+  }
+
+  .cm-right .sec:first-child {
+    margin-top: 0;
+  }
+
+  /* 任务创作：左输入解析 + 右说明 */
+  .cr-grid {
+    grid-template-columns: minmax(0, 1fr) 360px;
+    gap: var(--sp-7, 48px) var(--sp-6);
+  }
+
+  .cr-left {
+    min-width: 0;
+  }
+
+  .cr-right {
+    min-width: 0;
+    position: sticky;
+    top: var(--sp-4);
+  }
+
+  .cr-right .sec {
+    margin-top: var(--sp-4);
+  }
+
+  .cr-right .sec:first-child {
+    margin-top: 0;
+  }
+
+  /* 底部操作条与内容列对齐，不再缩在中间一小条 */
+  .dock {
+    max-width: 1080px;
+  }
+
+  /* 大屏输入区行高更舒展 */
+  .cm-left textarea.tall {
+    min-height: 160px;
+  }
+}
+
+/* 中间断点（平板）：双栏容器就是普通堆叠，但给右侧面板留点呼吸 */
+@media (max-width: 1179.5px) {
+  .rs-side,
+  .cm-right,
+  .cr-right {
+    margin-top: var(--sp-5);
+  }
+}
+
+/* ---------- 桌面右栏：横滑改换行，参数一屏全见 ---------- */
+@media (min-width: 1180px) {
+  .cm-right .hscroll,
+  .cr-right .hscroll {
+    flex-wrap: wrap;
+    overflow-x: visible;
+    gap: var(--sp-2);
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  /* 风格卡在窄栏里两枚一行 */
+  .cm-right .hscroll .stylecard {
+    flex: 0 0 calc(50% - var(--sp-1));
+  }
+}

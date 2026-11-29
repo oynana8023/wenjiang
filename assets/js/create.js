@@ -913,13 +913,16 @@ window.WJCreate = (function () {
 
   function viewHome(state) {
     var c = state.create;
-    var h = '<div class="screen tight">';
+    var h = '<div class="screen tight cr-page">';
     h += '<div class="cr-hero">' +
       '<h1 class="h1">接一条任务<br>写一篇<em>自己的</em></h1>' +
       '<p class="lead">贴活动帖 → 拆任务 → 联网查证 → 成稿。不洗别人的稿，不编数字，每条事实都能点回出处。</p>' +
       '</div>';
 
     h += stepBar(0);
+
+    /* 桌面双栏：左边贴链接拆任务，右边放说明与历史，PC 一屏看完 */
+    h += '<div class="cr-grid"><div class="cr-left">';
 
     h += '<div class="field mt-m"><div class="field-head"><span class="lbl">活动帖链接</span>' +
       '<span class="cnt">小蜜蜂 / 抖音 / 小红书 / 头条</span></div>' +
@@ -945,6 +948,8 @@ window.WJCreate = (function () {
       h += '<div class="note mt-s" style="border-color:rgba(255,84,112,.3)">' + U.ic('alert', 14) +
         '<div><b>没解析成：</b>' + esc(c.err) + '<br>可以重试，或点上面「没有链接？」把活动正文粘进来。</div></div>';
     }
+
+    h += '</div><div class="cr-right">';
 
     h += '<div class="sec"><div class="sec-head"><div class="h2" style="font-size:15px">支持的平台</div>' +
       '<span class="sec-sub">活动页 / 任务帖</span></div>' +
@@ -973,6 +978,7 @@ window.WJCreate = (function () {
     h += '<div class="note mt-l">' + U.ic('info', 14) +
       '<div>原创不是"不参考"。这里是先找公开资料、再自己组织：资料用来确证事实，观点和写法由你定。' +
       '活动方允许 AI 辅助时也要标明。</div></div>';
+    h += '</div></div>';
     h += '<div class="ver">WENJIANG · ' + (state.version || '') + '</div>';
     return h + '</div>';
   }

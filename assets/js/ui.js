@@ -297,13 +297,16 @@ window.WJUI = (function () {
 
   function compose(state) {
     var c = state.compose;
-    var h = '<div class="screen tight">';
+    var h = '<div class="screen tight cm-page">';
     h += '<div class="seg" data-seg="mode">' +
       '<span class="thumb"></span>' +
       ['link|链接', 'text|文案', 'merge|双素材'].map(function (x) {
         var p = x.split('|');
         return '<button data-act="mode" data-mode="' + p[0] + '" class="' + (c.mode === p[0] ? 'on' : '') + '">' + p[1] + '</button>';
       }).join('') + '</div>';
+
+    /* 桌面双栏：左边贴素材，右边把风格/强度/平台一屏放完，不用往下翻 */
+    h += '<div class="cm-grid"><div class="cm-left">';
 
     if (c.mode === 'link') {
       h += '<div class="field mt-m"><div class="field-head"><span class="lbl">链接地址</span>' +
@@ -353,6 +356,8 @@ window.WJUI = (function () {
         '<div>融合两篇的主旨与新事实，输出第三篇。这是产生<b>信息增量</b>的做法，不是换词洗稿。</div></div>';
     }
 
+    h += '</div><div class="cm-right">';
+
     /* 风格 */
     h += '<div class="sec"><div class="sec-head"><div class="h2" style="font-size:15px">风格</div>' +
       '<span class="sec-sub" data-style-tip>' + esc(styleDesc(c.style)) + '</span></div>';
@@ -401,7 +406,7 @@ window.WJUI = (function () {
         rowSwitch('shield', '事实保真', '数字、人名、引语不改', c.faithful, 'faithful') +
         '</div>';
     }
-    h += '</div>';
+    h += '</div></div></div>';
 
     h += '<div style="height:104px"></div></div>';
 
@@ -511,7 +516,9 @@ window.WJUI = (function () {
     var tab = state.resultTab || 'body';
     var C = 2 * Math.PI * 27;
 
-    var h = '<div class="screen tight">';
+    /* 桌面双栏：rs-side 是指标面板（桌面吸附右栏），rs-main 是正文；手机按原顺序堆叠 */
+    var h = '<div class="screen tight rs-grid">';
+    h += '<div class="rs-side">';
     h += '<div class="score-row">';
     h += '<div class="ring"><svg viewBox="0 0 62 62">' +
       '<circle class="bgc" cx="31" cy="31" r="27" fill="none" stroke-width="3.5"/>' +
@@ -557,7 +564,9 @@ window.WJUI = (function () {
 
     h += '<button class="btn btn-soft btn-block mt-s" data-act="result-comments">' +
       ic('message', 15) + ' 读者会怎么评 · 生成 3 条</button>';
+    h += '</div>';
 
+    h += '<div class="rs-main">';
     if (tab === 'body') {
       h += '<h1 class="result-title">' + esc(r.title) + '</h1>';
       h += '<div class="prose mt-m">' + window.WJEngine.mdToHtml(r.body) + '</div>';
@@ -579,6 +588,7 @@ window.WJUI = (function () {
       h += images(state);
     }
 
+    h += '</div>';
     h += '<div style="height:20px"></div></div>';
 
     /* 底部 */
