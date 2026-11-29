@@ -2478,10 +2478,76 @@ window.WJLive = (function () {
     if (!b) throw new Error('先填 Base URL');
     var host = hostOf(b);
     var method = opts.method || 'POST';
-    var body = opts.body ? JSON.stringify(opts.body) : null;
+    var body = opts.body ? JSON.stringify(Object.assign({}, opts.body, { stream: false })) : null;
+    /* v3.3.3 流式直连：SSE 边生成边收字节，连接上始终有数据流动。
+       非流式请求在整个生成期间零字节，中间任何反代/隧道（Nginx 默认
+       proxy_read_timeout 60s、各类内网穿透）都会把「静默连接」掐断——
+       用户模型明明在正常出字，服务端日志却记到一条 cancel task。
+       流式从物理上规避了这类静默截断。 */
+    var bodySSE = (opts.body && opts.stream) ? JSON.stringify(Object.assign({}, opts.body, { stream: true })) : null;
     var ms = opts.ms || 60000;
     var lastErr = null;
     var directTries = 0;
+
+    function onceStream(ms2) {
+      return new Promise(function (resolve) {
+        var ctrl = new AbortController();
+        var t0 = Date.now();
+        var totalMs = opts.msTotal || 900000;
+        var timer = setTimeout(function () { ctrl.abort(); }, ms2); /* 首字节窗口 */
+        var arm = function (ms3) {
+          clearTimeout(timer);
+          timer = setTimeout(function () { ctrl.abort(); }, Math.max(1000, ms3));
+        };
+        fetch(b + path, {
+          method: method, signal: ctrl.signal, headers: headers(opts.key),
+          body: bodySSE, cache: 'no-store'
+        }).then(async function (r) {
+          if (!r.ok) { clearTimeout(timer); markDirect(host, true); return await readLLMRes(r); }
+          arm(Math.min(opts.msIdle || 75000, totalMs - (Date.now() - t0)));
+          var reader = r.body.getReader();
+          var dec = new TextDecoder();
+          var buf = '', content = '', reason = '';
+          try {
+            while (true) {
+              var chunk = await reader.read();
+              if (chunk.done) break;
+              arm(Math.min(opts.msIdle || 75000, totalMs - (Date.now() - t0)));
+              buf += dec.decode(chunk.value, { stream: true });
+              var lines = buf.split('\n');
+              buf = lines.pop() || '';
+              for (var li = 0; li < lines.length; li++) {
+                var ln = lines[li].trim();
+                if (ln.indexOf('data:') !== 0) continue;
+                var pl = ln.slice(5).trim();
+                if (!pl || pl === '[DONE]') continue;
+                try {
+                  var j = JSON.parse(pl);
+                  var ch0 = (j.choices && j.choices[0]) || {};
+                  var dl = ch0.delta || ch0.message || {};
+                  if (dl.content) content += dl.content;
+                  if (dl.reasoning_content) reason += dl.reasoning_content;
+                  else if (dl.reasoning) reason += dl.reasoning;
+                } catch (err2) { /* 忽略坏帧 */ }
+              }
+            }
+          } catch (e3) {
+            clearTimeout(timer);
+            markDirect(host, false);
+            lastErr = new Error('流式连接中断（已收到 ' + content.length + ' 字）');
+            return resolve(null);
+          }
+          clearTimeout(timer);
+          markDirect(host, true);
+          resolve({ ok: true, data: { choices: [{ message: { content: content, reasoning_content: reason } }] } });
+        }).catch(function (e4) {
+          clearTimeout(timer);
+          if (isNetErr(e4)) { markDirect(host, false); lastErr = e4; return resolve(null); }
+          markDirect(host, true);
+          resolve({ ok: false, error: (e4 && e4.message) || 'stream error', status: 0 });
+        });
+      });
+    }
 
     async function once(ms2) {
       var tk = timeout(ms2, opts.signal);
@@ -2509,11 +2575,11 @@ window.WJLive = (function () {
           因为绝大多数国产厂商其实都允许浏览器直连。 */
     if (directOk(host) !== false || !relayList().length) {
       directTries++;
-      var r1 = await once(ms);
+      var r1 = bodySSE ? await onceStream(ms) : await once(ms);
       if (r1) return r1;
     }
 
-    /* 2) 中转（用户配的解析服务 / 同源服务） */
+    /* 2) 中转（用户配的解析服务 / 同源服务）。中转不支持 SSE，强制非流式 */
     var list = relayList();
     for (var i = 0; i < list.length; i++) {
       var rb = list[i];
@@ -2525,7 +2591,7 @@ window.WJLive = (function () {
           signal: tk2.signal,
           headers: { 'Content-Type': 'application/json' },
           cache: 'no-store',
-          body: JSON.stringify({ base: b, path: path, method: method, key: opts.key || '', body: opts.body || null })
+          body: JSON.stringify({ base: b, path: path, method: method, key: opts.key || '', body: opts.body ? Object.assign({}, opts.body, { stream: false }) : null })
         });
         if (!rr.ok) { lastErr = new Error('中转 HTTP ' + rr.status); continue; }
         var j = await rr.json();
@@ -2540,15 +2606,20 @@ window.WJLive = (function () {
 
     /* 3) 中转全挂：再给直连一次（可能只是刚才在切网 / 服务在唤醒）。
           以前少了这一步，用户只要曾经失败过一次就再也没有直连机会。
-          竞速模式（opts.fast）下跳过这次重试——多一条候选在排队，没必要在一条死链上再耗一个 ms。 */
+          竞速模式（opts.fast）下跳过这次重试——多一条候选在排队，没必要在一条死链上再耗一个 ms。
+          流式请求的重试也保持流式（v3.3.3）：换非流式重试会把中断混成「空回复」假象。 */
     if (!opts.fast && (!directTries || directOk(host) === false)) {
-      var r3 = await once(Math.min(ms, 30000));
+      var r3 = await (bodySSE ? onceStream(Math.min(ms, 30000)) : once(Math.min(ms, 30000)));
       if (r3) return r3;
     }
 
     var blocked = corsBlockedName(b);
     var msg, code;
-    if (blocked) {
+    if (lastErr && /流式连接中断/.test(String(lastErr.message || ''))) {
+      /* 连接中途被掐（反代超时 / 隧道 / 网络抖动）：如实告诉用户，别混成「模型没内容」 */
+      msg = String(lastErr.message) + '：生成途中连接断了（常见于反向代理或隧道的静默超时），再试一次；若反复出现，检查模型服务的中间代理设置';
+      code = 'STREAM_CUT';
+    } else if (blocked) {
       msg = blocked + ' 不给浏览器发跨域头（预检就被拦），直连必然失败，必须经中转，或换一家允许直连的厂商';
       code = 'CORS_BLOCKED';
     } else if (list.length) {
@@ -3038,16 +3109,23 @@ window.WJLive = (function () {
     return out;
   }
 
+  var defaultPinId = '';
+  function setDefaultPin(id) { defaultPinId = String(id || ''); }
+
   async function chatChain(list, messages, opts) {
     /* v3.3.2 钉定模式：用户设了默认模型就只跑这一个。
        不参与健康排序、不竞速、不自动换人——推理模型思考 30 秒以上也不会被换跑
        （旧版竞速 18 秒就判慢退场，把慢而好的模型全挤掉了）。
        只有接口明确报错（网络 / 4xx / 5xx / 空回复）才抛出失败，
-       由上层明确提示用户换模型，而不是后台悄悄换人接着跑。 */
-    if (opts && opts.pin) {
+       由上层明确提示用户换模型，而不是后台悄悄换人接着跑。
+       v3.3.3 钉定调用走 SSE 流式（字节持续流动，反代/隧道不会掐静默连接），
+       并把超时拆成「首字节 180s + 逐字空闲 75s + 总时长 15min」，
+       5.9 t/s 的慢模型写完 2000 字也够用。opts.pin 缺省时用全局默认。 */
+    var pinId = opts && opts.pin != null ? opts.pin : defaultPinId;
+    if (pinId) {
       var pinned = null;
       for (var pi = 0; pi < (list || []).length; pi++) {
-        if (list[pi].id === opts.pin) { pinned = list[pi]; break; }
+        if (list[pi].id === pinId) { pinned = list[pi]; break; }
       }
       if (!pinned) pinned = (list || [])[0];
       if (!pinned) {
@@ -3060,7 +3138,7 @@ window.WJLive = (function () {
         var ptxt = await chat(
           { base: pinned.base, key: pinned.key, model: pinned.model },
           messages,
-          { maxTokens: opts.maxTokens, temperature: opts.temperature, ms: 180000 }
+          { maxTokens: opts.maxTokens, temperature: opts.temperature, ms: 180000, stream: true, msTotal: 900000 }
         );
         markGood(pinned, Date.now() - pt0);
         return { text: ptxt, provider: pinned, model: pinned.model };
@@ -3185,13 +3263,16 @@ window.WJLive = (function () {
         key: cfg.key,
         ms: ms,
         fast: fast,
+        stream: !!(opts && opts.stream),
+        msIdle: opts && opts.msIdle,
+        msTotal: opts && opts.msTotal,
         signal: opts && opts.signal,
         body: {
           model: model,
           messages: messages,
           temperature: (opts && opts.temperature) != null ? opts.temperature : 0.8,
           max_tokens: (opts && opts.maxTokens) || 2400,
-          stream: false
+          stream: !!(opts && opts.stream)
         }
       });
     } catch (e) {
@@ -3201,6 +3282,9 @@ window.WJLive = (function () {
         key: cfg.key,
         ms: race ? ms : 120000,
         fast: fast,
+        stream: !!(opts && opts.stream),
+        msIdle: opts && opts.msIdle,
+        msTotal: opts && opts.msTotal,
         signal: opts && opts.signal,
         body: {
           model: model,
@@ -3289,6 +3373,7 @@ window.WJLive = (function () {
     setRelayOverride: setRelayOverride,
     chat: chat,
     chatChain: chatChain,
+    setDefaultPin: setDefaultPin,
     rankCandidates: rankCandidates,
     coolingInfo: coolingInfo,
     healthMap: healthMap,

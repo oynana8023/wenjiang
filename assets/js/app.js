@@ -6,7 +6,7 @@
 
   var D = window.WJData, E = window.WJEngine, L = window.WJLive, U = window.WJUI, C = window.WJCreate;
 
-  var VERSION = 'v3.3.2';
+  var VERSION = 'v3.3.3';
   var DAILY = 20;
   var KEY = 'wj.v2';
 
@@ -196,6 +196,8 @@
         }
       }));
     } catch (e) { /* ignore */ }
+    /* v3.3.3 所有生成流程统一吃「钉定默认模型」：save 必跟，设置一改立刻生效 */
+    try { if (window.WJLive && WJLive.setDefaultPin) WJLive.setDefaultPin(state.settings.activeId); } catch (e) { /* ignore */ }
   }
 
   /* ---------------- 工具 ---------------- */
@@ -577,7 +579,8 @@
     /* 进度主视觉：大百分比 + 实时进度条，让等待有「走到哪了」的感觉 */
     h += '<div class="gen-progress mt-l" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + v + '">' +
       '<div class="gp-head"><span class="gp-pct" id="genPct">' + v + '%</span>' +
-      '<span class="sec-sub" id="genPctNote">' + (STEPS[state.genStep || 0] || '') + '</span></div>' +
+      '<span class="sec-sub" id="genPctNote">' + (STEPS[state.genStep || 0] || '') + '</span>' +
+      '<span class="sec-sub" id="genElapsed"></span></div>' +
       '<div class="gbar"><div class="gbar-fill" id="genBarFill" style="width:' + v + '%"></div></div></div>';
 
     h += '<div class="card mt-l"><div class="steps">' + STEPS.map(function (s, i) {
@@ -955,6 +958,18 @@
     render('push');
     try { history.pushState({ r: 'result' }, '', '#result'); } catch (e) { /* ignore */ }
     buzz(12);
+    /* v3.3.3 已等待计时：慢模型出字慢，让用户看到「它在跑」而不是「卡死了」 */
+    (function () {
+      var t0 = Date.now();
+      var tick = setInterval(function () {
+        if (!state.genLoading) { clearInterval(tick); return; }
+        var el = document.getElementById('genElapsed');
+        if (el) {
+          var s = Math.round((Date.now() - t0) / 1000);
+          el.textContent = '已等 ' + (s >= 60 ? Math.floor(s / 60) + ' 分 ' + (s % 60) + ' 秒' : s + ' 秒');
+        }
+      }, 1000);
+    })();
 
     var src = '';
     try {
@@ -4121,6 +4136,7 @@
     /* v2.25：打开就有一条免费通道兜底，不注册、不填 Key 也能写。
        ensureFreeProviders 按 base 去重，不会重复添加；已有默认服务商不会被顶掉。 */
     ensureFreeProviders();
+    try { if (window.WJLive && WJLive.setDefaultPin) WJLive.setDefaultPin(state.settings.activeId); } catch (e) { /* ignore */ }
     applySkin();
     watchSystemTheme();
 
