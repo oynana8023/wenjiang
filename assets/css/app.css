@@ -6003,3 +6003,73 @@ html[data-vt] .view > * {
 [data-skin="glass"][data-theme="dark"] .hero h1 em {
   color: #EB8B67;
 }
+
+/* ============================================================
+   v3.3.1 弹层桌面 sizing：电脑上弹层加大加舒展，不再缩成一小条
+   ============================================================ */
+
+/* 平板档：中等放大 */
+@media (min-width: 768px) and (max-width: 1179.5px) {
+  .layer {
+    padding: var(--sp-7);
+  }
+
+  .sheet {
+    max-width: 640px;
+    max-height: 80%;
+  }
+
+  .sheet-head {
+    padding: var(--sp-5) var(--sp-6) var(--sp-2);
+  }
+
+  .sheet-body {
+    padding: var(--sp-2) var(--sp-6) var(--sp-6);
+  }
+
+  .sheet-foot {
+    padding: var(--sp-3) var(--sp-6) var(--sp-5);
+  }
+}
+
+/* 桌面档：大弹层 + 内部排版整体升一档 */
+@media (min-width: 1180px) {
+  .layer {
+    padding: var(--sp-8);
+  }
+
+  .sheet {
+    max-width: 760px;
+    max-height: 84%;
+    border-radius: var(--r-xl);
+    box-shadow: inset 0 1.5px 0 var(--glass-hi), 0 32px 72px -16px rgba(36, 26, 18, 0.35);
+  }
+
+  .sheet-head {
+    padding: var(--sp-5) var(--sp-7) var(--sp-3);
+  }
+
+  .sheet-head b {
+    font-size: var(--fs-5);
+  }
+
+  .sheet-body {
+    padding: var(--sp-3) var(--sp-7) var(--sp-7);
+  }
+
+  .sheet-foot {
+    padding: var(--sp-4) var(--sp-7) var(--sp-6);
+    gap: var(--sp-3);
+    border-top-color: var(--line);
+  }
+
+  .sheet-foot .btn {
+    min-height: 48px;
+    font-size: var(--fs-3);
+  }
+
+  /* 弹层里的行与卡片在宽弹层里也松一点 */
+  .sheet .rows .row {
+    padding: var(--sp-3) var(--sp-4);
+  }
+}
