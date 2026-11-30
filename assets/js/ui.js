@@ -384,7 +384,7 @@ window.WJUI = (function () {
     h += '<div class="hscroll">' + D.PLATFORMS.map(function (p) {
       return '<button class="chip' + (c.platform === p.key ? ' on' : '') + '" data-act="platform" data-platform="' + p.key + '">' + esc(p.name) + '</button>';
     }).join('') + '</div>';
-    h += '<div class="sec-sub" style="margin-top:8px;line-height:1.6">' +
+    h += '<div class="sec-sub" data-platform-hint style="margin-top:8px;line-height:1.6">' +
       esc(window.WJEngine.platformHint(c.platform)) + '</div></div>';
 
     /* 目标字数：用户定，不让平台替他决定 */

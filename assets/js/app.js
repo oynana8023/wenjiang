@@ -6,7 +6,7 @@
 
   var D = window.WJData, E = window.WJEngine, L = window.WJLive, U = window.WJUI, C = window.WJCreate;
 
-  var VERSION = 'v3.3.4';
+  var VERSION = 'v3.3.5';
   var DAILY = 20;
   var KEY = 'wj.v2';
 
@@ -561,7 +561,7 @@
       toast('已移除 ' + (list.length - keep.length) + ' 条打不开的解析地址（' +
         (d0.status ? 'HTTP ' + d0.status : '连不上') + '）', 4600);
     }
-    render('tab');
+    render('same');
   }
 
   /* ---------------- 加载态 ---------------- */
@@ -569,6 +569,38 @@
   var STEPS = ['读取素材', '拆句与关键词', '结构重组', '语体适配', '原创度自检'];
 
   var STEP_PCT = [14, 36, 60, 84, 100];
+
+  /* v3.3.5 compose 控件轻量同步：平台/字数/风格这些点击只切状态，
+     不再整页重绘——重绘会重建 DOM、触发滚动跳动，还容易丢输入框焦点。 */
+  function syncComposeUI() {
+    var c = state.compose, root = document.getElementById('view');
+    if (!root) return;
+    var sel = {
+      mode: '[data-act="mode"]', style: '[data-act="style"]',
+      strength: '[data-act="strength"]', words: '[data-act="words"]', platform: '[data-act="platform"]'
+    };
+    Object.keys(sel).forEach(function (k) {
+      root.querySelectorAll(sel[k]).forEach(function (el) {
+        var on = false;
+        if (k === 'words') on = Number(el.dataset.words || 0) === Number(c.words || 0);
+        else on = el.dataset[k] === String(c[k]);
+        el.classList.toggle('on', on);
+      });
+    });
+    /* seg 分段控件的滑动指示块要跟着走 */
+    root.querySelectorAll('.seg').forEach(function (seg) {
+      var on = seg.querySelector('button.on');
+      if (!on) return;
+      var thumb = seg.querySelector('.thumb');
+      if (thumb) thumb.style.transform = 'translateX(' + on.offsetLeft + 'px)';
+    });
+    var hint = root.querySelector('.sec-sub[data-platform-hint]');
+    if (hint && window.WJEngine && WJEngine.platformHint) hint.textContent = WJEngine.platformHint(c.platform);
+    var tip = root.querySelector('[data-lentip]');
+    if (tip && window.WJEngine && WJEngine.lenTip) tip.textContent = WJEngine.lenTip(c.text1, c.words);
+    var dockStyle = document.querySelector('#dockHost .dock .sec-sub');
+    if (dockStyle && U.styleName) dockStyle.textContent = U.styleName(c.style) + ' · ' + U.strengthName(c.strength);
+  }
 
   function loadingHtml() {
     var v = STEP_PCT[Math.min(state.genStep || 0, 4)];
@@ -3134,22 +3166,22 @@
 
       case 'mode':
         state.compose.mode = t.dataset.mode;
-        render('tab');
+        render('same');
         break;
 
       case 'style':
         state.compose.style = t.dataset.style;
-        render('tab');
+        syncComposeUI();
         break;
 
       case 'strength':
         state.compose.strength = Number(t.dataset.strength);
-        render('tab');
+        syncComposeUI();
         break;
 
       case 'words':
         state.compose.words = Number(t.dataset.words || 0);
-        render('tab');
+        syncComposeUI();
         break;
 
       case 'platform': {
@@ -3162,7 +3194,7 @@
           coolapk: 'news', bee: 'xhs', bili: 'wechat'
         };
         if (styleOf[pk]) state.compose.style = styleOf[pk];
-        render('tab');
+        syncComposeUI();
         break;
       }
 
@@ -3171,13 +3203,13 @@
         if (k === 'deai') state.compose.deai = !state.compose.deai;
         if (k === 'faithful') state.compose.faithful = !state.compose.faithful;
         if (k === 'declare') { state.settings.declare = !state.settings.declare; save(); }
-        render('tab');
+        render('same');
         break;
       }
 
       case 'toggle-adv':
         state.compose.adv = !state.compose.adv;
-        render('tab');
+        render('same');
         break;
 
       case 'example':
@@ -3209,7 +3241,7 @@
           if (txt) {
             if (state.compose.mode === 'link') state.compose.link1 = txt.trim();
             else state.compose.text1 = txt;
-            render('tab');
+            render('same');
             toast('已粘贴');
           }
         } catch (e) {
@@ -3328,7 +3360,7 @@
           r.title = r.titles[idx];
           var w = state.works.filter(function (x) { return x.id === r.id; })[0];
           if (w) { w.title = r.title; w.data.title = r.title; save(); }
-          render('tab');
+          render('same');
           toast('标题已替换');
         }
         break;
@@ -3531,7 +3563,7 @@
         state.works = state.works.filter(function (x) { return x.id !== t.dataset.id; });
         save();
         closeSheet();
-        render('tab');
+        render('same');
         toast('已删除');
         break;
       }
@@ -3546,7 +3578,7 @@
           state.quota.total += 30;
           save();
           closeSheet();
-          render('tab');
+          render('same');
           toast('+30 次额度');
         } else {
           toast('邀请码不对');
@@ -3764,7 +3796,7 @@
         state.compose.style = t.dataset.style;
         save();
         closeSheet();
-        render('tab');
+        render('same');
         break;
 
       case 'theme':
@@ -3776,7 +3808,7 @@
         applyTheme();
         save();
         closeSheet();
-        render('tab');
+        render('same');
         toast('明暗：' + THEME_LABEL[state.theme]);
         break;
 
@@ -3785,7 +3817,7 @@
         applySkin();
         save();
         closeSheet();
-        render('tab');
+        render('same');
         toast('风格：' + SKINS[state.skin].name);
         break;
 
@@ -3800,7 +3832,7 @@
         if (L.invalidateProbe) L.invalidateProbe();
         closeSheet();
         toast('已清空自定义地址，恢复内置解析');
-        render('tab');
+        render('same');
         break;
 
       case 'test-parse': {
@@ -3872,7 +3904,7 @@
           L.setParseBases([]);
           if (L.setParseKey) L.setParseKey('');
           if (L.invalidateProbe) L.invalidateProbe();
-          render('tab');
+          render('same');
           closeSheet();
           toast('已关闭解析服务');
           break;
@@ -3888,13 +3920,13 @@
             L.setParseBases(good);
             if (L.setParseKey) L.setParseKey(f.key);
             if (L.invalidateProbe) L.invalidateProbe();
-            render('tab');
+            render('same');
             toast(good.length + ' 条通道在线' + (bad.length ? '，已跳过 ' + bad.length + ' 条打不开的' : ''), 3200);
             return;
           }
           /* 一条都不通：不写进配置。写进去只会让之后每次解析都白等它超时。 */
           L.setParseBases([]);
-          render('tab');
+          render('same');
           var r0 = bad[0] || {};
           toast(r0.status ? ('没通过：' + baseFailText(r0)).slice(0, 96) : '没连上，看一眼下面的诊断', 4200);
         });
@@ -3946,7 +3978,7 @@
         state.compose.text1 = '';
         state.compose.text2 = '';
         state.compose.sourceTitle = '';
-        render('tab');
+        render('same');
         toast('已清空');
         break;
 
@@ -4057,7 +4089,7 @@
     state.compose.text1 = a.body;
     state.compose.sourceTitle = a.title;
     if (state.route !== 'compose') { state.route = 'compose'; render('push'); }
-    else render('tab');
+    else render('same');
     toast('已放入示例素材（非真实新闻）');
   }
 
@@ -4104,7 +4136,7 @@
       var fn = function () {
         if (state.theme !== 'auto') return;
         applyTheme();
-        render('tab');
+        render('same');
       };
       if (mq.addEventListener) mq.addEventListener('change', fn);
       else if (mq.addListener) mq.addListener(fn);
