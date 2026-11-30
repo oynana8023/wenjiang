@@ -2590,6 +2590,26 @@ window.WJLive = (function () {
             clearTimeout(timer);
             var j = await rr.json().catch(function () { return null; });
             if (j && j.ok === false && j.status == null) { lastErr = new Error(j.error || '中转失败'); return resolve(null); }
+            /* 旧版中转把上游 SSE 整段缓冲成 {raw} 返回：就地解析出全文。
+               注意这仍受旧中转的上游超时约束（server.js 旧版 100s），
+               慢模型要彻底解决请把解析服务更新到 3.7.0+。 */
+            if (j && j.ok && j.data && typeof j.data.raw === 'string' && j.data.raw.indexOf('data:') > -1) {
+              var raw = j.data.raw, bc = '', br = '';
+              raw.split('\n').forEach(function (ln) {
+                ln = ln.trim();
+                if (ln.indexOf('data:') !== 0) return;
+                var pl = ln.slice(5).trim();
+                if (!pl || pl === '[DONE]') return;
+                try {
+                  var jj = JSON.parse(pl);
+                  var dl = (jj.choices && jj.choices[0] && (jj.choices[0].delta || jj.choices[0].message)) || {};
+                  if (dl.content) bc += dl.content;
+                  if (dl.reasoning_content) br += dl.reasoning_content;
+                  else if (dl.reasoning) br += dl.reasoning;
+                } catch (e8) { /* 坏帧忽略 */ }
+              });
+              if (bc) return resolve({ ok: true, data: { choices: [{ message: { content: bc, reasoning_content: br } }] } });
+            }
             return resolve(readLLMData(j && j.status ? j.status : 200, j && j.data, ''));
           }
           arm();
