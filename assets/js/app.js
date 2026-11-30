@@ -6,7 +6,7 @@
 
   var D = window.WJData, E = window.WJEngine, L = window.WJLive, U = window.WJUI, C = window.WJCreate;
 
-  var VERSION = 'v3.3.3';
+  var VERSION = 'v3.3.4';
   var DAILY = 20;
   var KEY = 'wj.v2';
 
@@ -589,13 +589,54 @@
         '<span class="si"><i>' + (i + 1) + '</i>' + U.ic('check', 12, 2.6) + '</span>' +
         '<span class="st">' + s + '</span></div>';
     }).join('') + '</div></div>';
-    h += '<div class="mt-l">' +
+    /* v3.3.4 逐字预览：模型每吐一字这里立刻出现一字，不再等全文收齐。
+       推理模型的思考过程单独弱化显示，正文一到就顶上去。 */
+    h += '<div class="card gen-live-card mt-l" id="genLiveCard" hidden>' +
+      '<div class="gl-head"><span class="gl-dot"></span><b id="genLiveLabel">正在出稿</b>' +
+      '<span class="sec-sub" id="genLiveCount"></span></div>' +
+      '<div class="gl-text" id="genLiveText"></div>' +
+      '<div class="gl-reason" id="genLiveReason" hidden></div></div>';
+
+    h += '<div class="mt-l" id="genSkeleton">' +
       '<div class="sk" style="width:92%;height:14px;margin-bottom:14px"></div>' +
       '<div class="sk" style="width:78%;height:14px;margin-bottom:14px"></div>' +
       '<div class="sk" style="width:86%;height:14px;margin-bottom:14px"></div>' +
       '<div class="sk" style="width:64%;height:14px"></div></div>';
     h += '</div>';
     return h;
+  }
+
+  function genLiveUpdate(full, reason) {
+    var card = document.getElementById('genLiveCard');
+    if (!card) return;
+    card.hidden = false;
+    var sk = document.getElementById('genSkeleton');
+    if (sk) sk.hidden = true;
+    var box = document.getElementById('genLiveText');
+    if (box) {
+      /* 模型常输出 JSON 包裹，逐字阶段先把 raw 里的正文段抽出来给人看；
+         没摸到结构前显示裸流，不白屏。 */
+      var show = String(full || '');
+      var m = show.match(/"body"\s*:\s*"/);
+      if (m) {
+        var tail = show.slice(m.index + m[0].length).replace(/\\n/g, '\n').replace(/\\"/g, '"');
+        var cut = tail.search(/(?:^|[^\\])"/);
+        box.textContent = (cut > 0 ? tail.slice(0, cut) : tail) + '▍';
+      } else if (/^\s*\{/.test(show) && show.length < 200) {
+        /* JSON 外壳还没吐到正文：别把 {"title":... 这种半成品给用户看 */
+        box.textContent = '正在组织正文…';
+      } else {
+        box.textContent = show.slice(-1200) + '▍';
+      }
+      box.scrollTop = box.scrollHeight;
+    }
+    var cnt = document.getElementById('genLiveCount');
+    if (cnt) cnt.textContent = String((full || '').length) + ' 字';
+    var rb = document.getElementById('genLiveReason');
+    if (rb && reason) {
+      rb.hidden = false;
+      rb.textContent = '思考中：' + String(reason).slice(-160);
+    }
   }
 
   function setStep(n) {
@@ -857,7 +898,7 @@
         while (true) {
           /* v3.3.2 钉定默认模型：只跑用户选的那一个，慢模型等它想完（180s），
              不再竞速换跑；明确失败后向上抛，提示用户自己换模型 */
-          res = await L.chatChain(chain, msgs, { pin: state.settings.activeId });
+          res = await L.chatChain(chain, msgs, { pin: state.settings.activeId, onText: genLiveUpdate });
           o = parseAI(res.text);
           /* 自检要带上标签一起看：标签在单独字段里，不然小红书永远被判「缺话题标签」 */
           var chkText = E.tidyBody(o.body) +

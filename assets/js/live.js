@@ -2525,9 +2525,15 @@ window.WJLive = (function () {
                   var j = JSON.parse(pl);
                   var ch0 = (j.choices && j.choices[0]) || {};
                   var dl = ch0.delta || ch0.message || {};
-                  if (dl.content) content += dl.content;
-                  if (dl.reasoning_content) reason += dl.reasoning_content;
-                  else if (dl.reasoning) reason += dl.reasoning;
+                  var addC = String(dl.content || '');
+                  var addR = String(dl.reasoning_content || dl.reasoning || '');
+                  if (addC) content += addC;
+                  if (addR) reason += addR;
+                  /* v3.3.4 逐字回调：每收到一个 SSE 增量就交给 UI 预览，
+                     用户能看着稿子一个字一个字长出来，不必等全文生成完毕 */
+                  if ((addC || addR) && typeof opts.onText === 'function') {
+                    try { opts.onText(content, reason, addC, addR); } catch (errCb) { /* UI 回调失败不影响生成 */ }
+                  }
                 } catch (err2) { /* 忽略坏帧 */ }
               }
             }
@@ -3138,7 +3144,7 @@ window.WJLive = (function () {
         var ptxt = await chat(
           { base: pinned.base, key: pinned.key, model: pinned.model },
           messages,
-          { maxTokens: opts.maxTokens, temperature: opts.temperature, ms: 180000, stream: true, msTotal: 900000 }
+          { maxTokens: opts.maxTokens, temperature: opts.temperature, ms: 180000, stream: true, msTotal: 900000, onText: opts && opts.onText }
         );
         markGood(pinned, Date.now() - pt0);
         return { text: ptxt, provider: pinned, model: pinned.model };
@@ -3267,6 +3273,7 @@ window.WJLive = (function () {
         msIdle: opts && opts.msIdle,
         msTotal: opts && opts.msTotal,
         signal: opts && opts.signal,
+        onText: opts && opts.onText,
         body: {
           model: model,
           messages: messages,
@@ -3286,6 +3293,7 @@ window.WJLive = (function () {
         msIdle: opts && opts.msIdle,
         msTotal: opts && opts.msTotal,
         signal: opts && opts.signal,
+        onText: opts && opts.onText,
         body: {
           model: model,
           messages: messages,
