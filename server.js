@@ -1679,6 +1679,8 @@ function readTarget(u) {
 const LLM_PATHS = ['/models', '/chat/completions', '/images/generations', '/embeddings', '/responses', '/completions'];
 
 function isPrivateHost(h) {
+  /* 自测开关：ALLOW_PRIVATE_TARGET=1 时放行内网目标（仅本机联调用，正常部署别开） */
+  if (process.env.ALLOW_PRIVATE_TARGET === '1') return false;
   const s = String(h || '').toLowerCase();
   if (!s) return true;
   if (/^(localhost|0\.0\.0\.0|\[?::1\]?)$/.test(s) || /\.local$|\.internal$/.test(s)) return true;
@@ -1742,8 +1744,16 @@ async function relayLLM(req, res, ip) {
   if (LLM_PATHS.indexOf(pth) < 0) return send(res, 200, { ok: false, error: '这个接口不支持中转' });
 
   const target = base.origin + base.pathname.replace(/\/+$/, '') + pth;
+  /* v3.3.6 流式透传：body.stream=true 时把上游 SSE 边生成边转发给浏览器，
+     不做 100 秒缓冲上限——慢模型（5 t/s 写 2000 字要 6 分钟）再也不被中转掐断。
+     浏览器发来 stream:true 的请求，上游收到的也是 stream:true。 */
+  const wantStream = !!(p.body && p.body.stream === true);
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), pth === '/images/generations' ? 150000 : 100000);
+  const timer = setTimeout(
+    () => ctrl.abort(),
+    wantStream ? 900000 : (pth === '/images/generations' ? 150000 : 100000)
+  );
+  if (wantStream) req.on('close', () => { try { ctrl.abort(); } catch (e) {} });
   try {
     const init = {
       method: p.method === 'GET' ? 'GET' : 'POST',
@@ -1753,6 +1763,28 @@ async function relayLLM(req, res, ip) {
     if (p.key) init.headers.Authorization = 'Bearer ' + p.key;
     if (init.method === 'POST') init.body = JSON.stringify(p.body || {});
     const r = await fetch(target, init);
+    if (wantStream && r.ok && r.body) {
+      res.writeHead(200, {
+        'Content-Type': 'text/event-stream; charset=utf-8',
+        'Cache-Control': 'no-store, no-transform',
+        'X-Accel-Buffering': 'no',
+        'Access-Control-Allow-Origin': '*'
+      });
+      const reader = r.body.getReader();
+      try {
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          if (!res.write(Buffer.from(value))) {
+            await new Promise((ok) => res.once('drain', ok));
+          }
+        }
+        res.end();
+      } catch (e2) {
+        try { res.end(); } catch (e3) { /* 客户端已断开 */ }
+      }
+      return;
+    }
     const text = await r.text();
     let data = null;
     try { data = JSON.parse(text); } catch (e) { data = { raw: text.slice(0, 2000) }; }
@@ -1988,7 +2020,7 @@ const server = http.createServer(async (req, res) => {
 
   if (u.pathname.startsWith('/api/')) {
     try {
-      if (u.pathname === '/api/health') return send(res, 200, { ok: true, version: '3.6.0', runtime: 'node' });
+      if (u.pathname === '/api/health') return send(res, 200, { ok: true, version: '3.7.0', runtime: 'node' });
       if (u.pathname === '/api/llm') {
         if (req.method === 'OPTIONS') {
           res.writeHead(204, {

@@ -2489,30 +2489,17 @@ window.WJLive = (function () {
     var lastErr = null;
     var directTries = 0;
 
-    function onceStream(ms2) {
+    /* v3.3.6 SSE 泵：直连与中转共用。逐帧解析 data: 增量，
+       content / reasoning 分开累计，onText 每帧回调给 UI。 */
+    function pumpSSE(reader, dec, arm) {
       return new Promise(function (resolve) {
-        var ctrl = new AbortController();
-        var t0 = Date.now();
-        var totalMs = opts.msTotal || 900000;
-        var timer = setTimeout(function () { ctrl.abort(); }, ms2); /* 首字节窗口 */
-        var arm = function (ms3) {
-          clearTimeout(timer);
-          timer = setTimeout(function () { ctrl.abort(); }, Math.max(1000, ms3));
-        };
-        fetch(b + path, {
-          method: method, signal: ctrl.signal, headers: headers(opts.key),
-          body: bodySSE, cache: 'no-store'
-        }).then(async function (r) {
-          if (!r.ok) { clearTimeout(timer); markDirect(host, true); return await readLLMRes(r); }
-          arm(Math.min(opts.msIdle || 75000, totalMs - (Date.now() - t0)));
-          var reader = r.body.getReader();
-          var dec = new TextDecoder();
-          var buf = '', content = '', reason = '';
+        var buf = '', content = '', reason = '';
+        (async function () {
           try {
             while (true) {
               var chunk = await reader.read();
               if (chunk.done) break;
-              arm(Math.min(opts.msIdle || 75000, totalMs - (Date.now() - t0)));
+              if (arm) arm();
               buf += dec.decode(chunk.value, { stream: true });
               var lines = buf.split('\n');
               buf = lines.pop() || '';
@@ -2529,28 +2516,94 @@ window.WJLive = (function () {
                   var addR = String(dl.reasoning_content || dl.reasoning || '');
                   if (addC) content += addC;
                   if (addR) reason += addR;
-                  /* v3.3.4 逐字回调：每收到一个 SSE 增量就交给 UI 预览，
-                     用户能看着稿子一个字一个字长出来，不必等全文生成完毕 */
                   if ((addC || addR) && typeof opts.onText === 'function') {
                     try { opts.onText(content, reason, addC, addR); } catch (errCb) { /* UI 回调失败不影响生成 */ }
                   }
                 } catch (err2) { /* 忽略坏帧 */ }
               }
             }
+            resolve({ content: content, reason: reason, cut: false });
           } catch (e3) {
+            resolve({ content: content, reason: reason, cut: true });
+          }
+        })();
+      });
+    }
+
+    function onceStream(ms2) {
+      return new Promise(function (resolve) {
+        var ctrl = new AbortController();
+        var t0 = Date.now();
+        var totalMs = opts.msTotal || 900000;
+        var timer = setTimeout(function () { ctrl.abort(); }, ms2); /* 首字节窗口 */
+        var arm = function () {
+          clearTimeout(timer);
+          timer = setTimeout(function () { ctrl.abort(); }, Math.max(1000, Math.min(opts.msIdle || 75000, totalMs - (Date.now() - t0))));
+        };
+        fetch(b + path, {
+          method: method, signal: ctrl.signal, headers: headers(opts.key),
+          body: bodySSE, cache: 'no-store'
+        }).then(async function (r) {
+          if (!r.ok) { clearTimeout(timer); markDirect(host, true); return await readLLMRes(r); }
+          arm();
+          var pump = await pumpSSE(r.body.getReader(), new TextDecoder(), arm);
+          if (pump.cut) {
             clearTimeout(timer);
             markDirect(host, false);
-            lastErr = new Error('流式连接中断（已收到 ' + content.length + ' 字）');
+            lastErr = new Error('流式连接中断（已收到 ' + pump.content.length + ' 字）');
             return resolve(null);
           }
           clearTimeout(timer);
           markDirect(host, true);
-          resolve({ ok: true, data: { choices: [{ message: { content: content, reasoning_content: reason } }] } });
+          resolve({ ok: true, data: { choices: [{ message: { content: pump.content, reasoning_content: pump.reason } }] } });
         }).catch(function (e4) {
           clearTimeout(timer);
           if (isNetErr(e4)) { markDirect(host, false); lastErr = e4; return resolve(null); }
           markDirect(host, true);
           resolve({ ok: false, error: (e4 && e4.message) || 'stream error', status: 0 });
+        });
+      });
+    }
+
+    /* 中转流式（v3.3.6）：新版中转把上游 SSE 原样透传，content-type 是 event-stream；
+       旧版中转仍回 JSON 全量——自动识别，两条路都支持。 */
+    function relayStreamOnce(rb) {
+      return new Promise(function (resolve) {
+        var ctrl = new AbortController();
+        var t0 = Date.now();
+        var totalMs = opts.msTotal || 900000;
+        var timer = setTimeout(function () { ctrl.abort(); }, ms + 8000);
+        var arm = function () {
+          clearTimeout(timer);
+          timer = setTimeout(function () { ctrl.abort(); }, Math.max(1000, Math.min(opts.msIdle || 75000, totalMs - (Date.now() - t0))));
+        };
+        fetch(apiUrl(rb, '/api/llm'), {
+          method: 'POST', signal: ctrl.signal,
+          headers: { 'Content-Type': 'application/json' }, cache: 'no-store',
+          body: JSON.stringify({ base: b, path: path, method: method, key: opts.key || '', body: opts.body })
+        }).then(async function (rr) {
+          if (!rr.ok) { clearTimeout(timer); lastErr = new Error('中转 HTTP ' + rr.status); return resolve(null); }
+          var ct = '';
+          try { ct = rr.headers.get('content-type') || ''; } catch (e5) { /* 老内核无 headers */ }
+          if (ct.indexOf('event-stream') < 0) {
+            /* 旧版中转：JSON 全量兜底 */
+            clearTimeout(timer);
+            var j = await rr.json().catch(function () { return null; });
+            if (j && j.ok === false && j.status == null) { lastErr = new Error(j.error || '中转失败'); return resolve(null); }
+            return resolve(readLLMData(j && j.status ? j.status : 200, j && j.data, ''));
+          }
+          arm();
+          var pump = await pumpSSE(rr.body.getReader(), new TextDecoder(), arm);
+          clearTimeout(timer);
+          if (pump.cut) {
+            lastErr = new Error('中转流式中断（已收到 ' + pump.content.length + ' 字）');
+            return resolve(null);
+          }
+          resolve({ ok: true, data: { choices: [{ message: { content: pump.content, reasoning_content: pump.reason } }] } });
+        }).catch(function (e6) {
+          clearTimeout(timer);
+          lastErr = e6;
+          resolve(null);
         });
       });
     }
@@ -2589,6 +2642,11 @@ window.WJLive = (function () {
     var list = relayList();
     for (var i = 0; i < list.length; i++) {
       var rb = list[i];
+      if (bodySSE) {
+        var rs = await relayStreamOnce(rb);
+        if (rs) return rs;
+        continue;
+      }
       var tk2 = timeout(ms + 8000, opts.signal);
       try {
         var url = apiUrl(rb, '/api/llm');

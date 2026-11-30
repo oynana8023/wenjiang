@@ -14,7 +14,7 @@
  * 部署方式见 README「三分钟上线自己的解析服务」。
  */
 
-const VERSION = '3.6.0';
+const VERSION = '3.7.0';
 const MAX_BYTES = 12 * 1024 * 1024;
 const TEXT_LIMIT = 12000;
 const TIMEOUT = 13000;
@@ -1162,6 +1162,14 @@ async function relayLLM(request) {
   if (init.method === 'POST') init.body = JSON.stringify(p.body || {});
   try {
     const r = await fetch(target, init);
+    /* v3.3.6 流式透传：body.stream=true 时上游 SSE 直接把字节流回给浏览器，
+       worker 只当管道，不缓冲——慢模型不会再在这里被拖到超时 */
+    if (p.body && p.body.stream === true && r.ok && r.body) {
+      return new Response(r.body, {
+        status: 200,
+        headers: Object.assign({ 'Content-Type': 'text/event-stream; charset=utf-8', 'Cache-Control': 'no-store' }, CORS)
+      });
+    }
     const text = await r.text();
     let data;
     try { data = JSON.parse(text); } catch (e) { data = { raw: text.slice(0, 2000) }; }
