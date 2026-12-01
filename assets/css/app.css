@@ -68,6 +68,45 @@
   --shadow-1: 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.06);
   --shadow-2: 0 2px 4px rgba(15, 23, 42, 0.05), 0 8px 24px rgba(15, 23, 42, 0.08);
   --shadow-none: 0 0 0 rgba(0, 0, 0, 0);
+
+  /* 材质契约（v3.5）：所有皮肤只改这组值，组件规则不再各写一套。
+     card 内容卡 / float 悬浮壳（导航·操作条）/ sheet 弹层 / field 输入 / seg 分段 */
+  --card-bg: var(--surface);
+  --card-line: var(--line);
+  --card-hi: none;
+  --card-shadow: none;
+
+  --float-bg: var(--glass-bg);
+  --float-line: var(--line);
+  --float-hi: var(--glass-hi);
+  --float-shadow: var(--shadow-2);
+  --float-blur: var(--glass-blur);
+
+  --sheet-bg: var(--surface);
+  --sheet-line: var(--line);
+  --sheet-hi: var(--glass-hi);
+  --sheet-shadow: 0 -8px 40px rgba(15, 23, 42, 0.16);
+  --scrim: rgba(15, 23, 42, 0.32);
+
+  --field-bg: var(--surface);
+  --field-line: var(--line);
+  --field-hi: none;
+
+  --seg-bg: var(--surface-3);
+  --seg-thumb-bg: var(--surface);
+  --seg-thumb-ink: var(--ink);
+  --seg-thumb-shadow: var(--shadow-1);
+
+  /* 选中态（chips / 平台 / 字数）：默认走强调色，玻璃与铅字改成墨块 */
+  --pick-bg: var(--acc);
+  --pick-ink: var(--acc-ink);
+  --pick-line: var(--acc);
+  --pick-shadow: none;
+
+  /* 交互：按下缩放与焦点环 */
+  --press: 0.98;
+  --ring: 3px;
+  --ring-color: var(--acc-soft);
 }
 
 /* ---------------------------------------------------------------- 玻璃（默认） */
@@ -102,6 +141,36 @@
   --glass-line: rgba(255, 255, 255, 0.55);
   --glass-hi: rgba(255, 255, 255, 0.6);
   --glass-blur: blur(20px) saturate(180%);
+
+  /* 材质：奶油玻璃。卡片半透有内高光，弹层接近实色（正文必须在玻璃上读得清） */
+  --card-bg: linear-gradient(150deg, rgba(255, 253, 248, 0.82), rgba(255, 247, 238, 0.62));
+  --card-line: rgba(255, 255, 255, 0.62);
+  --card-hi: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --card-shadow: 0 10px 26px -14px rgba(96, 62, 28, 0.22);
+
+  --float-bg: linear-gradient(148deg, rgba(255, 255, 255, 0.58), rgba(255, 255, 255, 0.3));
+  --float-line: rgba(255, 255, 255, 0.62);
+  --float-hi: inset 0 1.5px 0 rgba(255, 255, 255, 0.92);
+  --float-shadow: 0 24px 48px -20px rgba(96, 62, 28, 0.32), 0 3px 8px rgba(96, 62, 28, 0.1);
+
+  --sheet-bg: rgba(255, 249, 242, 0.97);
+  --sheet-line: rgba(255, 255, 255, 0.72);
+  --sheet-shadow: 0 32px 72px -20px rgba(96, 62, 28, 0.38), 0 4px 12px rgba(96, 62, 28, 0.1);
+  --scrim: rgba(36, 26, 18, 0.34);
+
+  --field-bg: rgba(255, 255, 255, 0.56);
+  --field-line: rgba(255, 255, 255, 0.72);
+  --field-hi: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+
+  --seg-bg: rgba(255, 255, 255, 0.44);
+  --seg-thumb-bg: linear-gradient(160deg, #3a2c1d, #241a12);
+  --seg-thumb-ink: #fff7ee;
+  --seg-thumb-shadow: inset 0 1.5px 0 rgba(255, 231, 200, 0.28), 0 6px 14px -6px rgba(36, 26, 18, 0.5);
+
+  --pick-bg: #241a12;
+  --pick-ink: #fff7ee;
+  --pick-line: rgba(36, 26, 18, 0.4);
+  --pick-shadow: inset 0 1.5px 0 rgba(255, 231, 200, 0.28), 0 6px 14px -6px rgba(36, 26, 18, 0.5);
 }
 
 [data-skin="glass"][data-theme="dark"] {
@@ -135,6 +204,35 @@
   --glass-hi: rgba(255, 255, 255, 0.12);
   --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4);
   --shadow-2: 0 8px 32px rgba(0, 0, 0, 0.45);
+
+  --card-bg: linear-gradient(150deg, rgba(74, 59, 46, 0.62), rgba(52, 41, 32, 0.48));
+  --card-line: rgba(255, 255, 255, 0.12);
+  --card-hi: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  --card-shadow: 0 10px 26px -14px rgba(0, 0, 0, 0.4);
+
+  --float-bg: linear-gradient(148deg, rgba(74, 59, 46, 0.6), rgba(44, 35, 27, 0.42));
+  --float-line: rgba(255, 255, 255, 0.14);
+  --float-hi: inset 0 1.5px 0 rgba(255, 255, 255, 0.14);
+  --float-shadow: 0 24px 48px -20px rgba(0, 0, 0, 0.5), 0 3px 8px rgba(0, 0, 0, 0.3);
+
+  --sheet-bg: rgba(36, 29, 22, 0.97);
+  --sheet-line: rgba(255, 255, 255, 0.14);
+  --sheet-shadow: 0 32px 72px -20px rgba(0, 0, 0, 0.6), 0 4px 12px rgba(0, 0, 0, 0.3);
+  --scrim: rgba(0, 0, 0, 0.56);
+
+  --field-bg: rgba(255, 255, 255, 0.06);
+  --field-line: rgba(255, 255, 255, 0.14);
+  --field-hi: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+
+  --seg-bg: rgba(255, 255, 255, 0.07);
+  --seg-thumb-bg: linear-gradient(160deg, #4a3b2e, #241a12);
+  --seg-thumb-ink: #fff7ee;
+  --seg-thumb-shadow: inset 0 1.5px 0 rgba(255, 231, 200, 0.2), 0 6px 14px -6px rgba(0, 0, 0, 0.5);
+
+  --pick-bg: linear-gradient(160deg, #4a3b2e, #241a12);
+  --pick-ink: #fff7ee;
+  --pick-line: rgba(255, 231, 200, 0.25);
+  --pick-shadow: inset 0 1.5px 0 rgba(255, 231, 200, 0.2), 0 6px 14px -6px rgba(0, 0, 0, 0.5);
 }
 
 /* ---------------------------------------------------------------- 铅字 */
@@ -180,6 +278,35 @@
   --glass-line: rgba(23, 20, 15, 0.08);
   --glass-hi: rgba(255, 255, 255, 0.5);
   --glass-blur: blur(8px) saturate(120%);
+
+  /* 材质：纸与墨。卡片纸白、细边框，靠排版与留白，不靠阴影 */
+  --card-bg: var(--surface);
+  --card-line: var(--line);
+  --card-hi: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --card-shadow: none;
+
+  --float-bg: rgba(251, 250, 245, 0.94);
+  --float-line: rgba(23, 20, 15, 0.14);
+  --float-hi: inset 0 -1px 0 rgba(23, 20, 15, 0.08);
+  --float-shadow: 0 1px 0 rgba(23, 20, 15, 0.06);
+
+  --sheet-bg: #fffefb;
+  --sheet-line: rgba(23, 20, 15, 0.16);
+  --sheet-shadow: 0 2px 0 rgba(23, 20, 15, 0.1), 0 30px 60px -32px rgba(23, 20, 15, 0.35);
+  --scrim: rgba(23, 20, 15, 0.26);
+
+  --field-bg: #fffefb;
+  --field-line: #dcd4c0;
+  --field-hi: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+
+  --seg-bg: #efeade;
+  --seg-thumb-bg: #fffefb;
+  --seg-thumb-ink: var(--ink);
+  --seg-thumb-shadow: 0 0 0 1px rgba(23, 20, 15, 0.2);
+
+  --pick-bg: var(--ink);
+  --pick-ink: #fbf8f0;
+  --pick-line: var(--ink);
 }
 
 [data-skin="ink"][data-theme="dark"] {
@@ -213,6 +340,29 @@
   --glass-hi: rgba(255, 255, 255, 0.06);
   --shadow-1: none;
   --shadow-2: none;
+
+  --float-bg: rgba(25, 22, 18, 0.94);
+  --float-line: rgba(242, 237, 226, 0.12);
+  --float-hi: inset 0 -1px 0 rgba(242, 237, 226, 0.08);
+  --float-shadow: none;
+
+  --sheet-bg: #1c1915;
+  --sheet-line: rgba(242, 237, 226, 0.14);
+  --sheet-shadow: 0 0 0 1px rgba(242, 237, 226, 0.08), 0 30px 60px -30px #000;
+  --scrim: rgba(0, 0, 0, 0.6);
+
+  --field-bg: #17140f;
+  --field-line: #3a3328;
+  --field-hi: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+
+  --seg-bg: #221e18;
+  --seg-thumb-bg: #f2ede2;
+  --seg-thumb-ink: #17140f;
+  --seg-thumb-shadow: none;
+
+  --pick-bg: #f2ede2;
+  --pick-ink: #17140f;
+  --pick-line: #f2ede2;
 }
 
 /* ---------------------------------------------------------------- 夜作 */
@@ -258,6 +408,35 @@
   --glass-line: rgba(255, 255, 255, 0.08);
   --glass-hi: rgba(255, 255, 255, 0.07);
   --glass-blur: blur(18px) saturate(150%);
+
+  /* 材质：深色工作台。面板比底色亮一档，靠 1px 亮边分层 */
+  --card-bg: var(--surface);
+  --card-line: #232932;
+  --card-hi: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  --card-shadow: none;
+
+  --float-bg: rgba(18, 22, 27, 0.86);
+  --float-line: rgba(255, 255, 255, 0.09);
+  --float-hi: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  --float-shadow: 0 18px 44px -22px rgba(0, 0, 0, 0.8);
+
+  --sheet-bg: #161a1f;
+  --sheet-line: rgba(255, 255, 255, 0.1);
+  --sheet-shadow: 0 32px 80px -24px #000, 0 0 0 1px rgba(255, 255, 255, 0.05);
+  --scrim: rgba(0, 0, 0, 0.62);
+
+  --field-bg: #101418;
+  --field-line: #2a323c;
+  --field-hi: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+
+  --seg-bg: #101418;
+  --seg-thumb-bg: #232b34;
+  --seg-thumb-ink: var(--ink);
+  --seg-thumb-shadow: 0 0 0 1px rgba(255, 255, 255, 0.07), 0 2px 6px rgba(0, 0, 0, 0.45);
+
+  --pick-bg: var(--acc);
+  --pick-ink: var(--acc-ink);
+  --pick-line: var(--acc);
 }
 
 /* ---------------------------------------------------------------- 复位 */
@@ -485,7 +664,8 @@ svg {
   -webkit-overflow-scrolling: touch;
   overscroll-behavior-y: contain;
   padding: 0 var(--pad) var(--sp-7);
-  scroll-behavior: smooth;
+  /* 不设 scroll-behavior: smooth：路由还原位置是直接赋 scrollTop，
+     全局平滑会让每次切换都"滑"一段，反而像卡住。需要平滑的地方（锚点、聚焦）自己传 behavior。 */
 }
 
 .screen {
@@ -583,7 +763,7 @@ svg {
   place-items: center;
   background: var(--acc);
   color: var(--acc-ink);
-  box-shadow: 0 6px 20px rgba(37, 99, 235, 0.28);
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--acc) 32%, transparent);
   transition: transform var(--d-1) var(--ease-enter);
 }
 
@@ -810,12 +990,12 @@ svg {
 /* 主按钮的材质高光只做静态一道，不做循环扫光 */
 [data-skin="glass"] .btn-primary {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24),
-    0 1px 2px rgba(37, 99, 235, 0.24);
+    0 1px 2px color-mix(in srgb, var(--acc) 24%, transparent);
 }
 
 [data-skin="glass"] .btn-primary:hover {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3),
-    0 2px 6px rgba(37, 99, 235, 0.3);
+    0 2px 6px color-mix(in srgb, var(--acc) 30%, transparent);
 }
 
 .mini-btn {
@@ -925,16 +1105,11 @@ svg {
 }
 
 .chip.on {
-  background: var(--acc);
-  border-color: var(--acc);
-  color: var(--acc-ink);
+  background: var(--pick-bg);
+  border-color: var(--pick-line);
+  color: var(--pick-ink);
   font-weight: 600;
-}
-
-[data-skin="ink"] .chip.on {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: var(--bg);
+  box-shadow: var(--pick-shadow);
 }
 
 [data-skin="ink"] .chip {
@@ -982,11 +1157,11 @@ svg {
 .seg {
   position: relative;
   display: flex;
-  gap: var(--sp-1);
-  padding: var(--sp-1);
-  border-radius: var(--r-m);
-  background: var(--surface-3);
-  border: 1px solid transparent;
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--seg-r, var(--r-pill));
+  background: var(--seg-bg);
+  border: 1px solid var(--line);
 }
 
 .seg button {
@@ -995,44 +1170,56 @@ svg {
   flex: 1 1 0;
   min-height: 40px;
   padding: 0 var(--sp-3);
-  border-radius: calc(var(--r-m) - 2px);
+  border-radius: var(--seg-r-in, calc(var(--r-m) - 2px));
   font-size: var(--fs-2);
   font-weight: 500;
   color: var(--ink-3);
-  transition: color var(--d-1) var(--ease-enter);
+  transition: color var(--d-2) var(--ease-enter);
   white-space: nowrap;
 }
 
 .seg button.on {
-  color: var(--ink);
+  color: var(--seg-thumb-ink);
   font-weight: 600;
 }
 
 .seg .thumb {
   position: absolute;
   z-index: 0;
-  top: var(--sp-1);
-  bottom: var(--sp-1);
+  top: 4px;
+  bottom: 4px;
   left: 0;
-  border-radius: calc(var(--r-m) - 2px);
-  background: var(--surface);
-  box-shadow: var(--shadow-1);
+  border-radius: var(--seg-r-in, calc(var(--r-m) - 2px));
+  background: var(--seg-thumb-bg);
+  box-shadow: var(--seg-thumb-shadow);
   transition: transform var(--d-3) var(--ease-enter), width var(--d-3) var(--ease-enter);
 }
 
-/* ---------- 输入 ---------- */
+/* ---------- 输入（三皮肤共用一套几何，只换材质 token） ---------- */
 .field {
-  border: 1px solid var(--line);
+  border: 1px solid var(--field-line);
   border-radius: var(--r-m);
-  background: var(--surface);
+  background: var(--field-bg);
+  box-shadow: var(--field-hi);
   transition: border-color var(--d-1) var(--ease-enter),
-    box-shadow var(--d-1) var(--ease-enter);
+    box-shadow var(--d-1) var(--ease-enter),
+    background-color var(--d-1) var(--ease-enter);
   overflow: hidden;
 }
 
+.field:hover {
+  border-color: var(--line-2);
+}
+
 .field:focus-within {
-  border-color: color-mix(in srgb, var(--acc) 55%, var(--line));
-  box-shadow: 0 0 0 3px var(--acc-soft);
+  border-color: var(--acc);
+  box-shadow: var(--field-hi), 0 0 0 var(--ring) var(--ring-color);
+}
+
+.field.is-bad,
+.field.is-bad:focus-within {
+  border-color: var(--danger);
+  box-shadow: var(--field-hi), 0 0 0 var(--ring) color-mix(in srgb, var(--danger) 18%, transparent);
 }
 
 .field-head {
@@ -1070,6 +1257,12 @@ svg {
   resize: none;
   outline: none;
   min-height: 96px;
+  caret-color: var(--acc);
+}
+
+.field input {
+  min-height: 46px;
+  line-height: var(--lh-ui);
 }
 
 .field textarea::placeholder,
@@ -1078,7 +1271,17 @@ svg {
 }
 
 .field textarea.tall {
-  min-height: 160px;
+  min-height: 168px;
+}
+
+/* 链接框：一行就够，等宽字更好核对 URL */
+.field textarea.url {
+  min-height: 92px;
+  height: 92px;
+  font-family: var(--f-mono);
+  font-size: var(--fs-2);
+  line-height: 1.7;
+  letter-spacing: -0.01em;
 }
 
 .field .foot {
@@ -1088,7 +1291,7 @@ svg {
   gap: var(--sp-2);
   padding: var(--sp-2) var(--sp-4) var(--sp-3);
   border-top: 1px solid var(--line);
-  background: var(--surface-2);
+  background: color-mix(in srgb, var(--surface-2) 62%, transparent);
 }
 
 .field .foot .sec-sub {
@@ -1199,8 +1402,7 @@ button.row:active .ri {
 .row .rt small {
   font-size: var(--fs-1);
   color: var(--ink-3);
-  line-height: 1.45;
-  overflow: hidden;
+  line-height: 1.45;  overflow: hidden;
   text-overflow: ellipsis;
 }
 
@@ -1216,6 +1418,21 @@ button.row:active .ri {
   color: var(--ink-4);
   display: grid;
   place-items: center;
+  transition: transform var(--d-2) var(--ease-enter), color var(--d-1) var(--ease-enter);
+}
+
+.row .chev.is-open {
+  transform: rotate(90deg);
+  color: var(--ink-2);
+}
+
+/* 单张可点行卡（更多控制这类折叠开关）：和 rows 里的一条长得一样 */
+.row-card {
+  border: 1px solid var(--card-line);
+  border-radius: var(--r-m);
+  background: var(--card-bg);
+  box-shadow: var(--card-hi);
+  min-height: 52px;
 }
 
 /* 行内同时放开关 + 详情箭头时，箭头是按钮，去掉默认按钮外观 */
@@ -1456,7 +1673,7 @@ button.row:active .ri {
   display: none;
   align-items: flex-end;
   justify-content: center;
-  background: rgba(15, 23, 42, 0.32);
+  background: var(--scrim);
 }
 
 .layer.on {
@@ -1469,16 +1686,18 @@ button.row:active .ri {
   max-height: 86%;
   display: flex;
   flex-direction: column;
-  background: var(--glass-bg);
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
-  border: 1px solid var(--line);
+  /* 弹层是「内容层」不是「装饰层」：接近实色，背后页面只透出一点氛围 */
+  background: var(--sheet-bg);
+  -webkit-backdrop-filter: var(--float-blur);
+  backdrop-filter: var(--float-blur);
+  border: 1px solid var(--sheet-line);
   border-bottom: 0;
   border-radius: var(--r-xl) var(--r-xl) 0 0;
-  box-shadow: inset 0 1px 0 var(--glass-hi), 0 -8px 40px rgba(15, 23, 42, 0.16);
+  box-shadow: var(--sheet-hi), var(--sheet-shadow);
   animation: sheetIn var(--d-3) var(--ease-enter);
   padding-bottom: env(safe-area-inset-bottom, 0px);
   overflow: hidden;
+  overscroll-behavior: contain;
 }
 
 @keyframes sheetIn {
@@ -1620,17 +1839,17 @@ button.row:active .ri {
   width: 620px;
   height: 480px;
   max-width: 100%;
+  /* 晨光三色场的手绘底：径向渐变本身就是软的，去掉 44px 高斯模糊省一次离屏合成 */
   background:
-    radial-gradient(46% 52% at 72% 30%, rgba(37, 99, 235, 0.18), transparent 72%),
-    radial-gradient(40% 46% at 94% 78%, rgba(107, 37, 235, 0.08), transparent 72%);
-  filter: blur(44px);
+    radial-gradient(52% 56% at 70% 32%, rgba(255, 180, 84, 0.3), transparent 70%),
+    radial-gradient(44% 50% at 92% 78%, rgba(95, 200, 216, 0.2), transparent 70%);
   pointer-events: none;
 }
 
 [data-skin="glass"][data-theme="dark"] .hero::before {
   background:
-    radial-gradient(46% 52% at 74% 34%, rgba(77, 141, 255, 0.22), transparent 72%),
-    radial-gradient(40% 46% at 96% 76%, rgba(37, 99, 235, 0.16), transparent 72%);
+    radial-gradient(52% 56% at 74% 34%, rgba(255, 180, 84, 0.16), transparent 70%),
+    radial-gradient(44% 50% at 96% 76%, rgba(95, 200, 216, 0.12), transparent 70%);
 }
 
 /* 材质面板：玻璃唯一出现在这里 + 导航 + 浮层，内容是实色文字 */
@@ -1748,6 +1967,11 @@ button.row:active .ri {
     height: auto;
     margin: 0 var(--sp-4);
     flex: none;
+  }
+
+  /* 两条横线在手机竖过来后，后一条会孤零零挂在右边缘——只留中间那条 */
+  .hero-panel .hp-split:last-of-type {
+    display: none;
   }
 }
 
@@ -4959,7 +5183,7 @@ html[data-vt] .view > * {
 [data-skin="glass"] .btn {
   box-shadow:
     0 1px 2px rgba(15, 23, 42, 0.1),
-    0 4px 14px -4px rgba(37, 99, 235, 0.28),
+    0 4px 14px -4px color-mix(in srgb, var(--acc) 28%, transparent),
     inset 0 1px 0 rgba(255, 255, 255, 0.4);
 }
 
@@ -4967,7 +5191,7 @@ html[data-vt] .view > * {
   transform: translateY(-1px);
   box-shadow:
     0 2px 4px rgba(15, 23, 42, 0.1),
-    0 8px 20px -6px rgba(37, 99, 235, 0.38),
+    0 8px 20px -6px color-mix(in srgb, var(--acc) 38%, transparent),
     inset 0 1px 0 rgba(255, 255, 255, 0.4);
 }
 
@@ -5255,9 +5479,38 @@ html[data-vt] .view > * {
     mask-image: none;
   }
 
-  /* 风格卡在窄栏里两枚一行 */
+  /* 风格卡在窄栏里三枚一行：七种风格压成三行，参数区更接近一屏。
+     只作用于第一组（风格卡），平台/字数仍是横排 chip 自动换行 */
+  .cm-right > .sec:first-child .hscroll {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: stretch;
+  }
+
   .cm-right .hscroll .stylecard {
-    flex: 0 0 calc(50% - var(--sp-1));
+    flex: none;
+    width: auto;
+    min-width: 0;
+    padding: 10px;
+    gap: 2px;
+  }
+
+  .cm-right .hscroll .stylecard i {
+    width: 22px;
+    height: 22px;
+    margin-bottom: 4px;
+  }
+
+  .cm-right .hscroll .stylecard span {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* 参数区间距收紧一档，至少在小屏笔电上不用滚动 */
+  .cm-right .sec + .sec {
+    margin-top: var(--sp-4);
   }
 }
 
@@ -5536,9 +5789,7 @@ html[data-vt] .view > * {
 [data-skin="glass"] .tk-mini,
 [data-skin="glass"] .work-card,
 [data-skin="glass"] .entry,
-[data-skin="glass"] .skin-card,
-[data-skin="glass"] .og-card,
-[data-skin="glass"] .hero-facts > div {
+[data-skin="glass"] .skin-card {
   background: linear-gradient(150deg, rgba(255, 253, 248, 0.82), rgba(255, 247, 238, 0.62));
   border-color: rgba(255, 255, 255, 0.62);
   box-shadow:
@@ -5556,8 +5807,7 @@ html[data-vt] .view > * {
 [data-skin="glass"][data-theme="dark"] .tk-mini,
 [data-skin="glass"][data-theme="dark"] .work-card,
 [data-skin="glass"][data-theme="dark"] .entry,
-[data-skin="glass"][data-theme="dark"] .skin-card,
-[data-skin="glass"][data-theme="dark"] .og-card {
+[data-skin="glass"][data-theme="dark"] .skin-card {
   background: linear-gradient(150deg, rgba(74, 59, 46, 0.62), rgba(52, 41, 32, 0.48));
   border-color: rgba(255, 255, 255, 0.12);
   box-shadow:
@@ -6185,8 +6435,8 @@ html[data-vt] .view > * {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--accent, #c75b39);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent, #c75b39) 18%, transparent);
+  background: var(--acc);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--acc) 18%, transparent);
   animation: gl-pulse 1.4s ease-in-out infinite;
 }
 
@@ -6212,4 +6462,750 @@ html[data-vt] .view > * {
   color: var(--ink-3);
   font-size: var(--fs-1);
   line-height: 1.6;
+}
+
+/* =============================================================================
+   v3.5 三皮肤统一契约
+   -----------------------------------------------------------------------------
+   前面各节按时间累积了不少「只给玻璃写的补丁」，同一个组件在铅字/夜作下
+   会退化成默认样式，或者三个皮肤三套几何。本节把组件收敛成一套：
+     · 几何（高度/圆角/内距/焦点环）统一，皮肤只换材质 token
+     · 选中态统一走 --pick-*，主按钮统一走 --primary-*
+     · 动效统一：120ms 按下、200ms 弹层、300ms 滑块，皮肤只换曲线
+   注意：本节规则一律带 [data-skin] 前缀，用以压过前面同名的皮肤补丁
+   （同特异度、后写优先）。新增皮肤补丁请写在本节之前。
+   ============================================================================= */
+
+/* ---------- 1. 控件材质 ---------- */
+[data-skin] {
+  --ctl-bg: var(--surface);
+  --ctl-bg-hover: var(--surface-2);
+  --ctl-line: var(--line);
+  --ctl-hi: none;
+  --ctl-shadow: none;
+
+  --primary-bg: var(--acc);
+  --primary-bg-hover: var(--acc-hover);
+  --primary-ink: var(--acc-ink);
+  --primary-line: var(--acc);
+  --primary-hi: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  --primary-shadow: 0 8px 20px -12px rgba(0, 0, 0, 0.35);
+}
+
+[data-skin="glass"] {
+  --ctl-bg: rgba(255, 255, 255, 0.5);
+  --ctl-bg-hover: rgba(255, 255, 255, 0.72);
+  --ctl-line: rgba(255, 255, 255, 0.68);
+  --ctl-hi: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --ctl-shadow: 0 8px 20px -12px rgba(96, 62, 28, 0.26);
+
+  --primary-bg: linear-gradient(160deg, #3a2c1d, #241a12);
+  --primary-bg-hover: linear-gradient(160deg, #4a3927, #2c2118);
+  --primary-ink: #fff7ee;
+  --primary-line: rgba(36, 26, 18, 0.4);
+  --primary-hi: inset 0 1.5px 0 rgba(255, 231, 200, 0.32);
+  --primary-shadow: 0 12px 26px -10px rgba(36, 26, 18, 0.55);
+
+  --seg-r: 999px;
+  --seg-r-in: 999px;
+}
+
+[data-skin="glass"][data-theme="dark"] {
+  --ctl-bg: rgba(255, 255, 255, 0.12);
+  --ctl-bg-hover: rgba(255, 255, 255, 0.18);
+  --ctl-line: rgba(255, 255, 255, 0.2);
+  --ctl-hi: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  --ctl-shadow: 0 8px 20px -12px rgba(0, 0, 0, 0.5);
+
+  /* 深色下主按钮翻成奶油：深墨按钮压在深色卡上会糊成一个洞 */
+  --primary-bg: linear-gradient(160deg, #fff4e4, #f0dcc2);
+  --primary-bg-hover: linear-gradient(160deg, #fffaf0, #f7e7d1);
+  --primary-ink: #2a1e14;
+  --primary-line: rgba(255, 255, 255, 0.45);
+  --primary-hi: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  --primary-shadow: 0 14px 28px -14px rgba(0, 0, 0, 0.7);
+
+  --pick-bg: linear-gradient(160deg, #e0764f, #c0562f);
+  --pick-ink: #1b120c;
+  --pick-line: rgba(255, 190, 160, 0.35);
+  --pick-shadow: inset 0 1px 0 rgba(255, 225, 205, 0.25), 0 6px 14px -8px rgba(0, 0, 0, 0.6);
+
+  --seg-thumb-bg: rgba(255, 247, 238, 0.16);
+  --seg-thumb-ink: #fff7ee;
+  --seg-thumb-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+}
+
+[data-skin="ink"] {
+  --ctl-bg: #fffefb;
+  --ctl-bg-hover: #f7f4ec;
+  --ctl-line: #cfc6b2;
+  --seg-r: 2px;
+  --seg-r-in: 2px;
+  --primary-bg: var(--acc);
+  --primary-bg-hover: var(--acc-hover);
+  --primary-ink: #fffaf6;
+  --primary-line: var(--acc);
+  --primary-shadow: 2px 2px 0 rgba(23, 20, 15, 0.18);
+}
+
+[data-skin="ink"][data-theme="dark"] {
+  --ctl-bg: #221e18;
+  --ctl-bg-hover: #2a251d;
+  --ctl-line: #3a3328;
+  --primary-ink: #17120e;
+  --primary-shadow: none;
+}
+
+[data-skin="night"] {
+  --ctl-bg: #1c2128;
+  --ctl-bg-hover: #232b34;
+  --ctl-line: #2d3641;
+  --ctl-hi: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --seg-r: 10px;
+  --seg-r-in: 7px;
+  --primary-bg: var(--acc);
+  --primary-bg-hover: var(--acc-hover);
+  --primary-ink: var(--acc-ink);
+  --primary-line: var(--acc);
+  --primary-shadow: 0 10px 24px -14px rgba(0, 0, 0, 0.8);
+}
+
+/* ---------- 2. 按钮：一套几何，三套材质 ---------- */
+[data-skin] .btn {
+  background: var(--ctl-bg);
+  border: 1px solid var(--ctl-line);
+  color: var(--ink);
+  box-shadow: var(--ctl-hi);
+  font-weight: 600;
+  letter-spacing: 0;
+  transition: background-color var(--d-2) var(--ease-enter),
+    border-color var(--d-2) var(--ease-enter),
+    transform var(--d-1) var(--ease-enter),
+    box-shadow var(--d-2) var(--ease-enter),
+    color var(--d-2) var(--ease-enter);
+}
+
+[data-skin] .btn:hover {
+  background: var(--ctl-bg-hover);
+  border-color: var(--line-2);
+  box-shadow: var(--ctl-hi), var(--ctl-shadow);
+}
+
+[data-skin] .btn:active {
+  transform: scale(var(--press));
+  box-shadow: var(--ctl-hi);
+}
+
+[data-skin] .btn-primary,
+[data-skin] .btn-primary:hover {
+  background: var(--primary-bg);
+  border-color: var(--primary-line);
+  color: var(--primary-ink);
+}
+
+[data-skin] .btn-primary {
+  box-shadow: var(--primary-hi), var(--primary-shadow);
+}
+
+[data-skin] .btn-primary:hover {
+  background: var(--primary-bg-hover);
+  box-shadow: var(--primary-hi), var(--primary-shadow);
+  transform: translateY(-1px);
+}
+
+[data-skin] .btn-primary:active {
+  transform: translateY(0) scale(var(--press));
+}
+
+[data-skin] .btn-soft {
+  background: var(--acc-soft);
+  border-color: transparent;
+  color: var(--acc);
+  box-shadow: none;
+}
+
+[data-skin] .btn-soft:hover {
+  background: color-mix(in srgb, var(--acc) 18%, var(--acc-soft));
+  border-color: transparent;
+  box-shadow: none;
+}
+
+[data-skin] .btn-ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--ink-3);
+  box-shadow: none;
+}
+
+[data-skin] .btn-ghost:hover {
+  background: var(--ctl-bg);
+  color: var(--ink);
+  box-shadow: none;
+}
+
+[data-skin] .mini-btn {
+  background: var(--ctl-bg);
+  border: 1px solid var(--ctl-line);
+  color: var(--ink-3);
+  box-shadow: var(--ctl-hi);
+  border-radius: var(--r-pill);
+  font-weight: 500;
+  transition: background-color var(--d-1) var(--ease-enter),
+    color var(--d-1) var(--ease-enter),
+    border-color var(--d-1) var(--ease-enter);
+}
+
+[data-skin="ink"] .mini-btn {
+  border-radius: 2px;
+}
+
+[data-skin] .mini-btn:hover {
+  background: var(--ctl-bg-hover);
+  color: var(--ink);
+}
+
+[data-skin] .iconbtn {
+  border-radius: var(--r-s);
+  color: var(--ink-3);
+}
+
+[data-skin] .iconbtn.solid {
+  background: var(--ctl-bg);
+  border: 1px solid var(--ctl-line);
+  color: var(--ink-2);
+}
+
+/* ---------- 3. 选中态：chips / 平台 / 字数 / 风格卡 ---------- */
+[data-skin] .chip {
+  background: var(--ctl-bg);
+  border: 1px solid var(--ctl-line);
+  color: var(--ink-3);
+  box-shadow: var(--ctl-hi);
+  transition: background-color var(--d-1) var(--ease-enter),
+    border-color var(--d-1) var(--ease-enter),
+    color var(--d-1) var(--ease-enter),
+    transform var(--d-1) var(--ease-enter);
+}
+
+[data-skin] .chip:hover {
+  background: var(--ctl-bg-hover);
+  border-color: var(--line-2);
+  color: var(--ink);
+}
+
+[data-skin] .chip.on {
+  background: var(--pick-bg);
+  border-color: var(--pick-line);
+  color: var(--pick-ink);
+  box-shadow: var(--pick-shadow);
+}
+
+[data-skin] .chip.on .c {
+  opacity: 0.72;
+}
+
+/* 风格卡：选中不换底，只用强调色描边 + 角标，避免和平台 chip 抢焦点 */
+[data-skin] .stylecard {
+  background: var(--card-bg);
+  border: 1px solid var(--card-line);
+  box-shadow: var(--card-hi);
+  color: var(--ink-2);
+  transition: border-color var(--d-2) var(--ease-enter),
+    background-color var(--d-2) var(--ease-enter),
+    transform var(--d-1) var(--ease-enter);
+}
+
+[data-skin] .stylecard:hover {
+  border-color: var(--line-2);
+}
+
+[data-skin] .stylecard:active {
+  transform: scale(0.985);
+}
+
+[data-skin] .stylecard.on {
+  border-color: var(--acc);
+  box-shadow: var(--card-hi), 0 0 0 1px var(--acc) inset;
+}
+
+[data-skin] .stylecard.on b {
+  color: var(--ink);
+}
+
+[data-skin] .stylecard.on i {
+  background: var(--acc-soft);
+  color: var(--acc);
+}
+
+/* ---------- 4. 内容卡：一张卡就是一层纸/一层玻璃 ---------- */
+[data-skin] .card,
+[data-skin] .panel,
+[data-skin] .pv,
+[data-skin] .note,
+[data-skin] .gen-progress,
+[data-skin] .gen-live-card,
+[data-skin] .tk,
+[data-skin] .work-card,
+[data-skin] .entry,
+[data-skin] .skin-card,
+[data-skin] .ev-box {
+  background: var(--card-bg);
+  border: 1px solid var(--card-line);
+  box-shadow: var(--card-hi);
+}
+
+[data-skin] .rows,
+[data-skin] .rows .row {
+  background: var(--card-bg);
+  border-color: var(--card-line);
+}
+
+[data-skin] .rows {
+  box-shadow: var(--card-hi);
+}
+
+[data-skin] .rows > .row + .row,
+[data-skin] .rows > * + * {
+  border-top: 1px solid var(--card-line);
+}
+
+[data-skin] .row {
+  transition: background-color var(--d-1) var(--ease-enter);
+}
+
+[data-skin] button.row:hover,
+[data-skin] .row.link:hover {
+  background: var(--ctl-bg);
+}
+
+/* 铅字：可点卡片用「错位硬阴影」代替抬升，像盖在纸上的另一张纸 */
+[data-skin="ink"] a.card:hover,
+[data-skin="ink"] button.card:hover,
+[data-skin="ink"] .entry:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 2px 2px 0 rgba(23, 20, 15, 0.16);
+}
+
+/* ---------- 5. 弹层：一套骨架，三套材质 ---------- */
+[data-skin] .layer .sheet {
+  background: var(--sheet-bg);
+  border-color: var(--sheet-line);
+  box-shadow: var(--sheet-hi), var(--sheet-shadow);
+}
+
+[data-skin][data-theme="dark"] .layer .sheet {
+  background: var(--sheet-bg);
+  border-color: var(--sheet-line);
+  box-shadow: var(--sheet-hi), var(--sheet-shadow);
+}
+
+[data-skin] .sheet-head {
+  border-bottom: 1px solid transparent;
+}
+
+/* 弹层标题用的是 h3，之前只有 b 的规则，铅字皮肤因此漏掉了衬线标题 */
+[data-skin] .sheet-head h3 {
+  font-size: var(--fs-4);
+  font-weight: 650;
+  line-height: var(--lh-title);
+  color: var(--ink);
+  letter-spacing: -0.01em;
+  margin: 0;
+  padding: 0;
+}
+
+[data-skin="ink"] .sheet-head h3 {
+  font-family: var(--serif);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+[data-skin] .sheet-head .iconbtn {
+  margin-left: auto;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  color: var(--ink-3);
+}
+
+[data-skin] .sheet-head .iconbtn:hover {
+  background: var(--ctl-bg);
+  color: var(--ink);
+}
+
+[data-skin] .sheet-foot {
+  border-top: 1px solid var(--sheet-line);
+  background: color-mix(in srgb, var(--sheet-bg) 88%, var(--surface-3));
+}
+
+[data-skin] .sheet-body {
+  overscroll-behavior: contain;
+}
+
+/* 弹层内滚动时，上下边缘各留 12px 渐隐：内容多的时候看得出「还有」，
+   而不是被直角切断。只在不支持 mask 的浏览器退化为硬边。 */
+@supports (mask-image: linear-gradient(#000, transparent)) or (-webkit-mask-image: linear-gradient(#000, transparent)) {
+  [data-skin] .sheet-body {
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 10px, #000 calc(100% - 14px), transparent 100%);
+    mask-image: linear-gradient(to bottom, transparent 0, #000 10px, #000 calc(100% - 14px), transparent 100%);
+  }
+}
+
+/* 弹层里的输入与卡片跟着弹层走，不再透出背后页面 */
+[data-skin="glass"] .sheet .field {
+  background: rgba(255, 255, 255, 0.62);
+  border-color: rgba(36, 26, 18, 0.1);
+  box-shadow: none;
+}
+
+[data-skin="glass"] .sheet .rows,
+[data-skin="glass"] .sheet .rows .row {
+  background: rgba(255, 255, 255, 0.58);
+  border-color: rgba(36, 26, 18, 0.1);
+}
+
+[data-skin="glass"][data-theme="dark"] .sheet .field,
+[data-skin="glass"][data-theme="dark"] .sheet .rows,
+[data-skin="glass"][data-theme="dark"] .sheet .rows .row {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+/* 弹层尺寸：手机贴底、平板 640、桌面 760，只在这里定义一次 */
+@media (min-width: 768px) {
+  [data-skin] .sheet {
+    max-width: 640px;
+    max-height: 82%;
+    border-radius: var(--r-xl);
+    border-bottom: 1px solid var(--sheet-line);
+  }
+}
+
+@media (min-width: 1180px) {
+  [data-skin] .sheet {
+    max-width: 760px;
+    max-height: 84%;
+  }
+}
+
+/* ---------- 6. Toast：三皮肤都用「反色墨块」 ---------- */
+[data-skin] .toast {
+  background: var(--ink);
+  color: var(--bg);
+  border-radius: var(--r-m);
+  box-shadow: 0 12px 32px -16px rgba(0, 0, 0, 0.5);
+}
+
+[data-skin="ink"] .toast {
+  border-radius: 2px;
+}
+
+[data-skin="glass"] .toast {
+  background: linear-gradient(160deg, #3a2c1d, #241a12);
+  color: #fff7ee;
+}
+
+/* ---------- 7. 开关：尺寸和轨道统一，只换点亮色 ---------- */
+[data-skin] .sw {
+  width: 48px;
+  height: 28px;
+  background: color-mix(in srgb, var(--ink) 18%, transparent);
+  border: 1px solid var(--ctl-line);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+[data-skin] .sw::after {
+  top: 2px;
+  left: 2px;
+  width: 22px;
+  height: 22px;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+
+[data-skin] .sw.on {
+  background: var(--acc);
+  border-color: transparent;
+}
+
+[data-skin] .sw.on::after {
+  transform: translateX(20px);
+}
+
+/* ---------- 8. 焦点与命中：键盘可达、手指好按 ---------- */
+[data-skin] :focus-visible {
+  outline: 2px solid var(--acc);
+  outline-offset: 2px;
+  border-radius: var(--r-xs);
+}
+
+[data-skin] .field :focus-visible,
+[data-skin] .field textarea:focus-visible,
+[data-skin] .field input:focus-visible {
+  outline: none;
+}
+
+/* ---------- 9. 布局：桌面创作页锁成一屏两栏，各自内部滚动 ---------- */
+@media (min-width: 1180px) {
+  /* 页面高度锁在视口内：左编辑区与右参数区各自滚动，底部操作条永远不压内容 */
+  .screen.tight.cm-page {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+  }
+
+  .cm-page > .seg {
+    flex: none;
+  }
+
+  .cm-grid,
+  .cr-grid {
+    align-items: stretch;
+  }
+
+  .cm-grid {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  .cm-left,
+  .cr-left {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    padding-bottom: 2px;
+  }
+
+  .cm-left > .field:first-of-type {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    min-height: 240px;
+  }
+
+  .cm-left > .field:first-of-type textarea {
+    flex: 1 1 auto;
+  }
+
+  .cm-right,
+  .cr-right {
+    align-self: stretch;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    padding-right: 4px;
+    padding-bottom: 2px;
+  }
+
+  /* 细滚动条：有内容被折叠时看得见，平时不抢眼 */
+  .cm-left::-webkit-scrollbar,
+  .cm-right::-webkit-scrollbar,
+  .cr-left::-webkit-scrollbar,
+  .cr-right::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .cm-left::-webkit-scrollbar-thumb,
+  .cm-right::-webkit-scrollbar-thumb,
+  .cr-left::-webkit-scrollbar-thumb,
+  .cr-right::-webkit-scrollbar-thumb {
+    background: color-mix(in srgb, var(--ink) 16%, transparent);
+    border-radius: 999px;
+  }
+}
+
+/* ---------- 10. 降级：系统要求减少动效时，只留必要反馈 ---------- */
+@media (prefers-reduced-motion: reduce) {
+  [data-skin] .btn,
+  [data-skin] .chip,
+  [data-skin] .stylecard,
+  [data-skin] .row,
+  [data-skin] .mini-btn {
+    transition-duration: 1ms !important;
+  }
+
+  [data-skin] .sw::after,
+  [data-skin] .seg .thumb,
+  [data-skin] .navthumb {
+    transition-duration: 1ms !important;
+  }
+
+  .gl-dot {
+    animation: none;
+  }
+}
+
+/* ---------- 11. 性能：合成层只给必要的，动画在后台自动停 ---------- */
+[data-skin="glass"] .app::before {
+  contain: layout paint;
+}
+
+/* 页面切到后台（或弹层长时间开着）时停掉色场漂移，省电也省 GPU */
+.app[data-idle="1"]::before,
+.app[data-idle="1"] .gl-dot {
+  animation-play-state: paused;
+}
+
+/* ---------- 12. 深色补齐：前面的深色补丁特异度更高，这里同权覆盖一次 ---------- */
+[data-skin][data-theme="dark"] .btn {
+  background: var(--ctl-bg);
+  border-color: var(--ctl-line);
+  color: var(--ink);
+  box-shadow: var(--ctl-hi);
+}
+
+[data-skin][data-theme="dark"] .btn:hover {
+  background: var(--ctl-bg-hover);
+  border-color: var(--line-2);
+}
+
+[data-skin][data-theme="dark"] .btn-primary,
+[data-skin][data-theme="dark"] .btn-primary:hover {
+  background: var(--primary-bg);
+  border-color: var(--primary-line);
+  color: var(--primary-ink);
+}
+
+[data-skin][data-theme="dark"] .btn-primary {
+  box-shadow: var(--primary-hi), var(--primary-shadow);
+}
+
+[data-skin][data-theme="dark"] .btn-soft {
+  background: var(--acc-soft);
+  color: var(--acc);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+[data-skin][data-theme="dark"] .mini-btn {
+  background: var(--ctl-bg);
+  border-color: var(--ctl-line);
+  color: var(--ink-3);
+}
+
+[data-skin][data-theme="dark"] .chip {
+  background: var(--ctl-bg);
+  border-color: var(--ctl-line);
+  color: var(--ink-2);
+  box-shadow: var(--ctl-hi);
+}
+
+[data-skin][data-theme="dark"] .chip.on {
+  background: var(--pick-bg);
+  border-color: var(--pick-line);
+  color: var(--pick-ink);
+  box-shadow: var(--pick-shadow);
+}
+
+[data-skin][data-theme="dark"] .seg {
+  background: var(--seg-bg);
+  border-color: var(--line);
+}
+
+[data-skin][data-theme="dark"] .seg .thumb {
+  background: var(--seg-thumb-bg);
+  box-shadow: var(--seg-thumb-shadow);
+}
+
+/* 深色玻璃的滑块旧规则是四段特异度，这里同权覆盖一次 */
+[data-skin="glass"][data-theme="dark"] .seg .thumb {
+  background: var(--seg-thumb-bg);
+  box-shadow: var(--seg-thumb-shadow);
+}
+
+[data-skin="glass"][data-theme="dark"] .seg button.on {
+  color: var(--seg-thumb-ink);
+}
+
+/* ---------- 13. 栏与浮岛：底下的字不能透上来 ---------- */
+/* 导航、操作条、顶栏压着滚动内容，透明度必须够高、模糊只是氛围。
+   0.24~0.52 那种玻璃底会让正文直接从按钮中间穿过去，手机上尤其明显。 */
+[data-skin="glass"] {
+  --bar-bg: rgba(255, 249, 242, 0.88);
+}
+
+[data-skin="glass"][data-theme="dark"] {
+  --bar-bg: rgba(32, 25, 19, 0.9);
+}
+
+[data-skin="ink"] {
+  --bar-bg: rgba(251, 250, 245, 0.97);
+}
+
+[data-skin="ink"][data-theme="dark"] {
+  --bar-bg: rgba(25, 22, 18, 0.97);
+}
+
+[data-skin="night"] {
+  --bar-bg: rgba(20, 24, 29, 0.93);
+}
+
+[data-skin] .nav,
+[data-skin] .dock {
+  background: var(--bar-bg);
+  border-color: var(--float-line);
+  box-shadow: var(--float-hi), var(--float-shadow);
+}
+
+[data-skin][data-theme="dark"] .nav,
+[data-skin][data-theme="dark"] .dock {
+  background: var(--bar-bg);
+  border-color: var(--float-line);
+}
+
+[data-skin] .topbar {
+  background: var(--bar-bg);
+  border-bottom-color: transparent;
+}
+
+[data-skin] .topbar.solid {
+  border-bottom-color: var(--float-line);
+}
+
+/* 手机全宽底栏：去掉浮岛的圆角与边框，只留一道顶边和阴影 */
+@media (max-width: 767.5px) {
+  [data-skin] .nav {
+    border: 0;
+    border-top: 1px solid var(--float-line);
+    border-radius: 0;
+    box-shadow: 0 -8px 24px -18px rgba(36, 26, 18, 0.4);
+  }
+}
+
+/* 操作条底下垫一层同色渐隐：内容滚到浮岛下方时是「淡出」，不是被一刀切断。
+   只在真的有操作条时生效——没有 dock 的页面（我的 / 作品）不该被糊一层。 */
+.has-dock #dockHost::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--sp-3) * -1);
+  height: 132px;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(
+    to top,
+    var(--bg) 0%,
+    color-mix(in srgb, var(--bg) 78%, transparent) 48%,
+    transparent 100%
+  );
+}
+
+/* ---------- 14. 内容让位：有操作条时，最后一项要能滚到条子上方 ---------- */
+@media (max-width: 1179.5px) {
+  .has-dock .view {
+    padding-bottom: 200px;
+  }
+}
+
+@media (min-width: 1180px) {
+  .has-dock .view {
+    padding-bottom: calc(var(--sp-9) + 24px);
+  }
 }

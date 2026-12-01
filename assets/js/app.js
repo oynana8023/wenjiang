@@ -6,7 +6,7 @@
 
   var D = window.WJData, E = window.WJEngine, L = window.WJLive, U = window.WJUI, C = window.WJCreate;
 
-  var VERSION = 'v3.4.0';
+  var VERSION = 'v3.5.0';
   var DAILY = 20;
   var KEY = 'wj.v2';
 
@@ -1280,11 +1280,18 @@
   }, { passive: true });
 
   /* v3.3 晨光玻璃：镜面高光斑随指针在玻璃弧面上流动（触屏无 hover，自然无感）
-     v3.3.2 加 rAF 节流：pointermove 每秒上百次直接写样式会拖慢点击响应 */
-  var lensPending = null, lensLast = null;
+     v3.3.2 加 rAF 节流：pointermove 每秒上百次直接写样式会拖慢点击响应
+     v3.5 只在玻璃皮肤 + 精确指针下启用：铅字/夜作没有镜面层，白算两次布局；
+          再加 24ms 时间闸，鼠标狂甩时也不至于每像素都写一次 CSS 变量 */
+  var lensPending = null, lensLast = null, lensAt = 0;
+  var finePointer = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
   document.addEventListener('pointermove', function (e) {
+    if (!finePointer) return;
+    if (document.documentElement.getAttribute('data-skin') !== 'glass') return;
+    if (e.timeStamp - lensAt < 24) return;
     var t = e.target && e.target.closest ? e.target.closest('.dock, .nav, .layer .sheet, .hero-panel') : null;
     if (!t) { lensLast = null; return; }
+    lensAt = e.timeStamp;
     lensLast = { t: t, x: e.clientX, y: e.clientY };
     if (lensPending) return;
     lensPending = requestAnimationFrame(function () {
@@ -1847,7 +1854,7 @@
       '<div>Key 只存在这台设备的浏览器里，不会上传。请求直接发给你填的服务商；' +
       '遇到不给浏览器跨域的厂商（NVIDIA 等），自动经解析服务中转一次，Key 不落库。' +
       (act ? '<br>当前默认：<b>' + esc(act.name || hostName(act.base)) + '</b>' : '') + '</div></div>' +
-      '<button class="btn btn-ghost btn-block mt-s" data-act="relay-set">跨域中转设置</button>';
+      '<button class="btn btn-block mt-s" data-act="relay-set">' + U.ic('link', 15) + ' 跨域中转设置</button>';
 
     openSheet(html, { title: '模型服务商' });
   }
@@ -2298,7 +2305,7 @@
       {
         title: '跨域中转',
         foot: '<button class="btn btn-primary btn-block" data-act="save-relay">保存</button>' +
-          '<button class="btn btn-ghost btn-block" data-act="clear-relay">清空，用自动</button>'
+          '<button class="btn btn-block" data-act="clear-relay">清空，用自动</button>'
       }
     );
   }
@@ -4295,6 +4302,13 @@
     }
     window.addEventListener('resize', pinViewport);
     window.addEventListener('orientationchange', function () { setTimeout(pinViewport, 120); });
+
+    /* 后台时停掉色场漂移与脉冲点：手机切走还run动画等于白烧电 */
+    function syncIdle() {
+      app.setAttribute('data-idle', document.hidden ? '1' : '0');
+    }
+    document.addEventListener('visibilitychange', syncIdle);
+    syncIdle();
 
     app.addEventListener('click', function (e) {
       var t = e.target.closest('[data-act]');

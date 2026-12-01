@@ -315,7 +315,7 @@ window.WJUI = (function () {
     if (c.mode === 'link') {
       h += '<div class="field mt-m"><div class="field-head"><span class="lbl">链接地址</span>' +
         '<span class="cnt">' + (c.link1 ? '已粘贴' : '公众号 / 头条 / 新闻站') + '</span></div>' +
-        '<textarea class="tall" style="min-height:92px;height:92px" data-field="link1" placeholder="https://mp.weixin.qq.com/s/...">' + esc(c.link1) + '</textarea>' +
+        '<textarea class="url" data-field="link1" placeholder="https://mp.weixin.qq.com/s/...">' + esc(c.link1) + '</textarea>' +
         '<div class="foot"><button class="mini-btn" data-act="paste">' + ic('copy', 12) + ' 从剪贴板</button>' +
         (c.link1 ? '<button class="mini-btn" data-act="clear-compose">' + ic('close', 12) + ' 清空</button>' : '') +
         '<button class="mini-btn" data-act="preview-link">' + ic('search', 12) + ' 先解析看看</button>' +
@@ -396,10 +396,10 @@ window.WJUI = (function () {
     }).join('') + '</div></div>';
 
     /* 高级 */
-    h += '<div class="sec"><button class="row" data-act="toggle-adv" style="border-radius:var(--r-m);border:1px solid var(--line);background:var(--surface)">' +
+    h += '<div class="sec"><button class="row row-card" data-act="toggle-adv">' +
       '<span class="ri">' + ic('settings', 15) + '</span>' +
       '<span class="rt"><b>更多控制</b><small>' + (c.adv ? '已展开' : '自定义要求 · 去 AI 味 · 保真') + '</small></span>' +
-      '<span class="chev" style="transform:rotate(' + (c.adv ? '90' : '0') + 'deg);transition:transform .3s">' + ic('right', 15) + '</span></button>';
+      '<span class="chev' + (c.adv ? ' is-open' : '') + '">' + ic('right', 15) + '</span></button>';
 
     if (c.adv) {
       h += '<div class="field mt-s"><div class="field-head"><span class="lbl">补充要求</span></div>' +
@@ -410,9 +410,7 @@ window.WJUI = (function () {
         rowSwitch('shield', '事实保真', '数字、人名、引语不改', c.faithful, 'faithful') +
         '</div>';
     }
-    h += '</div></div></div>';
-
-    h += '<div style="height:104px"></div></div>';
+    h += '</div></div></div></div>';
 
     /* 底部 CTA */
     var left = Math.max(0, state.quota.total - state.quota.used);
