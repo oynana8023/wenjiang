@@ -15,11 +15,35 @@ window.WJLocalAdapter = (function () {
 
   function nChars(s) { return String(s || '').replace(/\s/g, '').length; }
 
+
+  /* 兜底回原引擎时也要过一遍标签清洗：原引擎会把 tags 拼进正文，
+     用户看到的「#话题# 混在稿子里」大多来自这条 fallback 路径。 */
+  function cleanTags(s) {
+    return String(s || '')
+      .split('\n')
+      .filter(function (line) { return !/^\s*#+[^#\s]{1,20}#(?:\s+#+[^#\s]{1,20}#)*\s*$/.test(line); })
+      .map(function (line) {
+        return line
+          .replace(/(^|[。！？；\s])#+[^#\s，。！？；]{1,20}#+/g, '$1')
+          .replace(/[ \t]*#+[^#\s，。！？；]{1,20}(?=[，。！？；]|$)/g, '')
+          .replace(/[ \t]+([，。！？；：])/g, '$1')
+          .replace(/^[，,；;：:]+/, '')
+          .trim();
+      })
+      .filter(Boolean)
+      .join('\n');
+  }
+
+  function cleanTagsList(arr) {
+    return (arr || []).map(function (t) { return String(t || '').replace(/^[#＃\s]+|[#＃\s]+$/g, ''); })
+      .filter(function (t) { return t && !/#/.test(t); });
+  }
+
   function adapt(out, input, opts) {
-    var body = String(out.body || '').replace(/[\u0001\u0002]/g, '').trim();
+    var body = cleanTags(String(out.body || '').replace(/[\u0001\u0002]/g, '')).trim();
     var titles = [];
     function addTitle(t) {
-      t = String(t || '').replace(/^[#＃\s]+/, '').replace(/\s*[#＃]+$/, '').trim();
+      t = cleanTags(String(t || '').replace(/^[#＃\s]+/, '').replace(/\s*[#＃]+$/, '')).trim();
       if (t && titles.indexOf(t) === -1) titles.push(t);
     }
     addTitle(out.title);
@@ -66,6 +90,10 @@ window.WJLocalAdapter = (function () {
       // auto：原创度太低的稿子（长合集/通稿）仍交给原引擎，避免「换了引擎但稿子没变」
       if (mode === 'auto' && local.sim > 72) {
         var fb = originalRewrite.apply(E, arguments);
+        fb.body = cleanTags(fb.body);
+        fb.title = cleanTags(fb.title);
+        fb.titles = (fb.titles || []).map(cleanTags).filter(Boolean);
+        fb.tags = cleanTagsList(fb.tags);
         fb.engine = 'local-v2-fallback';
         fb.fallbackReason = '原创度 ' + local.sim + '% 过高';
         return fb;
@@ -92,7 +120,7 @@ window.WJLocalAdapter = (function () {
     return originalComments.apply(E, arguments);
   };
 
-  E.version = L.version || '1.6.9';
+  E.version = L.version || '1.7.0';
   E.engineName = 'WJLocal v' + E.version;
   return { version: E.version, rewrite: E.rewrite, comments: E.comments };
 })();

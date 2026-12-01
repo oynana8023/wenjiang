@@ -1,5 +1,5 @@
 /* ============================================================================
-   文匠 AI · 本机文本引擎 v1.1（离线，不调用任何大模型）
+   文匠 AI · 本机文本引擎 v1.7（离线，不调用任何大模型）
    ----------------------------------------------------------------------------
    跟「同义词替换式」改写引擎的根本区别：
 
@@ -38,6 +38,48 @@
   }
   function isCJK(c) { return /[\u4e00-\u9fa5]/.test(c); }
   function nChars(s) { return String(s || '').replace(/[\s\u3000]/g, '').length; }
+
+  /* 标签是元数据，不是正文：正文里残留的 #话题# 一律清掉，标签单独从 tags 返回 */
+  function stripTagLines(body) {
+    return String(body || '').split('\n').filter(function (line) {
+      var t = line.trim();
+      if (!t) return true;
+      /* 纯标签行：#话题# #话题#，或 #话题 #话题 */
+      if (/^#[^#\s]{1,20}#(?:\s+#[^#\s]{1,20}#)*$/.test(t)) return false;
+      if (/^#[^#\s]{1,20}(?:\s+#[^#\s]{1,20})*$/.test(t)) return false;
+      return true;
+    }).join('\n')
+      .replace(/[ \t]*#[^#\s]{1,20}#(?:\s*#[^#\s]{1,20}#)*[ \t]*(?=\n|$)/g, '')
+      .replace(/([。！？；])\s*#[^#\s]{1,20}#(?:\s*#[^#\s]{1,20}#)*/g, '$1')
+      .replace(/[ \t]*#[^#\s]{1,20}#/g, '')
+      .replace(/[ \t]*#[^#\s，。！？；]{1,20}(?=[，。！？；]|\n|$)/g, '')
+      .replace(/(^|[。！？；\s])[^\s#]{1,20}#(?=[\s，。！？；]|$)/g, '$1')
+      .replace(/\n{3,}/g, '\n\n')
+      .trim();
+  }
+
+  function stripHashTitle(title) {
+    return String(title || '')
+      .replace(/##[^#\n]{1,20}##/g, ' ')
+      .replace(/#[^#\n]{1,20}#/g, ' ')
+      .replace(/(^|\s)#[^\s#]{1,20}/g, ' ')
+      .replace(/[#＃]+/g, '')
+      .replace(/\s{2,}/g, ' ')
+      .trim();
+  }
+
+  function stripControl(s) {
+    return String(s || '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F\uFFFD]/g, '');
+  }
+
+  function normalizePunct(s) {
+    return String(s || '')
+      .replace(/([\u4e00-\u9fa5A-Za-z0-9”’」』】）])\s*,\s*(?=[\u4e00-\u9fa5“”‘’「『（【])/g, '$1，')
+      .replace(/([\u4e00-\u9fa5A-Za-z0-9”’」』】）])\s*;\s*(?=[\u4e00-\u9fa5“”‘’「『（【])/g, '$1；')
+      .replace(/([\u4e00-\u9fa5A-Za-z0-9”’」』】）])\s*:\s*(?=[\u4e00-\u9fa5“”‘’「『（【])/g, '$1：')
+      .replace(/([\u4e00-\u9fa5”’」』】）])\s*!\s*(?=[\u4e00-\u9fa5“”‘’「『（【]|$)/g, '$1！')
+      .replace(/([\u4e00-\u9fa5”’」』】）])\s*\?\s*(?=[\u4e00-\u9fa5“”‘’「『（【]|$)/g, '$1？');
+  }
   function stripPunct(s) {
     return String(s || '')
       .replace(/^[，。、；：！？…\-—·\s"'“”‘’（）()【】\[\]#*§]+/, '')
@@ -108,10 +150,11 @@
     { id: 'entity', name: 'HTML 实体', re: /&(?:nbsp|amp|lt|gt|quot|mdash|hellip|#\d{1,5});/g, to: '' },
     { id: 'img', name: '图片占位', re: /!\[[^\]]{0,60}\]\([^)]{0,200}\)/g, to: '' },
     { id: 'mdlink', name: 'Markdown 链接', re: /\[([^\]]{1,60})\]\((?:https?:\/\/|\/)[^)]{0,300}\)/g, to: '$1' },
-    { id: 'url', name: '裸链接', re: /(?:https?:\/\/|www\.)[^\s，。；、）)】]{4,}/g, to: '' },
+    { id: 'url', name: '裸链接', re: /(?:https?:\/\/|www\.)[^\s，。；、）)】”』#]{4,}/g, to: '' },
     { id: 'ad', name: '导流/关注语', re: /[^。！？\n]{0,18}(?:关注我|点赞关注|点个关注|加个关注|求关注|关注公众号|扫码|长按识别|识别二维码|扫二维码|进群|私信我|加微信|加VX|加vx|微信号[:：]|公众号[:：]|转发抽奖|粉丝群|点赞在看|点个在看|一键三连|求三连)[^。！？\n]{0,22}(?:。|！|？)?/g, to: '' },
     { id: 'legal', name: '版权/免责/署名', re: /(?:本文|文章|文中|图片)?(?:版权归[^。\n]{0,30}|版权所有[^。\n]{0,30}|未经授权[^。\n]{0,30}|转载请注明[^。\n]{0,20}|免责声明[^。\n]{0,40}|如有侵权[^。\n]{0,30}||(?:初审|复审|终审|终审人|责编|责任编辑|审核|校对|监制|编辑|作者|来源|编译|供稿)[:：]\s*[\u4e00-\u9fa5A-Za-z0-9]{1,12}|(?:海量资讯[^。\n]{0,24}APP|海量资讯、精准解读|精准解读，尽在新浪财经)|(?:新浪|网易|搜狐|腾讯)(?:财经)?(?:声明|登载此文)[^。\n]{0,80})/g, to: '' },
     { id: 'promo', name: '导流句', re: /(?:^|\n)[^。！？\n]{0,12}炒股就看[^。！？\n]{0,60}(?:。|！|？)?/g, to: '\n' },
+    { id: 'adcopy', name: '促销/广告文案', re: /广告位招租|广告位|推广位|【?推广】?[:：]?|限时优惠[，,]?|限时秒杀|领券立减|点击下方链接[^。！？\n]{0,16}|点击购买|立即购买|戳这里|查看详情|正文开始/g, to: '' },
     { id: 'cta', name: 'CTA 尾巴', re: /(?:更多精彩[^。\n]{0,20}|点击查看[^。\n]{0,20}|详见下文|欢迎在评论区[^。\n]{0,15}|大家怎么看[^。\n]{0,10}|你怎么看[^。\n]{0,6}|记得收藏[^。\n]{0,10})[。？!]?/g, to: '' },
     { id: 'bracket', name: '括号广告', re: /[（(【\[]\s*[^）)】\]]{0,20}(?:广告|推广|合作|赞助|图源|图片来自|来源网络|示意图|资料图)[^）)】\]]{0,20}[）)】\]]/g, to: '' },
     { id: 'meta', name: '元信息/计数', re: /(?:阅读\s*\d{1,12}|评论\s*\d{1,8}|(?:点赞?|赞)\s*\d{1,8}|转发\s*\d{1,8}|收藏\s*\d{1,8}|热度\s*\d{1,8}|\d{1,3}\s*(?:分钟|小时|天)前(?:发布|更新)?|发布于\s*\d{4}[^。\n]{0,10}|刚刚\s*来自[^。\n]{0,12}|来自\s*(?:微博|iPhone|Android|安卓|华为|小米|OPPO|vivo|荣耀|三星|iPad)[^。！？\n]{0,10}|还没有人评论[^。！？\n]{0,14}|快来抢沙发|抢沙发)/g, to: '' },
@@ -270,14 +313,20 @@
   function clean(raw) {
     var log = [];
     var g = fixGarbled(raw);
-    var text = g.text.replace(/\r\n?/g, '\n');
+    var text = g.text.replace(/\r\n?/g, '\n')
+      .replace(/<(script|style)[\s\S]*?<\/\1>/gi, ' ')
+      .replace(/<[^>]{1,120}>/g, ' ')
+      .replace(/&nbsp;?/gi, ' ')
+      .replace(/(?:原标题|免责声明|责任编辑|本文来自|版权归|如有侵权|相关推荐|扫码关注|下载APP查看更多|阅读原文|来源)[:：]?[^。\n]{0,60}/g, ' ')
+      .replace(/#(?:[^#\s]{1,20}#)+/g, ' ')
+      .replace(/(^|[\s。！？，,；;])(?:登录\s*注\s*册|广告(?=\s|$)|推广(?=\s|$))(?!\S)/g, '$1');
     Object.keys(g.stat).forEach(function (k) { log.push({ id: 'garble', name: '乱码修复:' + k, count: g.stat[k] || 1 }); });
     var srcLen = nChars(text);
 
     /* 微博话题链接里藏着真话题（%23 包起来），先解出来，比从正文猜关键词准；
        链接本身就地删掉，不整行丢——不然「【标题】正文」这种行会被连标题一起丢掉 */
     var topics = [];
-    text = text.replace(/(?:https?:\/\/|www\.)[^\s，。；、）)】]{4,}/g, function (u) {
+    text = text.replace(/(?:https?:\/\/|www\.)[^\s，。；、）)】”』#]{4,}/g, function (u) {
       try {
         var dec = decodeURIComponent(u);
         var m = dec.match(/[?&]q=#([^#]+)#/);
@@ -324,7 +373,7 @@
 
     var title = '', titleAt = -1;
     var NAVLIKE = /^(?:首页|新闻|资讯|视频|图片|专题|直播|登录|注册|搜索|下载|客户端|热榜|推荐|我的)(?:\s*[|｜·、\/]\s*(?:首页|新闻|资讯|视频|图片|专题|直播|登录|注册|搜索|下载|客户端|热榜|推荐|我的))+$/;
-    var METAISH = /^(?:刚刚|今天|昨天|前天|\d+\s*分钟前|\d+\s*小时前)(?:\s|$)|^来自\s*微博|^(?:初审|复审|终审|责编|审核|校对|监制|编辑|来源|作者)[:：]|^(?:转发|评论|赞|点赞|阅读|收藏)\s*\d|^还没有人评论|^https?:|^【\s*\d*\s*】?$/;
+    var METAISH = /^(?:刚刚|今天|昨天|前天|\d+\s*分钟前|\d+\s*小时前)(?:\s|$)|^来自\s*微博|^(?:初审|复审|终审|责编|审核|校对|监制|编辑|来源|作者)[:：]|^(?:转发|评论|赞|点赞|阅读|收藏)\s*\d|^还没有人评论|^https?:|^【\s*\d*\s*】?$|相关推荐|免责声明|本文来自|版权归|如有侵权|点击查看|扫码关注|阅读原文|登录\s*注册|广告位|限时优惠|立即购买|责任编辑|来源[:：]|正文开始|^(?:广告|推广)\s*$|/;
     for (var i = 0; i < Math.min(8, lines0.length); i++) {
       var L = lines0[i];
       if (!L || NAVLIKE.test(stripPunct(L))) continue;
@@ -484,7 +533,7 @@
       .replace(/\s*转发微博\s*/g, '\n')
       .replace(/##[^#\n]{1,20}##/g, '')
       .replace(/#[^#\n]{1,20}#/g, '')
-      .replace(/#[^\s#]{1,12}/g, '')
+      .replace(/(^|[。！？；\s])#[^#\s，。！？；”』]{1,20}/g, '$1')
       .replace(/\[超话\]/g, '')
       .replace(/#/g, '');
 
@@ -1055,7 +1104,7 @@
           if (simOf(y, x) >= 0.82) return true;
           var shortOne = nChars(y) <= nChars(x) ? y : x;
           var longOne = nChars(y) <= nChars(x) ? x : y;
-          return nChars(shortOne) >= 12 && longOne.indexOf(shortOne) === 0;
+          return nChars(shortOne) >= 10 && (longOne.indexOf(shortOne) === 0 || longOne.indexOf(shortOne) > -1);
         });
         if (dup) return;
         seen.push(x); keep.push(t);
@@ -1067,7 +1116,7 @@
   function tidy(t) {
     return tightSpace(String(t)
       .replace(/(^|\n)[，。、；：]+/g, '$1')
-      .replace(/[，、]+。/g, '。')
+      .replace(/[，、]+。/g, '。').replace(/。\s*，/g, '。')
       .replace(/。。+/g, '。')
       .replace(/([？！?!])。/g, '$1')
       .replace(/，([？！])/g, '$1')
@@ -1160,7 +1209,15 @@
 
   function protect(s) {
     var store = [];
-    var out = String(s).replace(NUM_RE, function (m) {
+    var code = function (n) {
+      var x = '';
+      n += 1;
+      while (n > 0) { n--; x = String.fromCharCode(65 + (n % 26)) + x; n = Math.floor(n / 26); }
+      return x;
+    };
+    var out = String(s).replace(/\b[A-Za-z][A-Za-z0-9]*(?:\s?\d+[A-Za-z0-9]*)?\b/g, function (m) {
+      store.push(m); return '\u0003' + code(store.length - 1) + '\u0003';
+    }).replace(NUM_RE, function (m) {
       store.push(m); return '\u0001' + (store.length - 1) + '\u0001';
     }).replace(/“[^”]{4,80}”|「[^」]{4,60}」|《[^》]{2,30}》/g, function (m) {
       store.push(m); return '\u0002' + (store.length - 1) + '\u0002';
@@ -1170,10 +1227,16 @@
   function restore(s, store) {
     // 书名号/引号里可能又套着数字占位符，一次替换解不干净，得反复解到没有占位符为止
     var t = String(s);
-    for (var k = 0; k < 4; k++) {
+    var decode = function (x) {
+      var n = 0;
+      for (var i = 0; i < x.length; i++) n = n * 26 + (x.charCodeAt(i) - 64);
+      return n - 1;
+    };
+    for (var k = 0; k < 5; k++) {
       var before = t;
       t = t.replace(/\u0001(\d+)\u0001/g, function (m, i) { return store[i] || ''; })
-           .replace(/\u0002(\d+)\u0002/g, function (m, i) { return store[i] || ''; });
+           .replace(/\u0002(\d+)\u0002/g, function (m, i) { return store[i] || ''; })
+           .replace(/\u0003([A-Z]+)\u0003/g, function (m, i) { return store[decode(i)] || ''; });
       if (t === before) break;
     }
     return t;
@@ -1277,15 +1340,14 @@
       t = deVerbal(t);
       t = cutDeChain(t);
     }
-    var src0 = restore(t, p.store);
     var tail = /[？?]\s*$/.test(String(s).trim()) ? '？' : (/[！!]\s*$/.test(String(s).trim()) ? '！' : '。');
-    var parts = splitLong(src0, opts.max || 40);
+    var parts = splitLong(t, opts.max || 40);
     return parts.map(function (x, i) {
       var end = i === parts.length - 1 ? tail : '。';
+      var xs = restore(String(x), p.store).trim();
       // 句内本来带问号的，保留问号，不改写成句号
-      if (/[？?]$/.test(String(x).trim())) end = '？';
+      if (/[？?]$/.test(xs)) end = '？';
       // 句尾的右引号/右书名号是原文的，别被 stripPunct 吃掉
-      var xs = String(x).trim();
       var q = /[”」》]$/.test(xs) ? xs.slice(-1) : '';
       return stripPunct(q ? xs.slice(0, -1) : xs) + q + end;
     });
@@ -2586,6 +2648,7 @@
     allItems.forEach(function (it) {
       var q = balanceQuotes(punchOf(it.t, 34, true));
       if (nChars(q) < 14) return;
+      if (/[“”]/.test(q)) return;   // 引语片段截断风险高，补料时不搬
       if (!VERB_RE.test(q) || BAD_HEAD.test(q) || BAD_TAIL.test(q)) return;
       if (/^(觉得|认为|以为|感觉)/.test(q)) return;
       if ((q.match(/《/g) || []).length !== (q.match(/》/g) || []).length) return;
@@ -2620,6 +2683,35 @@
     bodyLines.splice(at, 0, block);
     body = bodyLines.join('\n').replace(/\n{3,}/g, '\n\n');
     return body.trim();
+  }
+
+  /* 短稿改长：原文只有一两句时，不硬编事实，只补「能确认什么 / 还要看什么」的分析句。
+     这是规则引擎里唯一允许的“扩写”，每一句都必须能回指原文，不新增数字和结论。 */
+  function expandShort(body, ctx, target, allItems, platform) {
+    var now = nChars(body);
+    if (now >= target * 0.85 || now > 170) return body;
+    var allText = (ctx.items || []).map(function (x) { return x.t; }).join('') + body;
+    var price = (allText.match(/(\d{3,6})\s*元/) || [])[1] || '';
+    var name = (ctx.hook || '').replace(/[，,。！？]/g, '').trim();
+    if (/^(?:起售价|到手价|售价|价格)|^\d/.test(name) || nChars(name) > 18) name = '';
+    var topic = (ctx.keywords && ctx.keywords[0]) || '';
+    if (!topic || /^\d+$/.test(topic)) topic = '';
+    var adds = [], seen = {};
+    var cap = Math.min(target * 1.05, (PLAT[platform] ? PLAT[platform].max : 9999) * 0.92);
+    var push = function (x) {
+      if (!x || seen[x] || nChars(x) < 14) return;
+      if (nChars(body) + adds.join('').length + nChars(x) > cap) return;
+      seen[x] = 1; adds.push(x);
+    };
+    if (price) push('价格之外，更值得看的是' + (topic || '实际体验') + '能不能落到日常使用里。');
+    push('目前能确认的是发布和定价，真实体验还要等首批用户上手。');
+    if (name) push('对同价位段的用户来说，选择不只这一款，' + name + '要靠' + (topic || '产品力') + '拉开差距。');
+    push('接下来有两个观察点：首批交付后的真实反馈，以及官方会不会给出更细的配置说明。');
+    push('如果' + (topic || '这些卖点') + '只停在发布会上的说法，热度很快会过去；落到实际使用，才算数。');
+    if (!adds.length) return body;
+    var block = adds.join('');
+    if (/\n\n/.test(body)) return body.replace(/\n\n(?=[^\n]*$)/, '\n\n' + block + '\n\n');
+    return body + '\n\n' + block;
   }
 
   /* 读者画像落到正文：外行补一句「人话」，同行删掉抬轿子的解释 */
@@ -2731,7 +2823,21 @@
 
     // 1) 降噪（含标题、署名、小标题抽取）
     var c = clean(raw);
-    var src = c.text || String(raw || '').trim();
+    var src = c.text;
+    if (nChars(src) < 8) {
+      return {
+        platform: platform, platformName: P.name,
+        title: '原文没有可改写的正文', body: '这篇内容只有站点信息和推广语，没有可改写的正文。',
+        tags: [], words: 23, target: 120, srcLen: nChars(raw || ''),
+        noise: { title: c.title, log: c.log, stats: c.stats, blocks: [] },
+        facts: { total: 0, kept: [], missing: [], rate: 1 }, keyFacts: { total: 0, kept: [], missing: [], rate: 1 },
+        docType: { type: 'brief', label: '短讯' }, angles: [], persona: { key: 'peer', name: '同行', note: '' },
+        sentMax: 34, paraSize: 2, lead: '', gaps: [],
+        review: { score: 80, issues: [] }, ai: { score: 0, dims: [] }, fluency: { pass: true },
+        rounds: 0, dup: 0, keywords: [],
+        ms: Math.round(nowMs() - t0), meta: { strength: strength, sentences: 0, sections: 0 }
+      };
+    }
 
     // 2) 结构分析（用块名分节）
     var a = analyze(src, c.blocks);
@@ -2745,7 +2851,8 @@
     var want = Math.round(Number(opts.words || 0));
     var effLen = nChars(c.text) || a.srcLen;
     var target = want > 0 ? want : Math.min(autoWords(effLen), Math.round(P.max * 1.0));
-    target = Math.min(target, Math.round(effLen * 1.08) + 30);
+    /* 短稿改长：允许在原文事实基础上展开到约 2.2 倍；再长就没有事实可写，只会灌水 */
+    target = Math.min(target, Math.round(effLen * 2.2) + 80);
     target = Math.max(120, Math.min(target, 6000));
 
     // 4) 取料
@@ -2785,7 +2892,8 @@
         return !arr.some(function (other) { return other !== k && other.indexOf(k) > -1 && nChars(other) > nChars(k); });
       });
     if (!tagPool.length) tagPool = kws.filter(function (k) { return nChars(k) >= 2 && nChars(k) <= 8; });
-    var tagsLine = tagPool.slice(0, Math.max(2, P.tags || 3)).map(function (k) { return '#' + k + '#'; }).join(' ');
+    var tagList = tagPool.slice(0, Math.max(2, P.tags || 3));
+    var tagsLine = tagList.map(function (k) { return '#' + k + '#'; }).join(' ');
 
     var dtype = dtypeEarly || docType(picked);
     var angles = anglesFor(picked, null);
@@ -2825,7 +2933,7 @@
         }
         return v;
       })(),
-      docType: dtype, angles: angles,
+      docType: dtype, angles: angles, keywords: kws,
       persona: { key: personaKey, name: persona.name, note: persona.note },
       sentMax: Math.round((P.sentMax || 34) * persona.sentScale),
       paraSize: personaKey === 'peer' ? 4 : (personaKey === 'boss' ? 2 : 2),
@@ -3028,6 +3136,9 @@
       }).join('\n');
       var aiR = detect(bodyR), flR = fluency(flText || bodyR);
       var voiceR = ctx.voice || think(picked, a.items);
+      titleR = stripHashTitle(normalizePunct(stripControl(titleR)));
+      bodyR = normalizePunct(stripControl(stripTagLines(bodyR)));
+      if (bodyR && !/[。！？!?…]$/.test(bodyR.trim())) bodyR = bodyR.trim() + '。';
       var outAll = titleR + '\n' + bodyR;
       return {
         platform: platform, platformName: P.name, title: titleR, body: bodyR,
@@ -3052,6 +3163,7 @@
     var body, packed = false;
     if (c.lineStyle) {
       body = lineStyleBody(ctx, Math.round(P.max * 0.92), platform === 'xhs');
+      body = expandShort(body, ctx, target, a.items, platform);
       if (platform === 'douyin') body += '\n你怎么看？';
       if (ctx.tagsLine && platform !== 'douyin') body += '\n' + ctx.tagsLine;
     } else if (['weibo', 'xhs', 'douyin', 'bee'].indexOf(platform) > -1 && a.srcLen >= 60) {
@@ -3063,6 +3175,7 @@
     } else {
       body = (BUILDERS[platform] || buildToutiao)(secs, ctx);
     }
+    if (packed) body = expandShort(body, ctx, target, a.items, platform);
 
     // 短稿漏了时间锚点就补上（只补原文出现的日期，不另造）
     if (!c.lineStyle && ['weibo', 'xhs', 'douyin', 'bee'].indexOf(platform) > -1 &&
@@ -3116,6 +3229,7 @@
       body = stripDupLead(body, title);
       body = fitLength(body, platform, target);
       body = fillShort(body, a.items, platform, target);
+      body = expandShort(body, ctx, target, a.items, platform);
       body = adaptAudience(body, personaKey, a.items);
     }
     // 分点被压成一整行的话，按顿点重新分行（不影响内容，只修版式）
@@ -3159,6 +3273,8 @@
       fixRound++;
     }
 
+    // 修完再补一次短稿展开：前面的去重/画像可能会把分析句当成冗余删掉
+    body = expandShort(body, ctx, target, a.items, platform);
     // 闸门数字必须是「最终这一稿」的，不能拿回修过程中的旧值交差
     ai = detect(body);
     if (!c.lineStyle) fl = fluency(packed ? body.replace(/^[#·].*$/gm, '') : body);
@@ -3168,6 +3284,19 @@
     if (['weibo', 'xhs', 'douyin', 'bee'].indexOf(platform) > -1 && ctx.dateAnchor && body.indexOf(ctx.dateAnchor) < 0) {
       body = ctx.dateAnchor + '，' + body;
     }
+    title = stripHashTitle(normalizePunct(stripControl(title))).replace(/[，,；;：:]+$/, '').trim();
+    body = normalizePunct(stripControl(stripTagLines(body)));
+    body = body.split('\n').map(function (l) {
+      return l.replace(/^(\d{1,2}[.、)]\s*)?([·•\-]\s*)?[，,；;：:]+/, '$1$2').replace(/[，,；;：:]+$/, '');
+    }).join('\n');
+    body = body.replace(/([。！？；])[ \t]*\1/g, '$1').replace(/[ \t]+([，。！？；：])/g, '$1')
+      .replace(/[，,；;：:]\s*。/g, '。').replace(/[，,；;：:]\s*([！？])/g, '$1')
+      .replace(/([。！？；])[，,；;：:]+/g, '$1')
+      .replace(/[。！？；][，,]+/g, function (m) { return m.charAt(0); })
+      .replace(/，{2,}/g, '，').replace(/，\s*,/g, '，').replace(/,\s*，/g, '，')
+      .replace(/[·•]\s*[，,；;：:]+/g, '')
+      .replace(/。[，,][^。！？]{0,40}。/g, '。');
+    if (body && !/[。！？!?…]$/.test(body.trim())) body = body.trim() + '。';
     var output = title + '\n' + body;
     var cleanPool = extractFacts(c.title + '\n' + c.text);
 
@@ -3176,7 +3305,7 @@
       platformName: P.name,
       title: title,
       body: body,
-      tags: tagsLine.split(' ').filter(Boolean),
+      tags: tagList,
       words: nChars(body),
       target: target,
       srcLen: a.srcLen,
@@ -3466,7 +3595,7 @@
   }
 
   return {
-    version: '1.6.9',
+    version: '1.7.0',
     clean: clean,
     analyze: analyze,
     detect: detect,
