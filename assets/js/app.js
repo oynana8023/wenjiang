@@ -6,7 +6,7 @@
 
   var D = window.WJData, E = window.WJEngine, L = window.WJLive, U = window.WJUI, C = window.WJCreate;
 
-  var VERSION = 'v3.5.0';
+  var VERSION = 'v3.5.1';
   var DAILY = 20;
   var KEY = 'wj.v2';
 
@@ -375,36 +375,23 @@
     /* 视图切换（v2.30）：支持 View Transitions 的浏览器走系统级过渡（无白屏），
        不支持的走原 is-tab/is-push/is-pop CSS 动画降级 */
     var swap = function () {
-      /* 顶栏 */
-      topbar.innerHTML = topbarHtml(route);
-      topbar.classList.toggle('solid', false);
-
-      /* 视图 */
-      viewHost.innerHTML = '<div class="view" id="view"></div>';
-      viewEl = document.getElementById('view');
+      /* v3.5.1：同页状态切换（开关/选项/标签）不再销毁重建 .view 滚动容器。
+         重建会让 scrollTop 先归零再被还原，肉眼就是「跳一下 / 上滚又回落」。
+         复用同一个节点，滚动位置天然连续，也不会丢输入框焦点。 */
+      var reuse = navDir === 'same' && viewEl && viewEl.isConnected;
+      if (!reuse) {
+        viewHost.innerHTML = '<div class="view" id="view"></div>';
+        viewEl = document.getElementById('view');
+        viewEl.addEventListener('scroll', onScroll, { passive: true });
+      }
       viewEl.className = 'view ' + (state.genLoading ? 'is-root' :
         navDir === 'push' ? 'is-push' : navDir === 'pop' ? 'is-pop' :
           navDir === 'same' ? 'is-same' : 'is-tab');
       viewEl.innerHTML = html;
 
-      /* 同页重渲染（换热榜源、刷新）原地不动；换标签页回到该页上次的位置 */
-      var keep = 0;
-      if (navDir === 'same' || (navDir === 'tab' && prevRoute === route)) keep = prevTop;
-      else if (navDir === 'tab' || navDir === 'pop') keep = scrollMem[route] || 0;
-      viewEl.scrollTop = keep;
-      topbar.classList.toggle('solid', keep > 6);
-      var hs1 = viewEl.querySelector('.hscroll');
-      if (hs1 && hscrollMem[route]) hs1.scrollLeft = hscrollMem[route];
-      if (keep) {
-        requestAnimationFrame(function () {
-          if (!viewEl) return;
-          viewEl.scrollTop = keep;
-          var hs2 = viewEl.querySelector('.hscroll');
-          if (hs2 && hscrollMem[route]) hs2.scrollLeft = hscrollMem[route];
-        });
-      }
-      lastRoute = route;
-      viewEl.addEventListener('scroll', onScroll, { passive: true });
+      /* 顶栏 */
+      topbar.innerHTML = topbarHtml(route);
+      topbar.classList.toggle('solid', false);
 
       /* 底部 */
       dockHost.innerHTML = dockHtml;
@@ -426,7 +413,26 @@
       syncSegs();
       animateScore();
       syncCounters();
+      /* autosize 会改 textarea 高度：必须在落滚动位置之前跑完，
+         否则高度一变浏览器就把滚动夹回去，出现「上滚再回落」。 */
       autosize();
+
+      /* 同页重渲染原地不动；换标签页回到该页上次的位置。
+         放在所有改布局的动作之后，一次性落位，不再用 rAF 二次强改。 */
+      var keep = 0;
+      if (navDir === 'same' || (navDir === 'tab' && prevRoute === route)) keep = prevTop;
+      else if (navDir === 'tab' || navDir === 'pop') keep = scrollMem[route] || 0;
+      viewEl.scrollTop = keep;
+      topbar.classList.toggle('solid', keep > 6);
+      var hs1 = viewEl.querySelector('.hscroll');
+      if (hs1 && hscrollMem[route]) hs1.scrollLeft = hscrollMem[route];
+      /* 只有高度确实还差一点时才补一次，避免每次点击都强制回流 */
+      if (keep && viewEl.scrollTop !== keep) {
+        requestAnimationFrame(function () {
+          if (viewEl && viewEl.scrollTop !== keep) viewEl.scrollTop = keep;
+        });
+      }
+      lastRoute = route;
     };
     if (document.startViewTransition && navDir !== 'same' && !state.genLoading) {
       /* 方向感转场：push 从右滑入、pop 反向、tab 上浮淡入（CSS 按 data-vt 分派） */
@@ -1282,14 +1288,15 @@
   /* v3.3 晨光玻璃：镜面高光斑随指针在玻璃弧面上流动（触屏无 hover，自然无感）
      v3.3.2 加 rAF 节流：pointermove 每秒上百次直接写样式会拖慢点击响应
      v3.5 只在玻璃皮肤 + 精确指针下启用：铅字/夜作没有镜面层，白算两次布局；
-          再加 24ms 时间闸，鼠标狂甩时也不至于每像素都写一次 CSS 变量 */
+     v3.5.1 时间闸放宽到 60ms，且首页面板（面积最大）不再参与——写 --mx/--my
+           会让整块毛玻璃重绘，面积越大越贵，收紧到小控件上 */
   var lensPending = null, lensLast = null, lensAt = 0;
   var finePointer = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
   document.addEventListener('pointermove', function (e) {
     if (!finePointer) return;
     if (document.documentElement.getAttribute('data-skin') !== 'glass') return;
-    if (e.timeStamp - lensAt < 24) return;
-    var t = e.target && e.target.closest ? e.target.closest('.dock, .nav, .layer .sheet, .hero-panel') : null;
+    if (e.timeStamp - lensAt < 60) return;
+    var t = e.target && e.target.closest ? e.target.closest('.dock, .nav, .layer .sheet') : null;
     if (!t) { lensLast = null; return; }
     lensAt = e.timeStamp;
     lensLast = { t: t, x: e.clientX, y: e.clientY };

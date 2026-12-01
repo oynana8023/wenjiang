@@ -7209,3 +7209,36 @@ html[data-vt] .view > * {
     padding-bottom: calc(var(--sp-9) + 24px);
   }
 }
+
+/* ============================================================
+   v3.5.1 晨光性能根治：卡的根因不是 blur 本身，而是「会动的大色场」
+   被 6 层 backdrop-filter 当背景，每帧都要重算模糊 → GPU 爆掉。
+   1) 色场漂移彻底停掉，改成静止的渐变（视觉几乎无差，省掉每帧重绘）
+   2) backdrop 模糊降到 8px 且去掉 saturate，合成层不再反复采样
+   3) 色散环的 conic-gradient + mask 是额外离屏合成，静止后没必要留，
+      隐藏掉，只保留指针高光和多层 inset 阴影的立体感
+   ============================================================ */
+[data-skin="glass"] .app::before {
+  animation: none !important;
+  will-change: auto;
+  transform: none !important;
+}
+
+[data-skin="glass"] .nav,
+[data-skin="glass"] #dockHost .dock,
+[data-skin="glass"] .layer .sheet,
+[data-skin="glass"] .hero-panel,
+[data-skin="glass"] .topbar,
+[data-skin="glass"] .gen-live-card,
+[data-skin="glass"][data-theme="dark"] .topbar,
+[data-skin="glass"] .topbar.solid {
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+[data-skin="glass"] .nav::before,
+[data-skin="glass"] #dockHost .dock::before,
+[data-skin="glass"] .layer .sheet::before,
+[data-skin="glass"] .hero-panel::before {
+  display: none;
+}
