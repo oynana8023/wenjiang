@@ -2346,10 +2346,10 @@ window.WJLive = (function () {
     return h;
   }
 
-  /* ---------------- 常用服务商预设 ---------------- */
+  /* ---------------- 常用服务商预设 ----------------
+     内置免费通道（pollinations / llm7 / AI Horde）v3.4 起不在这里出现：
+     它们是「我的 → 内置免费模型」里的独立开关，不和用户自己的服务商混在一起。 */
   var PRESETS = [
-    { key: 'free', name: '内置免费通道', base: 'https://text.pollinations.ai/openai', tip: '不用注册、不用填 Key，点一下就能写', free: true, presetKey: '', models: ['openai-fast'] },
-    { key: 'polli', name: '内置免费 · 备线', base: 'https://api.llm7.io/v1', tip: '第二备线，主通道忙时自动切过去；Key 固定填 unused', free: true, presetKey: 'unused', models: ['gemma-3-27b', 'gpt-oss:20b'] },
     { key: 'zhipu', name: '智谱 GLM', base: 'https://open.bigmodel.cn/api/paas/v4', tip: 'glm-4-flash / glm-4v-flash 等免费模型' },
     { key: 'deepseek', name: 'DeepSeek', base: 'https://api.deepseek.com/v1', tip: 'deepseek-chat 便宜、中文稳' },
     { key: 'siliconflow', name: '硅基流动', base: 'https://api.siliconflow.cn/v1', tip: '聚合国产开源模型，有免费额度' },
@@ -2943,17 +2943,6 @@ window.WJLive = (function () {
     return best;
   }
 
-  function bestImage(models) {
-    var best = null, bs = -1e9;
-    (models || []).forEach(function (m) {
-      if (m.kind !== 'image' || m.status === 'missing' || m.status === 'paid' || m.status === 'auth' || m.status === 'error') return;
-      if (VISION_RE.test(String(m.id).toLowerCase())) return;
-      var s = rankOf(m) + (m.status === 'ok' ? 100 : 0);
-      if (s > bs) { bs = s; best = m; }
-    });
-    return best;
-  }
-
   /* 并发池：一次测几个，别把免费额度打爆，也别让用户干等 */
   async function pool(items, n, fn, onTick) {
     var i = 0, done = 0, total = items.length;
@@ -3096,20 +3085,17 @@ window.WJLive = (function () {
     return { ok: true, text: String(txt || '').trim() || '已连通', usage: d.usage || null };
   }
 
-  /* ---------------- 多服务商：按顺序降级 ---------------- */
+  /* ---------------- 多服务商 ---------------- */
 
-  /* list: [{ id, name, base, key, model, imageModel, models }]
-     默认服务商失败（401 / 429 / 超时 / 余额）就自动换下一家，返回是谁接的活 */
+  /* list: [{ id, name, base, key, model, models }]
+     v3.3.2 起：用户设了默认模型就只跑这一个（钉定）；未设默认时才按健康度竞速兜底。 */
   /* ============================================================
-     统一动态模型路由（v2.27）
-     把所有能用的模型聚合进一个候选池，按「实时健康度」动态择优：
-       1) 健康记忆：每个 host|model 记成功/失败与冷却截止，写进 localStorage，
-          跨会话记住谁 429 / 超时 / Key 失效，一段时间内不再尝试，不浪费用户时间。
-       2) 动态排名：每次调用前按冷却、历史失败、历史耗时给候选打分排序，
-          稳的、快的排前面；冷却中的直接跳过。
-       3) 阶梯竞速：对前几名并发发起（错峰 900ms），谁先写出正文就用谁，
-          其余在途请求立即中止，不让慢的、卡住的拖累整体。
-       4) 自动切换：429 / 超时 / 不可用自动记冷却让位；全部失败才报错。
+     统一模型链路
+       1) 默认模型钉定：不健康排序、不竞速、不自动换人，明确报错才上抛。
+       2) 健康记忆：仅当没有默认模型时使用；每个 host|model 记成功/失败与冷却截止，
+          跨会话记住谁 429 / 超时 / Key 失效，一段时间内不再尝试。
+       3) 阶梯竞速：对前几名并发发起（错峰），谁先写出正文就用谁，
+          其余在途请求立即中止。
      改写 / 原创 / 二创都走这一个入口，不再各写一套兜底。
      ============================================================ */
   var HEALTH_KEY = 'wj.model.health';
@@ -3451,7 +3437,6 @@ window.WJLive = (function () {
     testModel: testModel,
     probeModels: probeModels,
     bestChat: bestChat,
-    bestImage: bestImage,
     rankOf: rankOf,
     whyFail: whyFail,
     presets: PRESETS,

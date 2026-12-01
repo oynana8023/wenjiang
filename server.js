@@ -4,6 +4,7 @@
  * - /api/health   给前端探测「有后端」
  * - /api/hot      复用 scripts/fetch-hot.mjs 的结果，10 分钟内缓存
  * - /api/parse    服务端抓正文，绕过浏览器跨域
+ * - /api/llm      模型接口中转；body.stream=true 时把上游 SSE 原样透传
  *
  * 用法：node server.js     默认 http://localhost:3000
  * GitHub Pages 不需要它；没有它时前端会自动走公共接口与快照。
@@ -494,7 +495,14 @@ async function weiboPosts(title, limit) {
   for (const c of (j.data && j.data.cards) || []) {
     const mb = c && c.card_type === 9 && c.mblog;
     if (!mb) continue;
-    const txt = tidyText(stripTags(String(mb.text || '')));
+    let txt = tidyText(stripTags(String(mb.text || '')));
+    /* 长微博在搜索结果里只有半截，能用 longText 就用全文，不行再要一次 extend */
+    const embeddedFull = tidyText(stripTags(String((mb.longText && mb.longText.longContent) || '')));
+    if (embeddedFull && embeddedFull.length > txt.length) txt = embeddedFull;
+    if (mb.isLongText || /…全文$/.test(txt)) {
+      const full = await weiboLong(String(mb.id || ''), txt);
+      if (full && full.length > txt.length) txt = full;
+    }
     if (txt.length < 20) continue;
     if (rows.some((r) => r.indexOf(txt.slice(0, 18)) > -1)) continue;
     const who = (mb.user && mb.user.screen_name) || '';
@@ -683,9 +691,12 @@ async function weiboStatus(id) {
   if (!d || !d.text) return null;
   let body = tidyText(stripTags(String(d.text)));
   if (!body || body.length < 6) return null;
-  if (d.isLongText && /…全文|...全文/.test(body)) {
+  /* 长微博的完整正文不一定挂在 isLongText 标志上，longText 里直接给全文时优先用它 */
+  const embeddedFull = tidyText(stripTags(String((d.longText && d.longText.longContent) || '')));
+  if (embeddedFull && embeddedFull.length > body.length) body = embeddedFull;
+  if (d.isLongText || /…全文|...全文/.test(body)) {
     const full = await weiboLong(id, body);
-    if (full) body = full;
+    if (full && full.length > body.length) body = full;
   }
   body = body.replace(/…全文$|...全文$/, '').trim();
   const who = (d.user && d.user.screen_name) || '';
@@ -722,7 +733,14 @@ async function weiboPostList(title, limit) {
   const seen = new Set();
   for (const s of (j && j.statuses) || []) {
     if (!s || !s.text_raw) continue;
-    const txt = tidyText(stripTags(String(s.text_raw))).replace(/…全文$/, '').trim();
+    let txt = tidyText(stripTags(String(s.text_raw))).replace(/…全文$/, '').trim();
+    /* 长微博在搜索结果里只有摘要，完整正文要再去 statuses/extend 取一次 */
+    const embeddedFull = tidyText(stripTags(String((s.longText && s.longText.longContent) || '')));
+    if (embeddedFull && embeddedFull.length > txt.length) txt = embeddedFull;
+    if (s.isLongText || /…全文$/.test(txt)) {
+      const full = await weiboLong(String(s.id || s.mid || ''), txt);
+      if (full && full.length > txt.length) txt = full;
+    }
     if (txt.length < 16 || seen.has(txt.slice(0, 24))) continue;
     seen.add(txt.slice(0, 24));
     const pics = [];
@@ -741,7 +759,7 @@ async function weiboPostList(title, limit) {
       url: s.mblogid ? 'https://m.weibo.cn/detail/' + s.mblogid : 'https://m.weibo.cn/detail/' + s.mid,
       author: (s.user && s.user.screen_name) || '',
       avatar: ((s.user && s.user.profile_image_url) || '').replace(/^http:/, 'https:'),
-      text: txt.slice(0, 1600),
+      text: txt,
       chars: txt.length,
       long: false,
       images: pics.slice(0, 9),
@@ -793,7 +811,7 @@ async function toutiaoTopic(id, limit) {
       author: (c.user && c.user.name) || tidyText(String(c.source || '')),
       avatar: ((c.user && c.user.avatar_url) || '').replace(/^http:/, 'https:'),
       title: title2,
-      text: (text || title2).slice(0, 1200),
+      text: text || title2,
       chars: text.length,
       images: imgs.slice(0, 9),
       at: c.create_time ? new Date(c.create_time * 1000).toISOString() : '',
@@ -2020,7 +2038,7 @@ const server = http.createServer(async (req, res) => {
 
   if (u.pathname.startsWith('/api/')) {
     try {
-      if (u.pathname === '/api/health') return send(res, 200, { ok: true, version: '3.7.0', runtime: 'node' });
+      if (u.pathname === '/api/health') return send(res, 200, { ok: true, version: '3.7.1', runtime: 'node' });
       if (u.pathname === '/api/llm') {
         if (req.method === 'OPTIONS') {
           res.writeHead(204, {

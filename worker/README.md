@@ -39,6 +39,7 @@ Domains & Routes → **Add → Custom Domain** → 填 `parse.你的域名`。�
 | `GET /api/health` | `{ ok, version, runtime }`，App 用它探活 |
 | `GET /api/parse?url=` | 抓取正文 → `{ ok, title, text, chars }` |
 | `GET /api/meta?url=&src=` | 只读元信息 → `{ ok, title, desc, category, published, author, site, images[] }`，给详情页和「原文配图」用 |
+| `POST /api/llm` | 模型接口中转；`body.stream=true` 时把上游 SSE 原样透传给浏览器 |
 
 - 公众号（`mp.weixin.qq.com`）带 `Referer` 直取 `#js_content`，能识别「环境异常 / 文章已删除」
 - 普通站点按 `#js_content` → `#paragraph` → `.post_content` → `article` → 通用内容容器的优先级定位正文，
@@ -92,7 +93,7 @@ curl "http://127.0.0.1:8787/api/parse?url=https://sspai.com/post/119191"
 
 ```bash
 curl "https://<你的域名>/api/health"
-# {"ok":true,"version":"3.0.0","runtime":"worker"}
+# {"ok":true,"version":"3.7.1","runtime":"worker"}
 
 curl "https://<你的域名>/api/parse?url=https://mp.weixin.qq.com/s/xxxxxxxx"
 # {"ok":true,"title":"...","text":"...","chars":2182}

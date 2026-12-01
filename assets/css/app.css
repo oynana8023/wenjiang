@@ -1218,6 +1218,26 @@ button.row:active .ri {
   place-items: center;
 }
 
+/* 行内同时放开关 + 详情箭头时，箭头是按钮，去掉默认按钮外观 */
+.row .chev.btn-chev {
+  width: 26px;
+  height: 32px;
+  margin-left: -2px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-4);
+  transition: color var(--d-1) var(--ease-enter);
+}
+
+.row .chev.btn-chev:hover {
+  color: var(--ink-2);
+}
+
+.row .sw + .chev.btn-chev {
+  margin-left: 0;
+}
+
 /* 开关 */
 .sw {
   position: relative;

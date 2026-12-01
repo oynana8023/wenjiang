@@ -11,7 +11,7 @@
 #
 # 部署成功后验证（把 <子域> 换成你自己的 workers.dev 子域）：
 #   curl https://wenjiang.<子域>.workers.dev/api/health
-#   → {"ok":true,"version":"3.0.0","runtime":"worker"}
+#   → {"ok":true,"version":"3.7.1","runtime":"worker"}
 
 name = "wenjiang"
 main = "worker/index.js"

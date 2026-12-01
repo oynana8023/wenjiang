@@ -2,7 +2,7 @@
   "id": "./",
   "name": "文匠 AI · 二创工作台",
   "short_name": "文匠",
-  "description": "实时热榜、链接取正文、按平台重写、改写幅度自检、配图提示词。",
+  "description": "实时热榜、链接取正文、按平台重写、成稿自检、任务原创。",
   "lang": "zh-CN",
   "start_url": "./index.html",
   "scope": "./",
@@ -11,8 +11,8 @@
     "standalone",
     "minimal-ui"
   ],
-  "background_color": "#08080a",
-  "theme_color": "#08080a",
+  "background_color": "#F5ECDD",
+  "theme_color": "#F5ECDD",
   "orientation": "portrait",
   "categories": [
     "productivity",
