@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 文匠 AI · 单文件构建 2026-12-01T17:20:14.688Z · 源文件见 src/ 与 assets/ -->
+<!-- 文匠 AI · 单文件构建 2026-12-01T17:22:45.370Z · 源文件见 src/ 与 assets/ -->
 <html lang="zh-CN" data-theme="light" data-skin="glass">
 <head>
 <meta charset="UTF-8">
@@ -18827,7 +18827,7 @@ window.WJCreate = (function () {
 
   var D = window.WJData, E = window.WJEngine, L = window.WJLive, U = window.WJUI, C = window.WJCreate;
 
-  var VERSION = 'v3.6.1';
+  var VERSION = 'v3.6.2';
   var DAILY = 20;
   var KEY = 'wj.v2';
 
@@ -22074,6 +22074,9 @@ window.WJCreate = (function () {
         state.compose.sourceImages = [];
         state.compose.sourceNote = '';
         state.compose.sourceVideo = false;
+        /* 新建一篇时把上一篇文章的地址和标题也清掉，否则成稿会继续拿旧地址去取配图 */
+        state.compose.sourceUrl = '';
+        state.compose.sourceTitle = '';
         go('compose', { nav: 'push' });
         break;
 
@@ -22455,6 +22458,8 @@ window.WJCreate = (function () {
         var wk = state.works.filter(function (x) { return x.id === t.dataset.id; })[0];
         if (wk && wk.data) {
           state.result = wk.data;
+          /* 旧作品可能在上次探测失败时留下了 realTried，导致配图页永远不再重试 */
+          state.result.realTried = false;
           state.resultTab = 'body';
           go('result', { nav: 'push' });
         }
@@ -22469,7 +22474,7 @@ window.WJCreate = (function () {
         closeSheet();
         setTimeout(function () {
           var wk = state.works.filter(function (x) { return x.id === t.dataset.id; })[0];
-          if (wk && wk.data) { state.result = wk.data; go('result', { nav: 'push' }); }
+          if (wk && wk.data) { state.result = wk.data; state.result.realTried = false; go('result', { nav: 'push' }); }
         }, 200);
         break;
 
