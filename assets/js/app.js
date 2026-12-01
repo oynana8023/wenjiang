@@ -3334,7 +3334,9 @@
       case 'cr-board': {
         var cb = cr();
         cb.board = t.dataset.board === 'free' ? 'free' : 'task';
-        render('same');
+        /* 在结果页点板块，是回创作页，不是把结果页换个标题继续挂着 */
+        if (state.route === 'fresult' || state.route === 'origin') go('create', { nav: 'push' });
+        else render('same');
         break;
       }
 

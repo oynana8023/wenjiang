@@ -686,7 +686,9 @@ window.WJCreate = (function () {
       warm: '真诚、具体，像跟朋友讲自己的经历，不喊口号',
       light: '轻快、有节奏，允许玩笑，但别油腻',
       cool: '克制、少形容词，用事实和细节说话',
-      sharp: '有明确判断，敢说哪里不好，但不攻击人'
+      sharp: '有明确判断，敢说哪里不好，但不攻击人',
+      fun: '轻松、有网感，允许玩笑和反差，但别油腻',
+      plain: '冷静、克制，把判断藏在事实和细节里'
     }[k] || '真诚、具体';
   }
 
@@ -843,7 +845,7 @@ window.WJCreate = (function () {
     if (!o || !o.body) throw new Error('模型没有按约定格式返回（可能被截断）');
 
     var corpus = [p.task.title, p.task.deadline, (p.task.hashtags || []).join(' '), (p.task.rules || []).join(' '), (p.task.awards || []).join(' ')]
-      .concat((p.evidence || []).filter(function (e) { return e.on; }).map(function (e) { return (e.title || '') + ' ' + (e.text || e.snippet || ''); }))
+      .concat((p.evidence || []).filter(function (e) { return e.on; }).slice(0, 8).map(function (e) { return (e.title || '') + ' ' + (e.text || e.snippet || ''); }))
       .concat([p.material.notes, p.material.text])
       .concat((p.material.images || []).map(function (x) { return x.desc || ''; }))
       .concat(p.material.video ? [p.material.video.desc || ''] : [])
@@ -1054,7 +1056,7 @@ window.WJCreate = (function () {
     var genre = genreBrief(p.genre);
     var target = Number(p.words) || 0;
     var want = target || (p.genre === 'script' ? 450 : p.genre === 'short' ? 300 : 900);
-    var ev = evidenceBlock(p.evidence);
+    var ev = evidenceBlock((p.evidence || []).filter(function (e) { return e.on; }).slice(0, 8));
     var sys = '你是一个在' + plat + '上有真实读者的中文创作者。用户给你一段素材和一条明确的写作指令，你要写出自己的原创内容。' +
       '素材只是原料，不是让你复述；指令优先级最高，必须真正执行它。' +
       '铁律：只能使用【素材】【已核实资料】里出现过的事实，数字、日期、价格、型号、人名、机构一个都不许编；' +
@@ -1318,7 +1320,7 @@ window.WJCreate = (function () {
 
     /* 参数 */
     h += '<div class="sec"><div class="sec-head"><div class="h2">成稿参数</div><span class="sec-sub">' + platformName(f.platform) + '</span></div>';
-    h += '<div class="hscroll" style="flex-wrap:wrap;overflow:visible">' + D.PLATFORMS.slice(0, 8).map(function (p) {
+    h += '<div class="hscroll" style="flex-wrap:wrap;overflow:visible">' + D.PLATFORMS.map(function (p) {
       return '<button class="chip ' + (f.platform === p.key ? 'on' : '') + '" data-act="free-set" data-k="platform" data-v="' + p.key + '">' + p.name + '</button>';
     }).join('') + '</div>';
     h += '<div class="hscroll" style="flex-wrap:wrap;overflow:visible;margin-top:8px">' + GENRES.map(function (g) {
