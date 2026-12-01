@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 文匠 AI · 单文件构建 2026-12-01T17:45:00.656Z · 源文件见 src/ 与 assets/ -->
+<!-- 文匠 AI · 单文件构建 2026-12-01T17:46:47.475Z · 源文件见 src/ 与 assets/ -->
 <html lang="zh-CN" data-theme="light" data-skin="glass">
 <head>
 <meta charset="UTF-8">
@@ -2897,6 +2897,21 @@ button.row:active .ri {
 /* 自由原创：指令框要有一点“写给自己的任务单”的存在感 */
 [data-free-field="instruction"] {
   min-height: 80px;
+}
+
+.alert {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-s);
+  background: var(--surface-2, var(--surface));
+  font-size: var(--fs-1);
+  line-height: 1.6;
+}
+
+.alert.bad {
+  border-color: color-mix(in srgb, var(--danger, #d94a5a) 38%, var(--line));
+  background: color-mix(in srgb, var(--danger, #d94a5a) 7%, var(--surface));
+  color: var(--ink-2, var(--ink));
 }
 
 /* 右侧资料列表在窄栏里别把整页撑爆 */
@@ -18436,6 +18451,8 @@ window.WJCreate = (function () {
       if (/[在的了是]/.test(name) && /^[\u4e00-\u9fa5]/.test(name)) return;
       /* 单独的 Mate / iPhone 这种词，已经被“Mate 80”这类完整型号覆盖，就不再单列 */
       if (out.some(function (x) { return x.name.length > name.length && x.name.indexOf(name) === 0; })) return;
+      /* 只有品牌、没有型号时，按“公司”查动态；别拿“参数/价格”去套一个品牌 */
+      if (type === 'product' && /^(华为|荣耀|小米|红米|OPPO|vivo|一加|realme|三星|苹果|索尼|联想|戴尔|惠普|华硕|特斯拉|比亚迪|蔚来|小鹏|理想)$/.test(name)) type = 'company';
       seen[name] = 1;
       out.push({ name: name, type: type || 'other', why: '' });
     };
@@ -18484,7 +18501,8 @@ window.WJCreate = (function () {
         push(n + ' 发布 新闻 最新');
       } else if (e.type === 'company') {
         push(n + ' 最新 动态 新闻');
-        push(n + ' 产品 参数 发布');
+        if (/手机/.test(String(text || ''))) push(n + ' 手机 最新型号 参数 评测');
+        else push(n + ' 产品 参数 发布');
       } else if (e.type === 'person') {
         push(n + ' 最新 回应 消息');
         push(n + ' 背景 资料');
@@ -22381,7 +22399,7 @@ window.WJCreate = (function () {
     f.searchBusy = false;
     var added = freeApplyResearch(r);
     if (!Object.keys(r.channels || {}).length) {
-      f.searchErr = '这次没连上检索通道。去「我的 → 解析服务」填一个 Worker 地址，或先把资料原文贴进来。';
+      f.searchErr = '这次没连上检索通道。去「我的 → 解析服务」填一个 Worker 地址，或在下面贴一篇报道/官网链接手动补资料。';
     } else if (!f.evidence.length) {
       f.searchErr = r.error || '通道有响应，但没查到能用的结果。换一批问法再试，或把原文里的具体型号补进指令。';
     } else {

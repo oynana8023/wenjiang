@@ -3133,7 +3133,7 @@
     f.searchBusy = false;
     var added = freeApplyResearch(r);
     if (!Object.keys(r.channels || {}).length) {
-      f.searchErr = '这次没连上检索通道。去「我的 → 解析服务」填一个 Worker 地址，或先把资料原文贴进来。';
+      f.searchErr = '这次没连上检索通道。去「我的 → 解析服务」填一个 Worker 地址，或在下面贴一篇报道/官网链接手动补资料。';
     } else if (!f.evidence.length) {
       f.searchErr = r.error || '通道有响应，但没查到能用的结果。换一批问法再试，或把原文里的具体型号补进指令。';
     } else {

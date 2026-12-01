@@ -940,6 +940,8 @@ window.WJCreate = (function () {
       if (/[在的了是]/.test(name) && /^[\u4e00-\u9fa5]/.test(name)) return;
       /* 单独的 Mate / iPhone 这种词，已经被“Mate 80”这类完整型号覆盖，就不再单列 */
       if (out.some(function (x) { return x.name.length > name.length && x.name.indexOf(name) === 0; })) return;
+      /* 只有品牌、没有型号时，按“公司”查动态；别拿“参数/价格”去套一个品牌 */
+      if (type === 'product' && /^(华为|荣耀|小米|红米|OPPO|vivo|一加|realme|三星|苹果|索尼|联想|戴尔|惠普|华硕|特斯拉|比亚迪|蔚来|小鹏|理想)$/.test(name)) type = 'company';
       seen[name] = 1;
       out.push({ name: name, type: type || 'other', why: '' });
     };
@@ -988,7 +990,8 @@ window.WJCreate = (function () {
         push(n + ' 发布 新闻 最新');
       } else if (e.type === 'company') {
         push(n + ' 最新 动态 新闻');
-        push(n + ' 产品 参数 发布');
+        if (/手机/.test(String(text || ''))) push(n + ' 手机 最新型号 参数 评测');
+        else push(n + ' 产品 参数 发布');
       } else if (e.type === 'person') {
         push(n + ' 最新 回应 消息');
         push(n + ' 背景 资料');

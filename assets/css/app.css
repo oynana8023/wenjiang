@@ -2864,6 +2864,21 @@ button.row:active .ri {
   min-height: 80px;
 }
 
+.alert {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-s);
+  background: var(--surface-2, var(--surface));
+  font-size: var(--fs-1);
+  line-height: 1.6;
+}
+
+.alert.bad {
+  border-color: color-mix(in srgb, var(--danger, #d94a5a) 38%, var(--line));
+  background: color-mix(in srgb, var(--danger, #d94a5a) 7%, var(--surface));
+  color: var(--ink-2, var(--ink));
+}
+
 /* 右侧资料列表在窄栏里别把整页撑爆 */
 .cr-right .ev-list {
   max-height: 360px;
