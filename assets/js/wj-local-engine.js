@@ -39,6 +39,23 @@
   function isCJK(c) { return /[\u4e00-\u9fa5]/.test(c); }
   function nChars(s) { return String(s || '').replace(/[\s\u3000]/g, '').length; }
 
+  // 平台上限是硬约束：最后一步再按「不计空白字符」截断，优先断在完整句子
+  function hardCap(text, limit) {
+    var s = String(text || '');
+    if (!limit || nChars(s) <= limit) return s;
+    var count = 0, cut = s.length;
+    for (var i = 0; i < s.length; i++) {
+      if (!/[\s\u3000]/.test(s.charAt(i))) count++;
+      if (count >= limit - 1) { cut = i + 1; break; }
+    }
+    var t = s.slice(0, cut);
+    var last = Math.max(t.lastIndexOf('。'), t.lastIndexOf('！'), t.lastIndexOf('？'), t.lastIndexOf('…'));
+    if (last > 0 && last >= t.length * 0.55) t = t.slice(0, last + 1);
+    t = t.replace(/[，,；;：:、\s]+$/g, '');
+    if (!/[。！？!?…]$/.test(t)) t += '。';
+    return t;
+  }
+
   /* 标签是元数据，不是正文：正文里残留的 #话题# 一律清掉，标签单独从 tags 返回 */
   function stripTagLines(body) {
     return String(body || '').split('\n').filter(function (line) {
@@ -3297,6 +3314,8 @@
       .replace(/[·•]\s*[，,；;：:]+/g, '')
       .replace(/。[，,][^。！？]{0,40}。/g, '。');
     if (body && !/[。！？!?…]$/.test(body.trim())) body = body.trim() + '。';
+    // 最终硬闸门：任何平台都不允许超出字数上限
+    body = hardCap(body, P.max);
     var output = title + '\n' + body;
     var cleanPool = extractFacts(c.title + '\n' + c.text);
 

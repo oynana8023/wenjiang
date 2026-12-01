@@ -1,74 +1,74 @@
 {
-  "generatedAt": "2026-12-01T18:32:41.673Z",
+  "generatedAt": "2026-12-01T18:43:11.196Z",
   "perPlatform": 10000,
   "platforms": {
     "toutiao": {
       "max": 760,
       "runs": 10000,
-      "ms": 40071,
+      "ms": 38019,
       "counts": {},
       "samples": {}
     },
     "baijia": {
       "max": 900,
       "runs": 10000,
-      "ms": 37359,
+      "ms": 35778,
       "counts": {},
       "samples": {}
     },
     "wechat": {
       "max": 1200,
       "runs": 10000,
-      "ms": 33005,
+      "ms": 32725,
       "counts": {},
       "samples": {}
     },
     "zhihu": {
       "max": 1000,
       "runs": 10000,
-      "ms": 35447,
+      "ms": 35473,
       "counts": {},
       "samples": {}
     },
     "bili": {
       "max": 1000,
       "runs": 10000,
-      "ms": 35976,
+      "ms": 36077,
       "counts": {},
       "samples": {}
     },
     "xhs": {
       "max": 420,
       "runs": 10000,
-      "ms": 30459,
+      "ms": 30000,
       "counts": {},
       "samples": {}
     },
     "douyin": {
       "max": 300,
       "runs": 10000,
-      "ms": 29297,
+      "ms": 29161,
       "counts": {},
       "samples": {}
     },
     "weibo": {
       "max": 220,
       "runs": 10000,
-      "ms": 26714,
+      "ms": 26481,
       "counts": {},
       "samples": {}
     },
     "coolapk": {
       "max": 600,
       "runs": 10000,
-      "ms": 36337,
+      "ms": 36267,
       "counts": {},
       "samples": {}
     },
     "bee": {
       "max": 420,
       "runs": 10000,
-      "ms": 32218,
+      "ms": 29985,
       "counts": {},
       "samples": {}
     }
