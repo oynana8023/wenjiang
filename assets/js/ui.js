@@ -612,8 +612,18 @@ window.WJUI = (function () {
 
   function images(state) {
     var r = state.result;
+    /* sourceImages 是解析原文时就已经拿到的图，必须和 realImages 合并展示；
+       不能再只认 realImages，否则探测失败一次就误报“没有配图”。 */
+    var seen = {}, imgs = [];
+    [].concat((r && r.sourceImages) || [], (r && r.realImages) || []).forEach(function (u) {
+      u = String(u || '').trim();
+      if (!u || seen[u] || !/^https?:\/\//i.test(u)) return;
+      seen[u] = 1;
+      imgs.push(u);
+    });
+    imgs = imgs.slice(0, 8);
     var h = '<div class="sec-head mt-m"><div class="h2" style="font-size:15px">原文配图</div>' +
-      '<span class="sec-sub">取自原文页面，真实可考</span></div>';
+      '<span class="sec-sub">' + (imgs.length ? imgs.length + ' 张 · 取自原文' : '取自原文页面，真实可考') + '</span></div>';
 
     /* 封面：沿用原文里选定的一张 */
     if (r.cover) {
@@ -621,8 +631,8 @@ window.WJUI = (function () {
         '<span class="cbtag">封面 · 原文配图</span></div>';
     }
 
-    if (r.realImages && r.realImages.length) {
-      h += '<div class="imgrid real">' + r.realImages.map(function (src) {
+    if (imgs.length) {
+      h += '<div class="imgrid real">' + imgs.map(function (src) {
         return '<div class="im"><img src="' + esc(window.WJLive.imgUrl(src)) + '" alt="" loading="lazy">' +
           '<div class="imtools">' +
           '<button data-act="use-real-image" data-url="' + esc(src) + '">设为封面</button>' +

@@ -6,7 +6,7 @@
 
   var D = window.WJData, E = window.WJEngine, L = window.WJLive, U = window.WJUI, C = window.WJCreate;
 
-  var VERSION = 'v3.6.0';
+  var VERSION = 'v3.6.1';
   var DAILY = 20;
   var KEY = 'wj.v2';
 
@@ -881,9 +881,13 @@
       state.compose.sourceNote = r.note || '';
       return r.text;
     }
-    state.compose.sourceImages = [];
-    state.compose.sourceVideo = false;
-    state.compose.sourceNote = '';
+    /* 从链接解析完会切成 text 模式再生成；这时 sourceUrl/sourceImages 还在，
+       不能在这里一刀清零，否则解析时抓到的 8 张配图到结果页就“消失”了。 */
+    if (!c.sourceUrl) {
+      state.compose.sourceImages = [];
+      state.compose.sourceVideo = false;
+      state.compose.sourceNote = '';
+    }
     if (c.mode === 'merge') {
       return c.text1.trim() + '\n\n' + c.text2.trim();
     }
@@ -3253,6 +3257,14 @@
         break;
 
       case 'mode':
+        if (state.compose.mode !== t.dataset.mode) {
+          /* 用户手动切换输入方式：清掉上一种方式残留的解析预览，避免配图串味 */
+          state.compose.preview = null;
+          state.compose.sourceImages = [];
+          state.compose.sourceNote = '';
+          state.compose.sourceVideo = false;
+          if (t.dataset.mode !== 'link') state.compose.sourceUrl = '';
+        }
         state.compose.mode = t.dataset.mode;
         render('same');
         break;
@@ -4122,13 +4134,21 @@
 
   /* ---------------- 配图 ---------------- */
 
-  /* 原文里的真实配图：先取元信息，再逐张预加载，滤掉小图和坏链 */
-  function probeImages(list, cb) {
-    var uniq = [];
-    (list || []).forEach(function (u) {
-      if (u && uniq.indexOf(u) < 0) uniq.push(u);
+  /* 原文里的真实配图：解析阶段抓到的图和后补的图去重合并。
+     一定保留 sourceImages：预览里能显示的图，结果页不能因为一次探测失败就说“没有”。 */
+  function imageList(r) {
+    var seen = {}, out = [];
+    [].concat((r && r.sourceImages) || [], (r && r.realImages) || []).forEach(function (u) {
+      u = String(u || '').trim();
+      if (!u || seen[u] || !/^https?:\/\//i.test(u)) return;
+      seen[u] = 1;
+      out.push(u);
     });
-    uniq = uniq.slice(0, 6);
+    return out.slice(0, 8);
+  }
+
+  function probeImages(list, cb) {
+    var uniq = imageList({ sourceImages: list });
     if (!uniq.length) { cb([]); return; }
     var keep = [], left = uniq.length;
     uniq.forEach(function (u, i) {
@@ -4147,24 +4167,31 @@
   function loadRealImages() {
     var r = state.result;
     if (!r || r.realTried) return;
-    if (!r.url && !(r.sourceImages && r.sourceImages.length)) return;
+    var pre = imageList(r);
+    if (!r.url && !pre.length) return;
     r.realTried = true;
-    var pre = (r.sourceImages || []).slice();
+    /* 解析阶段已经拿到的图先直接上屏，不让用户先看到一句“没有配图” */
+    if (pre.length && !(r.realImages && r.realImages.length)) {
+      r.realImages = pre;
+      if (state.resultTab === 'images' && state.route === 'result') render('same');
+    }
     /* 先信解析阶段抓到的图（那时候页面还愿意给），不够再去 meta 补 */
     probeImages(pre, function (ok) {
-      if (ok.length >= 2 || !r.url) {
-        r.realImages = ok;
+      /* 探测全失败时保留原始图：有些图床拦无 referer 的预加载，但页面里其实能显示 */
+      var base = ok.length ? imageList({ sourceImages: pre, realImages: ok }) : pre;
+      if (base.length || !r.url) {
+        r.realImages = base;
         if (state.resultTab === 'images' && state.route === 'result') render('same');
         return;
       }
       L.meta(r.url, '').then(function (m) {
-        var list = ok.concat((m && m.images) || []);
+        var list = imageList({ sourceImages: pre, realImages: (m && m.images) || [] });
         probeImages(list, function (all) {
-          r.realImages = all;
+          r.realImages = all.length ? imageList({ sourceImages: list, realImages: all }) : list;
           if (state.resultTab === 'images' && state.route === 'result') render('same');
         });
       }).catch(function () {
-        r.realImages = ok;
+        r.realImages = pre;
         if (state.resultTab === 'images' && state.route === 'result') render('same');
       });
     });
