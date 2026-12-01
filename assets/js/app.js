@@ -6,7 +6,7 @@
 
   var D = window.WJData, E = window.WJEngine, L = window.WJLive, U = window.WJUI, C = window.WJCreate;
 
-  var VERSION = 'v3.6.2';
+  var VERSION = 'v3.7.0';
   var DAILY = 20;
   var KEY = 'wj.v2';
 
@@ -46,7 +46,16 @@
     result: null,
     resultTab: 'body',
     create: {
+      board: 'task',
       url: '', raw: '', busy: false, err: '', stepNote: '', showRaw: false,
+      free: {
+        mode: 'link', link: '', text: '', busy: false, err: '', stepNote: '',
+        src: null, understanding: '', understandingBy: '', understandingModel: '',
+        entities: [], queries: [], instruction: '', preset: '',
+        evidence: [], searchBusy: false, searchNote: '', searchErr: '', linkInput: '',
+        platform: 'xhs', genre: 'note', words: 0, tone: 'sharp',
+        genBusy: false, result: null
+      },
       src: null, task: null, picks: [], edit: false,
       queries: [], evidence: [], searchBusy: false, searchNote: '', searchErr: '', linkInput: '',
       material: { notes: '', text: '', images: [], video: null },
@@ -252,7 +261,16 @@
           set: state.create.set
         }
       }));
-    } catch (e) { /* ignore */ }
+    } catch (e) {
+      /* 存储满时不能让用户以为已经保存了：提示一次，别每次自动保存都弹 */
+      if (!state.quotaWarned) {
+        state.quotaWarned = true;
+        var quotaMsg = (e && (e.name === 'QuotaExceededError' || e.code === 22 || e.code === 1014))
+          ? '本机存储满了，新作品和设置可能没保存。先删几篇旧作品，或导出备份。'
+          : '本机存储写入失败，刷新后可能丢稿。建议先复制全文。';
+        if (typeof toast === 'function') toast(quotaMsg, 5000);
+      }
+    }
     /* v3.3.3 所有生成流程统一吃「钉定默认模型」：save 必跟，设置一改立刻生效 */
     try { if (window.WJLive && WJLive.setDefaultPin) WJLive.setDefaultPin(state.settings.activeId); } catch (e) { /* ignore */ }
   }
@@ -302,7 +320,7 @@
 
   /* ---------------- 路由 ---------------- */
 
-  var TITLES = { home: '', rank: '热榜', create: '内容创作', compose: '新建', result: '成稿', works: '作品库', me: '我的', comment: '写评论', task: '拆任务', studio: '创作台', origin: '原创稿' };
+  var TITLES = { home: '', rank: '热榜', create: '内容创作', compose: '新建', result: '成稿', works: '作品库', me: '我的', comment: '写评论', task: '拆任务', studio: '创作台', origin: '原创稿', fresult: '原创稿' };
   var NAV_ROUTES = ['home', 'rank', 'create', 'works', 'me'];
   var TAB_OF = { home: 'home', rank: 'rank', create: 'create', works: 'works', me: 'me' };
 
@@ -359,6 +377,7 @@
     else if (route === 'task') html = C.views.task(state);
     else if (route === 'studio') html = C.views.studio(state);
     else if (route === 'origin') html = C.views.result(state);
+    else if (route === 'fresult') html = C.views.freeResult(state);
     else if (route === 'compose') html = U.compose(state);
     else if (route === 'result') html = U.result(state);
     else if (route === 'works') html = U.works(state);
@@ -455,7 +474,7 @@
       right = route === 'compose' || route === 'comment'
         ? U.quotaPill(state)
         : '<button class="iconbtn" data-act="more">' + U.ic('more', 17) + '</button>';
-    } else if (route === 'task' || route === 'studio' || route === 'origin') {
+    } else if (route === 'task' || route === 'studio' || route === 'origin' || route === 'fresult') {
       left = '<button class="iconbtn" data-act="back">' + U.ic('left', 18) + '</button>' +
         '<h1 class="static">' + (TITLES[route] || '') + '</h1>';
       right = '<button class="iconbtn" data-act="cr-help">' + U.ic('help', 17) + '</button>';
@@ -481,7 +500,7 @@
       '<div class="roster">本地优先 · 无需登录</div></div>';
     var nav = items.map(function (it) {
       if (!it) return '<span></span>';
-      var on = state.route === it.k || (it.k === 'create' && ['task', 'studio', 'origin', 'compose', 'result', 'comment'].indexOf(state.route) > -1);
+      var on = state.route === it.k || (it.k === 'create' && ['task', 'studio', 'origin', 'fresult', 'compose', 'result', 'comment'].indexOf(state.route) > -1);
       return '<button class="' + (on ? 'on' : '') + '" data-act="tab" data-tab="' + it.k + '"' +
         (on ? ' aria-current="page"' : '') + '>' +
         U.ic(it.i, 21, on ? 1.9 : 1.6) + '<span>' + it.t + '</span></button>';
@@ -2986,6 +3005,243 @@
     return t;
   }
 
+
+  /* ---------------- 自由原创：读素材 / 查实体 / 按指令写 ---------------- */
+
+  function freeState() { return cr().free; }
+
+  function freeClearAnalysis(f) {
+    f.src = null;
+    f.understanding = '';
+    f.understandingBy = '';
+    f.understandingModel = '';
+    f.entities = [];
+    f.queries = [];
+    f.evidence = [];
+    f.searchErr = '';
+    f.searchNote = '';
+    f.result = null;
+  }
+
+  async function freeRead() {
+    var f = freeState();
+    if (f.busy) return;
+    var link = String(f.link || '').trim();
+    var text = String(f.text || '').trim();
+    if (f.mode === 'link' && !/^https?:\/\//i.test(link)) { toast('先贴一个 http 开头的链接'); return; }
+    if (f.mode === 'text' && text.length < 30) { toast('正文太短，至少 30 字再读'); return; }
+    f.busy = true;
+    f.err = '';
+    f.stepNote = f.mode === 'link' ? '正在打开链接、抓正文…' : '正在读你粘的正文…';
+    render('same');
+    var src;
+    try {
+      if (f.mode === 'link') {
+        src = await L.parseLink(link, null, '');
+        src.via = src.via || '网页解析';
+      } else {
+        src = {
+          title: '粘贴素材', text: text, chars: text.replace(/\s/g, '').length, via: '手动粘贴',
+          images: [], url: ''
+        };
+      }
+      if (!src || String(src.text || '').trim().length < 20) throw new Error('这篇没读到正文，可能被站点拦了，换一篇或直接贴正文');
+      f.src = src;
+      f.result = null;
+      f.evidence = [];
+      f.searchErr = '';
+      f.searchNote = '';
+      /* 先用本地规则立刻给出中心意思和待核对象，别让人干等模型；
+         模型读完再覆盖一版更准的。 */
+      var local = C.localFreeAnalyze(src);
+      f.understanding = local.understanding;
+      f.understandingBy = 'local';
+      f.understandingModel = '';
+      f.entities = local.entities || [];
+      f.queries = local.queries || [];
+      f.busy = false;
+      render('same');
+      toast(f.queries.length ? '读懂了。准备查 ' + f.queries.length + ' 个问题' : '读懂了，可以下指令了');
+      buzz(8);
+      var chain = providerChain('chat');
+      if (!chain.length) return;
+      var a = await C.analyzeFree(src, chain);
+      /* 期间用户换了素材，就别拿旧结果覆盖新素材 */
+      if (f.src !== src || a.by !== 'ai') return;
+      f.understanding = a.understanding;
+      f.understandingBy = 'ai';
+      f.understandingModel = a.model || '';
+      f.entities = a.entities || f.entities;
+      f.queries = a.queries || f.queries;
+      if (state.route === 'create' && cr().board === 'free') render('same');
+      toast('模型又读了一遍，对象更准了', 2200);
+    } catch (e) {
+      f.busy = false;
+      f.err = (e && e.message) || '没读成这篇';
+      render('same');
+      toast(f.err, 3600);
+    }
+  }
+
+  function freeApplyResearch(r) {
+    var f = freeState();
+    var added = 0;
+    (r.items || []).forEach(function (it) {
+      var key = String(it.url || (it.site + '|' + it.title)).replace(/[#?].*$/, '').slice(0, 120);
+      var dup = f.evidence.some(function (e) {
+        return String(e.url || (e.site + '|' + e.title)).replace(/[#?].*$/, '').slice(0, 120) === key;
+      });
+      var basis = it.q || (f.entities[0] && f.entities[0].name) || '';
+      var rl = C.rel(basis, (it.title || '') + ' ' + (it.snippet || ''));
+      var hit = (f.entities || []).some(function (e) { return e.name && ((it.title || '') + (it.snippet || '')).indexOf(e.name) > -1; });
+      if (dup) return;
+      f.evidence.push({
+        id: 'fe' + Date.now() + '_' + added,
+        title: it.title || '', url: it.url || '', site: it.site || '', date: it.date || '',
+        snippet: it.snippet || '', text: '', rel: Math.round(rl * 100),
+        on: hit || rl >= 0.35,
+        from: it.from || 'search'
+      });
+      added += 1;
+    });
+    return added;
+  }
+
+  async function freeSearch(rotate) {
+    var f = freeState();
+    if (f.searchBusy) return;
+    if (!f.src) { toast('先把素材读懂'); return; }
+    if (!f.queries.length) f.queries = C.freeQueries(f.entities, f.src.text, f.instruction);
+    if (rotate && f.queries.length) {
+      f.queries = f.queries.map(function (q) { return q + ' 最新 2026'; }).slice(0, 8);
+    }
+    f.searchBusy = true;
+    f.searchErr = '';
+    f.searchNote = '';
+    f.stepNote = '准备检索';
+    render('same');
+    var r;
+    try {
+      r = await C.searchAll(f.queries, function (note) {
+        f.stepNote = note;
+        var el = document.querySelector('[data-step-note]');
+        if (el) el.textContent = note;
+      });
+    } catch (e) {
+      r = { items: [], channels: {}, error: e.message || '检索失败' };
+    }
+    f.searchBusy = false;
+    var added = freeApplyResearch(r);
+    if (!Object.keys(r.channels || {}).length) {
+      f.searchErr = '这次没连上检索通道。去「我的 → 解析服务」填一个 Worker 地址，或先把资料原文贴进来。';
+    } else if (!f.evidence.length) {
+      f.searchErr = r.error || '通道有响应，但没查到能用的结果。换一批问法再试，或把原文里的具体型号补进指令。';
+    } else {
+      f.searchNote = '新增 ' + added + ' 条。只有勾选的资料会交给模型；型号参数、评测、新闻优先。';
+    }
+    render('same');
+    toast(f.evidence.length ? '查到 ' + f.evidence.length + ' 条资料' : '没查到可用资料', 2600);
+  }
+
+  async function freeAddLink() {
+    var f = freeState();
+    var u = String(f.linkInput || '').trim();
+    if (!/^https?:\/\//i.test(u)) { toast('先贴一个 http 开头的链接'); return; }
+    toast('正在读这篇报道…', 1600);
+    try {
+      var src = await L.parseLink(u, null, '');
+      if (!src || !src.text) throw new Error('这篇没读到正文');
+      f.evidence.unshift({
+        id: 'fl' + Date.now(), title: src.title || u.slice(0, 40), url: u,
+        site: L.hostOf(u), date: '', snippet: String(src.text).slice(0, 240),
+        text: String(src.text).slice(0, 2200), on: true, rel: 100, from: 'link'
+      });
+      f.linkInput = '';
+      f.searchErr = '';
+      f.searchNote = '手动加入 1 条资料：' + (src.title || L.hostOf(u));
+      render('same');
+      toast('已加入资料：' + (src.chars || 0) + ' 字');
+    } catch (e) {
+      toast('这篇没读成：' + ((e && e.message) || '解析失败'), 3200);
+    }
+  }
+
+  function freeAskWrite(skipAsk) {
+    var f = freeState();
+    if (!f.src) { toast('先贴素材，点「读懂它」'); return; }
+    if (!String(f.instruction || '').trim()) { toast('先写一句指令：要什么角度、给谁看'); return; }
+    var evOn = f.evidence.filter(function (e) { return e.on; }).length;
+    if (!skipAsk && f.queries.length && !evOn) {
+      openSheet(
+        '<p>这篇还没查资料。原文里提到的型号、参数、人物关系，模型只能靠猜，写出来容易错。</p>' +
+        '<div class="note mt-s">' + U.ic('search', 14) + '<div>先按「' + esc(f.queries[0]) + '」这类问题查一轮，参数、评测、新闻都有出处再写，成稿更稳。</div></div>',
+        { title: '先查资料，还是直接写？', foot:
+          '<button class="btn btn-primary btn-block" data-act="free-search">' + U.ic('search', 16) + ' 先去查资料</button>' +
+          '<button class="btn btn-ghost btn-block" data-act="free-go-anyway">只按原文写，不查了</button>' }
+      );
+      return;
+    }
+    freeOrigin('');
+  }
+
+  async function freeOrigin(extra, skipAsk) {
+    var f = freeState();
+    if (f.genBusy) return;
+    if (!f.src) { toast('先贴素材，点「读懂它」'); return; }
+    if (!String(f.instruction || '').trim()) { toast('先写一句指令：要什么角度、给谁看'); return; }
+    var chain = providerChain('chat');
+    if (!chain.length) { openModelGate(); return; }
+    var evOn = f.evidence.filter(function (e) { return e.on; }).length;
+    if (!skipAsk && f.queries.length && !evOn) { freeAskWrite(false); return; }
+    f.genBusy = true;
+    render('same');
+    try {
+      var r = await C.writeFree({
+        source: f.src,
+        understanding: f.understanding,
+        entities: f.entities,
+        instruction: f.instruction,
+        platform: f.platform,
+        genre: f.genre,
+        words: Number(f.words) || 0,
+        tone: f.tone,
+        evidence: f.evidence,
+        extra: extra || ''
+      }, { chain: chain });
+      r.checklist = C.checklist({ hashtags: [], minWords: 0, deadline: '' }, r.plain, r.tags, r.check);
+      f.result = r;
+      cr().history.unshift({
+        id: 'f' + Date.now(), kind: 'free', title: r.title, words: r.words,
+        platformName: C.platformName(f.platform), at: Date.now(), data: r
+      });
+      cr().history = cr().history.slice(0, 12);
+      save();
+      f.genBusy = false;
+      go('fresult', { nav: 'push' });
+      buzz(14);
+      toast('写完了。先看事实账本再发。', 2600);
+    } catch (e) {
+      f.genBusy = false;
+      render('same');
+      toast((e && e.message) || '生成失败', 4000);
+    }
+  }
+
+  function freeCopy() {
+    var f = freeState();
+    if (!f.result) return;
+    var txt = (f.result.title ? f.result.title + '\n\n' : '') + f.result.body;
+    var tagsInBody = (f.result.tags || []).some(function (x) { return txt.indexOf('#' + x) > -1; });
+    if (!tagsInBody && (f.result.tags || []).length) {
+      txt += '\n\n' + f.result.tags.map(function (x) { return '#' + x; }).join(' ');
+    }
+    if (state.settings.declare) txt += '\n\n——\n本文由 AI 辅助创作，事实已人工核对。';
+    var done = function () { toast('已复制，去平台粘贴'); buzz(10); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(done, function () { fallbackCopy(txt); done(); });
+    } else { fallbackCopy(txt); done(); }
+  }
+
   function crCopy() {
     var c = cr();
     if (!c.result) return;
@@ -3073,6 +3329,82 @@
         } else {
           toast('这个浏览器不给读剪贴板，手动粘一下');
         }
+        break;
+
+      case 'cr-board': {
+        var cb = cr();
+        cb.board = t.dataset.board === 'free' ? 'free' : 'task';
+        render('same');
+        break;
+      }
+
+      case 'free-mode':
+        cr().free.mode = t.dataset.mode === 'text' ? 'text' : 'link';
+        render('same');
+        break;
+
+      case 'free-paste':
+        if (navigator.clipboard && navigator.clipboard.readText) {
+          navigator.clipboard.readText().then(function (txt) {
+            var f0 = freeState();
+            txt = String(txt || '').trim();
+            if (!txt) { toast('剪贴板是空的'); return; }
+            if (f0.mode === 'link') f0.link = txt;
+            else f0.text = txt;
+            freeClearAnalysis(f0);
+            render('same');
+            toast(f0.mode === 'link' ? '已粘贴链接，点「读懂它」' : '已粘贴正文，点「读懂它」');
+          }, function () { toast('读不到剪贴板，手动粘一下'); });
+        } else { toast('这个浏览器不给读剪贴板，手动粘一下'); }
+        break;
+
+      case 'free-read':
+        freeRead();
+        break;
+
+      case 'free-preset': {
+        var fp = cr().free;
+        var preset = C.FREE_PRESETS.filter(function (x) { return x.key === t.dataset.key; })[0];
+        if (!preset) return;
+        fp.preset = preset.key;
+        fp.instruction = preset.instruction;
+        render('same');
+        break;
+      }
+
+      case 'free-set': {
+        var fs = cr().free;
+        var k = t.dataset.k, v = t.dataset.v;
+        if (k === 'words') v = Number(v) || 0;
+        if (k === 'platform' || k === 'genre' || k === 'tone') fs[k] = v;
+        render('same');
+        break;
+      }
+
+      case 'free-search':
+        closeSheet();
+        freeSearch(!!t.dataset.rotate);
+        break;
+
+      case 'free-addlink':
+        freeAddLink();
+        break;
+
+      case 'free-go':
+        freeAskWrite(false);
+        break;
+
+      case 'free-go-anyway':
+        closeSheet();
+        freeOrigin('', true);
+        break;
+
+      case 'free-copy':
+        freeCopy();
+        break;
+
+      case 'free-back':
+        go('create', { nav: 'pop' });
         break;
 
       case 'cr-example':
@@ -3242,7 +3574,13 @@
         var w7 = (c7.history || []).filter(function (x) { return x.id === t.dataset.id; })[0];
         if (!w7 || !w7.data) return;
         c7.result = Object.assign({ checklist: [], facts: [], shots: [], tags: [] }, w7.data);
-        go('origin', { nav: 'push' });
+        if (w7.kind === 'free') {
+          c7.board = 'free';
+          c7.free.result = c7.result;
+          go('fresult', { nav: 'push' });
+        } else {
+          go('origin', { nav: 'push' });
+        }
         break;
       }
 
@@ -4378,6 +4716,30 @@
         if (cf.tagName === 'TEXTAREA') autosize();
         return;
       }
+      var freeEl = e.target.closest('[data-free-field]');
+      if (freeEl) {
+        var fk = freeEl.dataset.freeField;
+        var ff = freeState();
+        if (fk === 'link' || fk === 'text') {
+          ff[fk] = freeEl.value;
+          /* 素材改了，上一次的“读懂 / 查到的东西”就作废，别拿旧结论写新素材 */
+          if (ff.src) freeClearAnalysis(ff);
+          ff.err = '';
+        } else if (fk === 'instruction') {
+          ff.instruction = freeEl.value;
+          var fc = document.querySelector('[data-free-count]');
+          if (fc) fc.textContent = len(freeEl.value) + ' 字';
+        } else if (fk === 'words') {
+          ff.words = Number(freeEl.value) || 0;
+        } else if (fk === 'linkInput') {
+          ff.linkInput = freeEl.value;
+        }
+        if (freeEl.tagName === 'TEXTAREA') {
+          freeEl.style.height = 'auto';
+          freeEl.style.height = Math.min(220, Math.max(72, freeEl.scrollHeight + 4)) + 'px';
+        }
+        return;
+      }
       var f = e.target.closest('[data-field]');
       if (f) {
         var k = f.dataset.field;
@@ -4437,7 +4799,9 @@
     window.addEventListener('popstate', function (ev) {
       var r = (ev.state && ev.state.r) || 'home';
       if (r === state.route) return;
-      state.route = NAV_ROUTES.indexOf(r) > -1 ? r : 'home';
+      /* 浏览器后退要能回到拆任务/创作台/原创稿，而不是一律甩回首页 */
+      var known = NAV_ROUTES.concat(['task', 'studio', 'origin', 'fresult', 'compose', 'result', 'comment']);
+      state.route = known.indexOf(r) > -1 ? r : 'home';
       render('pop');
     });
 

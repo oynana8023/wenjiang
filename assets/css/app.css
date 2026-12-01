@@ -2849,6 +2849,28 @@ button.row:active .ri {
   padding: var(--sp-4) 0 var(--sp-2);
 }
 
+/* 创作页顶部的板块切换：接任务 / 自由原创。别铺满整行，像一块选择器 */
+.cr-board {
+  max-width: 300px;
+  margin: var(--sp-2) 0 var(--sp-3);
+}
+
+.cr-board button {
+  min-height: 36px;
+}
+
+/* 自由原创：指令框要有一点“写给自己的任务单”的存在感 */
+[data-free-field="instruction"] {
+  min-height: 80px;
+}
+
+/* 右侧资料列表在窄栏里别把整页撑爆 */
+.cr-right .ev-list {
+  max-height: 360px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
 /* ---------- 任务卡 ---------- */
 .tk-src {
   display: flex;

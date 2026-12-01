@@ -902,10 +902,243 @@ window.WJCreate = (function () {
     };
   }
 
+  /* ---------------- 自由原创：指令 + 素材 + 实体核查 ---------------- */
+
+  var FREE_PRESETS = [
+    { key: 'sharp', name: '锐评 · 角度刁钻', instruction: '锐评这件事，角度刁钻一点。先用一句判断开场，再拿原文里的事实作依据，不要复述原文。' },
+    { key: 'viral', name: '按原文意思写爆款', instruction: '保留原文的核心事实，按平台爆款写法重写：开头三秒抓住人，中间给具体细节，结尾留一个能让人评论的问题。' },
+    { key: 'deep', name: '深度长文', instruction: '把这件事写成一篇有信息增量的深度稿：交代背景、拆关键细节、给出自己的判断，不要通稿腔。' },
+    { key: 'oral', name: '口播脚本', instruction: '写成 45 秒口播脚本：开头直接抛结论，句子短，带镜头提示，适合对着手机念。' },
+    { key: 'contrarian', name: '反常识', instruction: '找一个反常识的角度：先立一个大家容易认同的观点，再用原文和资料里的事实把它推翻。' }
+  ];
+
+  function boardSwitch(c) {
+    var free = c.board === 'free';
+    return '<div class="seg cr-board" data-seg="board"><span class="thumb"></span>' +
+      '<button data-act="cr-board" data-board="task" class="' + (!free ? 'on' : '') + '">接任务</button>' +
+      '<button data-act="cr-board" data-board="free" class="' + (free ? 'on' : '') + '">自由原创</button>' +
+      '</div>';
+  }
+
+  /* 本地实体抽取：不依赖模型也能知道“这条内容里有哪些东西需要核实”。
+     重点是产品型号和品牌，其次是人名/公司/事件。 */
+  var FREE_ENTITY_RES = [
+    { type: 'product', re: /((?:华为|荣耀|小米|红米|OPPO|vivo|一加|realme|三星|苹果|索尼|联想|戴尔|惠普|华硕|特斯拉|比亚迪|蔚来|小鹏|理想)\s*(?:Mate|Pura|nova|荣耀|Redmi|Find|Reno|Galaxy|iPhone|iPad|MacBook|AirPods|Watch|SU7|YU7|Model\s?[SY3X]|汉|唐|海豹|海狮|GT|R\d{1,2}|K\d{1,2}|X\d{1,2})?\s*[A-Za-z0-9+\-]{0,12})/gi },
+    { type: 'product', re: /((?:Mate|Pura|nova|iPhone|iPad|MacBook|Galaxy|Redmi|Find|Reno|RTX|GTX|骁龙|天玑|麒麟)\s*[A-Za-z0-9+\-]{1,12})/g },
+    { type: 'person', re: /([\u4e00-\u9fa5]{2,4})(?=(?:表示|回应|官宣|宣布|发文|道歉|起诉|结婚|离婚|去世|夺冠|获奖|直播|带货|复出|塌房))/g },
+    { type: 'event', re: /([\u4e00-\u9fa5A-Za-z0-9]{2,18})(?=(?:事件|风波|发布会|大赛|峰会|演唱会|事故|政策|判决|上市|涨价|降价))/g }
+  ];
+
+  function extractEntities(text) {
+    var out = [], seen = {};
+    var add = function (name, type) {
+      name = String(name || '').replace(/^[\s“”"'「」]+|[\s“”"'「」]+$/g, '').replace(/\s+/g, ' ').trim();
+      if (name.length < 2 || name.length > 28 || seen[name]) return;
+      /* 规则抽取很容易把“华为在今天的”这种半句话带进来，直接丢掉 */
+      if (/[在的了是]/.test(name) && /^[\u4e00-\u9fa5]/.test(name)) return;
+      /* 单独的 Mate / iPhone 这种词，已经被“Mate 80”这类完整型号覆盖，就不再单列 */
+      if (out.some(function (x) { return x.name.length > name.length && x.name.indexOf(name) === 0; })) return;
+      seen[name] = 1;
+      out.push({ name: name, type: type || 'other', why: '' });
+    };
+    FREE_ENTITY_RES.forEach(function (x) {
+      var m, re = new RegExp(x.re.source, x.re.flags);
+      while ((m = re.exec(String(text || '')))) add(m[1], x.type);
+    });
+    /* 引号里的名词、英文型号，也当作待核对象 */
+    var qre = /[“「]([^”」]{2,20})[”」]/g, qm;
+    while ((qm = qre.exec(String(text || '')))) add(qm[1], 'concept');
+    var are = /\b([A-Z][A-Za-z0-9+]{2,14})\b/g, am;
+    var skip = { THE: 1, AND: 1, FOR: 1, YOU: 1, APP: 1, AI: 1 };
+    while ((am = are.exec(String(text || '')))) {
+      if (!skip[am[1].toUpperCase()] && !/^[A-Z]{1,3}$/.test(am[1])) add(am[1], 'product');
+    }
+    return out.slice(0, 8);
+  }
+
+  function localFreeAnalyze(src) {
+    var text = String((src && src.text) || '').replace(/\s+/g, ' ').trim();
+    var sents = text.split(/[。！？!?]/).map(function (x) { return x.trim(); }).filter(function (x) { return x.length > 8; });
+    var summary = sents.slice(0, 3).join('。');
+    if (summary && !/[。！？]$/.test(summary)) summary += '。';
+    var entities = extractEntities(text);
+    var queries = freeQueriesFrom(entities, text, '');
+    return {
+      understanding: summary || '素材太短，先补几句具体内容再读。',
+      entities: entities,
+      queries: queries,
+      by: 'local'
+    };
+  }
+
+  function freeQueriesFrom(entities, text, instruction) {
+    var out = [], seen = {};
+    var push = function (q) {
+      q = String(q || '').replace(/\s+/g, ' ').trim();
+      if (q && q.length >= 3 && !seen[q]) { seen[q] = 1; out.push(q); }
+    };
+    (entities || []).forEach(function (e) {
+      var n = e && e.name;
+      if (!n) return;
+      if (e.type === 'product') {
+        push(n + ' 参数 配置 价格');
+        push(n + ' 评测 体验 缺点');
+        push(n + ' 发布 新闻 最新');
+      } else if (e.type === 'company') {
+        push(n + ' 最新 动态 新闻');
+        push(n + ' 产品 参数 发布');
+      } else if (e.type === 'person') {
+        push(n + ' 最新 回应 消息');
+        push(n + ' 背景 资料');
+      } else if (e.type === 'event') {
+        push(n + ' 最新进展 始末');
+        push(n + ' 官方 通报 结果');
+      } else {
+        push(n + ' 是什么 详细资料');
+        push(n + ' 最新 消息 评价');
+      }
+    });
+    /* 没有实体时，从原文里找“品牌+品类”的兜底问法 */
+    if (!out.length) {
+      var m = String(text || '').match(/([\u4e00-\u9fa5A-Za-z0-9]{2,16})\s*(?:手机|车型|芯片|处理器|显卡|相机|耳机|手表|游戏|电影|电视剧|政策)/);
+      if (m) {
+        push(m[1] + ' 参数 评测 新闻');
+        push(m[1] + ' 最新 消息');
+      }
+      var t = String((instruction || '') + ' ' + text).slice(0, 60);
+      if (!out.length) { push(t + ' 详细资料'); push(t + ' 最新 新闻'); }
+    }
+    return out.slice(0, 8);
+  }
+
+  async function analyzeFree(src, chain) {
+    var local = localFreeAnalyze(src);
+    if (!chain || !chain.length) return local;
+    var sys = '你是一个严谨的内容策划。你的任务是先读懂素材，再指出里面哪些具体对象必须联网核实。' +
+      '不要泛泛总结，不要复述原文。只输出 JSON。';
+    var user = '读下面的素材，然后输出三件事：\n' +
+      '1) understanding：用两三句话讲清素材在说什么、作者真正想表达什么、如果要据此原创，最值得抓的角度是什么。\n' +
+      '2) entities：素材里出现的具体品牌、产品/型号、公司、人物、事件、地点、政策。每一项写 {"name":"","type":"product|company|person|event|place|policy|concept|other","why":"为什么需要核实"}；没有具体对象就写 []。\n' +
+      '3) queries：为了写这篇原创，必须联网核对的问题，4-8 条。规则：\n' +
+      '- 出现手机/汽车/芯片/相机等具体型号时，必须查“型号 参数 配置 价格”“型号 评测 体验 缺点”“型号 发布 新闻”。\n' +
+      '- 出现人物/公司/事件时，查最新回应、官方通报、背景资料、时间线。\n' +
+      '- 查询词要带具体名称，不要只写“是什么”；不要搜素材本身。\n' +
+      '只输出 JSON：{"understanding":"","entities":[{"name":"","type":"","why":""}],"queries":[]}\n\n' +
+      '素材标题：' + ((src && src.title) || '未知') + '\n素材正文：\n' + String((src && src.text) || '').slice(0, 6000);
+    for (var i = 0; i < 2; i++) {
+      try {
+        var res = await L.chatChain(chain, [{ role: 'system', content: sys }, { role: 'user', content: user }], { temperature: 0.3, maxTokens: 1400 });
+        var o = parseJSON(res.text);
+        if (o && (o.understanding || (o.entities || []).length)) {
+          var ents = (o.entities || []).slice(0, 8).map(function (x) {
+            return { name: String(x.name || '').slice(0, 30), type: String(x.type || 'other').slice(0, 12), why: String(x.why || '').slice(0, 140) };
+          }).filter(function (x) { return x.name; });
+          if (!ents.length) ents = local.entities;
+          var qs = (o.queries || []).map(String).filter(Boolean).slice(0, 8);
+          if (!qs.length) qs = freeQueriesFrom(ents, src && src.text, '');
+          return {
+            understanding: String(o.understanding || local.understanding).slice(0, 1200),
+            entities: ents,
+            queries: qs,
+            by: 'ai',
+            model: (res.provider && res.provider.name ? res.provider.name + ' · ' : '') + res.model
+          };
+        }
+      } catch (e) { if (i === 1) return local; }
+    }
+    return local;
+  }
+
+  function buildFreeMessages(p) {
+    var plat = (D.PLATFORMS.filter(function (x) { return x.key === p.platform; })[0] || {}).name || '小红书';
+    var genre = genreBrief(p.genre);
+    var target = Number(p.words) || 0;
+    var want = target || (p.genre === 'script' ? 450 : p.genre === 'short' ? 300 : 900);
+    var ev = evidenceBlock(p.evidence);
+    var sys = '你是一个在' + plat + '上有真实读者的中文创作者。用户给你一段素材和一条明确的写作指令，你要写出自己的原创内容。' +
+      '素材只是原料，不是让你复述；指令优先级最高，必须真正执行它。' +
+      '铁律：只能使用【素材】【已核实资料】里出现过的事实，数字、日期、价格、型号、人名、机构一个都不许编；' +
+      '资料里没有的细节就绕开。不得连续 12 字照抄素材；引用原话加引号。不写“首先/其次/最后/综上所述/值得注意的是/在这个时代”，不堆形容词，不写没有信息量的开场。' +
+      '不要用“最/第一/唯一/保证”这类绝对化说法。只输出 JSON。';
+    var user = '【素材】\n标题：' + ((p.source && p.source.title) || '未命名') + '\n' +
+      String((p.source && p.source.text) || '').slice(0, 6000) + '\n\n' +
+      '【我读懂了什么】\n' + (p.understanding || localFreeAnalyze(p.source).understanding) + '\n' +
+      ((p.entities || []).length ? '需要核实的对象：' + p.entities.map(function (e) { return e.name; }).join('、') + '\n' : '') + '\n' +
+      '【用户指令】\n' + (p.instruction || '按素材原意写一篇有自己角度的原创内容') + '\n\n' +
+      '【已核实资料】（编号是出处，正文里的每个数字都要能对上其中一条）\n' + ev + '\n\n' +
+      '【平台写法】' + E.platformBrief(p.platform) + '\n' +
+      '【体裁】' + genre.name + '：' + genre.desc + '\n' +
+      '【语气】' + toneBrief(p.tone) + '\n' +
+      '【篇幅】写成 ' + want + ' 字左右。\n' +
+      (p.extra ? '【这次额外要求】' + p.extra + '\n' : '') +
+      '【必须】开头不要复述素材；要让人看出这是“你”的判断和写法；结尾不要空喊口号。\n\n' +
+      '输出 JSON：{"title":"主标题","titles":["备选1","备选2"],"body":"正文，用\\n\\n分段' +
+      (p.genre === 'script' ? '，每段前用【镜头】标注画面' : '') + '","tags":["话题1","话题2"],' +
+      '"facts":[{"claim":"正文里的一个具体事实","src":"E1"}],"why":"一句话说明是否执行了用户指令"}';
+    return [{ role: 'system', content: sys }, { role: 'user', content: user }];
+  }
+
+  async function writeFree(p, opts) {
+    var chain = (opts && opts.chain) || [];
+    if (!chain.length) {
+      var err = new Error('还没有可用的模型服务商，去「我的 → 模型服务」加一个');
+      err.code = 'NO_MODEL';
+      throw err;
+    }
+    var msgs = buildFreeMessages(p);
+    var res = await L.chatChain(chain, msgs, { temperature: 0.88, maxTokens: 4096 });
+    var o = parseJSON(res.text);
+    if (!o || !o.body) throw new Error('模型没有按约定格式返回（可能被截断）');
+    var corpus = [p.source && p.source.title, p.source && p.source.text]
+      .concat((p.evidence || []).filter(function (e) { return e.on; }).map(function (e) { return (e.title || '') + ' ' + (e.text || e.snippet || ''); }))
+      .join('\n');
+    var facts = factCheck(o.body, corpus);
+    var quotes = quoteHits(o.body, corpus);
+    var rounds = 1;
+    if ((facts.bad.length || quotes.length) && rounds < 2) {
+      rounds = 2;
+      var fix = [];
+      if (facts.bad.length) fix.push('这些数字/时间在资料里找不到出处：' + facts.bad.map(function (x) { return x.token; }).slice(0, 8).join('、') + '。删掉或改成资料支持的说法');
+      if (quotes.length) fix.push('这几句和素材连续重合超过 14 字，属于照搬：' + quotes.join(' / ') + '。用自己的话重写');
+      msgs = msgs.concat([
+        { role: 'assistant', content: String(res.text).slice(0, 3000) },
+        { role: 'user', content: '这稿有问题：' + fix.join('；') + '。请重写一稿，事实不许新增，只输出 JSON。' }
+      ]);
+      try {
+        var res2 = await L.chatChain(chain, msgs, { temperature: 0.82, maxTokens: 4096 });
+        var o2 = parseJSON(res2.text);
+        if (o2 && o2.body) {
+          o = o2; res = res2;
+          facts = factCheck(o.body, corpus);
+          quotes = quoteHits(o.body, corpus);
+        }
+      } catch (e) { /* 保留第一稿 */ }
+    }
+    var body = E.tidyBody ? E.tidyBody(String(o.body)) : String(o.body);
+    var tags = (o.tags || []).map(function (x) { return String(x).replace(/^#/, '').trim(); }).filter(Boolean).slice(0, 6);
+    var titles = (o.titles || []).map(String).filter(Boolean).slice(0, 3);
+    var title = String(o.title || titles[0] || '').replace(/^[#＃\s]+/, '').trim();
+    var withTags = ['xhs', 'bee', 'weibo', 'douyin', 'toutiao', 'coolapk'].indexOf(p.platform) > -1;
+    var full = body;
+    if (withTags && tags.length) full = body + '\n\n' + tags.map(function (x) { return '#' + x; }).join(' ');
+    return {
+      title: title || '未命名', titles: titles, body: full, plain: body, tags: tags,
+      facts: (o.facts || []).map(function (f) { return { claim: String(f.claim || ''), src: String(f.src || '') }; }).filter(function (f) { return f.claim; }).slice(0, 12),
+      why: String(o.why || ''), check: facts, quotes: quotes, rounds: rounds,
+      words: E.countWords ? E.countWords(full) : len(full),
+      platform: p.platform, genre: p.genre,
+      model: (res.provider && res.provider.name ? res.provider.name + ' · ' : '') + res.model,
+      engine: 'api', instruction: p.instruction,
+      at: Date.now()
+    };
+  }
+
+
+
   /* ---------------- 视图 ---------------- */
 
-  function stepBar(step) {
-    var items = ['贴链接', '拆任务', '查资料', '写原创'];
+  function stepBar(step, free) {
+    var items = free ? ['贴素材', '下指令', '查资料', '写原创'] : ['贴链接', '拆任务', '查资料', '写原创'];
     return '<div class="cr-steps">' + items.map(function (x, i) {
       return '<span class="' + (i < step ? 'done' : i === step ? 'on' : '') + '"><b>' + (i + 1) + '</b>' + x + '</span>';
     }).join('') + '</div>';
@@ -913,7 +1146,9 @@ window.WJCreate = (function () {
 
   function viewHome(state) {
     var c = state.create;
+    if (c.board === 'free') return viewFree(state);
     var h = '<div class="screen tight cr-page">';
+    h += boardSwitch(c);
     h += '<div class="cr-hero">' +
       '<h1 class="h1">接一条任务<br>写一篇<em>自己的</em></h1>' +
       '<p class="lead">贴活动帖 → 拆任务 → 联网查证 → 成稿。不洗别人的稿，不编数字，每条事实都能点回出处。</p>' +
@@ -981,6 +1216,169 @@ window.WJCreate = (function () {
     h += '</div></div>';
     h += '<div class="ver">WENJIANG · ' + (state.version || '') + '</div>';
     return h + '</div>';
+  }
+
+  function freeSrcPreview(f) {
+    if (!f.src) return '';
+    var chars = f.src.chars || len(f.src.text || '');
+    var imgs = (f.src.images || []).length;
+    return '<div class="pv" style="margin-top:12px"><div class="pv-h"><b>' + esc(f.src.title || '已读素材') + '</b>' +
+      '<span>' + chars + ' 字' + (imgs ? ' · ' + imgs + ' 张图' : '') + '</span></div>' +
+      '<div class="pv-b" style="max-height:58px;overflow:auto">' + esc(String(f.src.text || '').slice(0, 260)) + '…</div>' +
+      (f.src.via ? '<div class="tk-src">来源：' + esc(f.src.via) + (f.src.url ? ' · ' + esc(L.hostOf(f.src.url)) : '') + '</div>' : '') +
+      '</div>';
+  }
+
+  function freeEntityChips(f) {
+    if (!f.entities.length) return '<p class="muted" style="font-size:var(--fs-1);margin:8px 0 0">还没有识别到具体对象。可以补一句型号、品牌或人名，再点一次「读懂」。</p>';
+    return '<div class="hscroll" style="flex-wrap:wrap;overflow:visible;margin-top:10px">' + f.entities.map(function (e) {
+      return '<span class="chip on" title="' + esc(e.why || '') + '">' + esc(e.name) + '<span class="muted"> · ' + freeTypeName(e.type) + '</span></span>';
+    }).join('') + '</div>';
+  }
+
+  function freeTypeName(t) {
+    return ({ product: '产品', company: '公司', person: '人物', event: '事件', place: '地点', policy: '政策', concept: '概念' })[t] || '待核';
+  }
+
+  function viewFree(state) {
+    var c = state.create, f = c.free;
+    var parsed = !!f.src;
+    var step = f.result ? 3 : (f.evidence.length ? 2 : (parsed ? 1 : 0));
+    var evOn = f.evidence.filter(function (e) { return e.on; }).length;
+    var h = '<div class="screen tight cr-page">';
+    h += '<div class="cr-hero"><h1>给一条素材<br>下一个<em>指令</em></h1>' +
+      '<p class="lead">链接或正文都可以。先读懂它在说什么，再查清里面的具体型号、人物和事件，最后按你的指令写一篇自己的稿子。</p></div>';
+    h += boardSwitch(c);
+    h += stepBar(step, true);
+
+    h += '<div class="cr-grid"><div class="cr-left">';
+
+    /* 素材 */
+    h += '<div class="sec"><div class="sec-head"><div class="h2">素材</div><span class="sec-sub">链接或正文</span></div>';
+    h += '<div class="seg" data-seg="free-mode" style="margin-bottom:10px"><span class="thumb"></span>' +
+      '<button data-act="free-mode" data-mode="link" class="' + (f.mode === 'link' ? 'on' : '') + '">贴链接</button>' +
+      '<button data-act="free-mode" data-mode="text" class="' + (f.mode === 'text' ? 'on' : '') + '">贴正文</button></div>';
+    if (f.mode === 'link') {
+      h += '<div class="field"><textarea data-free-field="link" rows="3" placeholder="粘贴文章、帖子或活动页链接，例如 https://mp.weixin.qq.com/s/…">' + esc(f.link || '') + '</textarea>' +
+        '<div class="field-foot"><span class="muted">只读公开页面，不会登录你的账号</span>' +
+        '<span class="field-acts"><button class="btn ghost sm" data-act="free-paste">从剪贴板</button>' +
+        '<button class="btn dark sm" data-act="free-read">' + (f.busy ? '正在读…' : '读懂它') + '</button></span></div></div>';
+    } else {
+      h += '<div class="field"><textarea data-free-field="text" rows="4" placeholder="直接粘贴原文、聊天记录、新闻段落或你的一手素材…">' + esc(f.text || '') + '</textarea>' +
+        '<div class="field-foot"><span class="muted">至少 30 字，越具体越好</span>' +
+        '<span class="field-acts"><button class="btn ghost sm" data-act="free-paste">从剪贴板</button>' +
+        '<button class="btn dark sm" data-act="free-read">' + (f.busy ? '正在读…' : '读懂它') + '</button></span></div></div>';
+    }
+    if (f.err) h += '<div class="alert bad" style="margin-top:10px">' + esc(f.err) + '</div>';
+    if (f.busy) h += '<div class="note" style="margin-top:10px">' + esc(f.stepNote || '正在读素材、找需要核实的对象…') + '</div>';
+    h += freeSrcPreview(f);
+    h += '</div>';
+
+    /* 指令 */
+    h += '<div class="sec"><div class="sec-head"><div class="h2">你想让我怎么写</div><span class="sec-sub">指令优先</span></div>' +
+      '<p class="muted" style="font-size:var(--fs-1);margin:0 0 8px">可以直接选一个方向，也可以自己写。指令越具体，稿子越像你。</p>' +
+      '<div class="hscroll" style="flex-wrap:wrap;overflow:visible">' + FREE_PRESETS.map(function (p) {
+        return '<button class="chip ' + (f.preset === p.key ? 'on' : '') + '" data-act="free-preset" data-key="' + p.key + '">' + p.name + '</button>';
+      }).join('') + '</div>' +
+      '<div class="field" style="margin-top:10px"><textarea data-free-field="instruction" rows="4" placeholder="例如：锐评这件事，角度刁钻一点；或者按原文意思写一篇小红书爆款，开头要有反差…">' + esc(f.instruction || '') + '</textarea>' +
+      '<div class="field-foot"><span class="muted">不要写“帮我写一篇”，要说清楚立场、角度、给谁看</span><span class="muted" data-free-count>' + len(f.instruction || '') + ' 字</span></div></div></div>';
+
+    h += '</div><div class="cr-right">';
+
+    /* 读懂 */
+    h += '<div class="sec"><div class="sec-head"><div class="h2">我读懂了什么</div><span class="sec-sub">' + (f.entities.length ? f.entities.length + ' 个待核对象' : '先读懂再动笔') + '</span></div>';
+    if (!parsed) {
+      h += '<div class="note">贴完素材点「读懂它」，我会先拆出中心意思和需要核实的对象。</div>';
+    } else {
+      h += '<p style="font-size:var(--fs-2);line-height:1.7;margin:0">' + esc(f.understanding || '还没读出中心意思') + '</p>';
+      h += freeEntityChips(f);
+      if (f.understandingBy) h += '<div class="tk-src">' + (f.understandingBy === 'ai' ? 'AI 读懂 · ' : '本地规则读懂 · ') + esc(f.understandingModel || '') + '</div>';
+    }
+    h += '</div>';
+
+    /* 查资料 */
+    h += '<div class="sec"><div class="sec-head"><div class="h2">联网查资料</div><span class="sec-sub">' + (f.searchBusy ? (f.stepNote || '检索中') : (f.evidence.length ? f.evidence.length + ' 条 · 已选 ' + evOn : '按具体对象查')) + '</span></div>';
+    if (!parsed) {
+      h += '<div class="note">读完素材后，这里会列出要查的问题；比如原文提到某款手机，就查它的参数、评测和新闻。</div>';
+    } else {
+      h += '<div class="hscroll" style="flex-wrap:wrap;overflow:visible;margin-bottom:8px">' + f.queries.map(function (q) {
+        return '<span class="chip">' + esc(q) + '</span>';
+      }).join('') + '</div>';
+      h += '<button class="btn soft block sm" data-act="free-search" ' + (f.searchBusy ? 'disabled' : '') + '>' + (f.searchBusy ? '正在联网查…' : (f.evidence.length ? '换一批资料' : '按这些对象去查资料')) + '</button>';
+      if (f.searchErr) h += '<div class="alert bad" style="margin-top:8px">' + esc(f.searchErr) + '</div>';
+      h += '<div class="field" style="margin-top:8px"><input data-free-field="linkInput" value="' + esc(f.linkInput || '') + '" placeholder="查不到？贴一篇报道或官网链接">' +
+        '<div class="field-foot"><span class="muted">手动补一条也能写</span><button class="mini-btn" data-act="free-addlink">加入资料</button></div></div>';
+      if (f.searchNote) h += '<div class="note" style="margin-top:8px">' + esc(f.searchNote) + '</div>';
+      if (f.evidence.length) {
+        h += '<div class="ev-list" style="margin-top:10px">' + f.evidence.slice(0, 7).map(function (e, i) { return evCard(e, i); }).join('') + '</div>';
+        if (f.evidence.length > 7) h += '<div class="tk-src">还有 ' + (f.evidence.length - 7) + ' 条，生成时只带勾选的前 8 条</div>';
+      }
+    }
+    h += '</div>';
+
+    /* 参数 */
+    h += '<div class="sec"><div class="sec-head"><div class="h2">成稿参数</div><span class="sec-sub">' + platformName(f.platform) + '</span></div>';
+    h += '<div class="hscroll" style="flex-wrap:wrap;overflow:visible">' + D.PLATFORMS.slice(0, 8).map(function (p) {
+      return '<button class="chip ' + (f.platform === p.key ? 'on' : '') + '" data-act="free-set" data-k="platform" data-v="' + p.key + '">' + p.name + '</button>';
+    }).join('') + '</div>';
+    h += '<div class="hscroll" style="flex-wrap:wrap;overflow:visible;margin-top:8px">' + GENRES.map(function (g) {
+      return '<button class="chip ' + (f.genre === g.key ? 'on' : '') + '" data-act="free-set" data-k="genre" data-v="' + g.key + '">' + g.name + '</button>';
+    }).join('') + '</div>';
+    h += '<div class="hscroll" style="flex-wrap:wrap;overflow:visible;margin-top:8px">' + [
+      ['sharp', '犀利'], ['warm', '温和'], ['fun', '好玩'], ['plain', '冷静']
+    ].map(function (t) {
+      return '<button class="chip ' + (f.tone === t[0] ? 'on' : '') + '" data-act="free-set" data-k="tone" data-v="' + t[0] + '">' + t[1] + '</button>';
+    }).join('') + '</div>' +
+      '<div class="field" style="margin-top:10px"><input type="number" min="0" max="3000" step="50" data-free-field="words" value="' + (f.words || '') + '" placeholder="字数，留空按体裁默认">' +
+      '<div class="field-foot"><span class="muted">留空：短帖 300 / 长文 900</span></div></div></div>';
+
+    h += '</div></div>';
+
+    /* 操作条 */
+    h += '<div class="dock"><div class="dock-row"><div class="tk-src" style="margin:0"><span>已选 ' + evOn + ' 条资料</span>' +
+      '<span>·</span><span>' + f.entities.length + ' 个待核对象</span>' +
+      (f.result ? '<span>·</span><span>上一次：' + f.result.words + ' 字</span>' : '') + '</div>' +
+      '<button class="btn dark lg" data-act="free-go" ' + (f.genBusy || f.busy ? 'disabled' : '') + '>' + (f.genBusy ? '正在写…' : (f.result ? '再写一稿' : '写这篇原创')) + '</button></div>' +
+      '<div class="dock-note">' + (f.genBusy ? '模型在按你的指令写，通常会跑十几秒到一分钟。' : '只把勾选的资料交给模型；没有出处的数字会被拦下。') + '</div></div>';
+    h += '</div>';
+    return h;
+  }
+
+  function viewFreeResult(state) {
+    var c = state.create, f = c.free, r = f.result;
+    if (!r) return viewFree(state);
+    var h = '<div class="screen tight cr-page">';
+    h += boardSwitch(c);
+    h += stepBar(3, true);
+    h += '<div class="cr-hero" style="padding-top:0"><div class="tk-src">原创稿 · ' + esc(platformName(r.platform)) + ' · ' + r.words + ' 字' +
+      (r.model ? ' · ' + esc(r.model) : '') + '</div><h1 style="font-size:var(--fs-7);line-height:1.25;margin:10px 0 6px">' + esc(r.title) + '</h1>' +
+      (r.why ? '<p class="lead" style="margin:0">' + esc(r.why) + '</p>' : '') + '</div>';
+
+    h += '<div class="rs-grid"><div class="rs-main">';
+    h += '<div class="paper" style="white-space:pre-wrap;line-height:1.85;font-size:var(--fs-3)">' + esc(r.body) + '</div>';
+    var tagsInBody = (r.tags || []).some(function (t) { return r.body.indexOf('#' + t) > -1; });
+    if (r.tags.length && !tagsInBody) h += '<div class="hscroll" style="flex-wrap:wrap;overflow:visible;margin-top:12px">' + r.tags.map(function (t) { return '<span class="chip">#' + esc(t) + '</span>'; }).join('') + '</div>';
+    h += '</div><div class="rs-side">';
+    h += '<div class="sec"><div class="sec-head"><div class="h2">事实账本</div><span class="sec-sub">' + (r.check.bad.length ? '有 ' + r.check.bad.length + ' 处待核' : '数字都对得上') + '</span></div>';
+    if (r.check.bad.length) {
+      h += '<div class="alert bad">这些数字/时间在素材和资料里找不到出处：' + r.check.bad.map(function (x) { return esc(x.token); }).join('、') + '</div>';
+    } else {
+      h += '<div class="note">正文里的数字和时间，都能在素材或已勾选资料里找到出处。</div>';
+    }
+    if (r.quotes && r.quotes.length) h += '<div class="alert bad" style="margin-top:8px">有连续照搬：' + r.quotes.slice(0, 3).map(function (q) { return '“' + esc(q) + '”'; }).join('、') + '</div>';
+    h += '</div>';
+    var ev = (f.evidence || []).filter(function (e) { return e.on; });
+    if (ev.length) {
+      h += '<div class="sec"><div class="sec-head"><div class="h2">用到的资料</div><span class="sec-sub">' + ev.length + ' 条</span></div><div class="ev-list">' +
+        ev.slice(0, 5).map(function (e, i) { return evCard(e, i); }).join('') + '</div></div>';
+    }
+    h += '</div></div>';
+    h += '<div class="dock"><div class="dock-row"><div class="tk-src" style="margin:0"><span>' + r.words + ' 字</span><span>·</span><span>第 ' + (r.rounds || 1) + ' 稿</span></div>' +
+      '<div class="hscroll" style="gap:8px"><button class="btn ghost" data-act="free-back">改指令</button>' +
+      '<button class="btn ghost" data-act="free-copy">复制全文</button>' +
+      '<button class="btn dark" data-act="free-go">再写一稿</button></div></div></div>';
+    h += '</div>';
+    return h;
   }
 
   function row(icon, title, desc) {
@@ -1315,6 +1713,7 @@ window.WJCreate = (function () {
 
   return {
     EXAMPLE_URL: EXAMPLE_URL,
+    FREE_PRESETS: FREE_PRESETS,
     EXAMPLE_TEXT: EXAMPLE_TEXT,
     GENRES: GENRES,
     TONES: TONES,
@@ -1331,6 +1730,10 @@ window.WJCreate = (function () {
     readVideo: readVideo,
     visionChain: visionChain,
     writeGrounded: writeGrounded,
+    analyzeFree: analyzeFree,
+    localFreeAnalyze: localFreeAnalyze,
+    freeQueries: freeQueriesFrom,
+    writeFree: writeFree,
     buildMessages: buildMessages,
     factCheck: factCheck,
     quoteHits: quoteHits,
@@ -1338,6 +1741,6 @@ window.WJCreate = (function () {
     genreBrief: genreBrief,
     platformName: platformName,
     deadlineState: deadlineState,
-    views: { home: viewHome, task: viewTask, studio: viewStudio, result: viewResult }
+    views: { home: viewHome, task: viewTask, studio: viewStudio, result: viewResult, freeResult: viewFreeResult }
   };
 })();
