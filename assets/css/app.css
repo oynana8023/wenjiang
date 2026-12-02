@@ -7784,3 +7784,16 @@ html[data-vt] .view > * {
 .toast.on {
   transform: translate(-50%, 0);
 }
+
+/* 桌面端提示条靠右上，不盖住大标题；手机端仍居中 */
+@media (min-width: 721px) {
+  .toast,
+  .has-dock .toast {
+    left: auto;
+    right: clamp(16px, 3vw, 40px);
+    transform: translateY(-8px);
+  }
+  .toast.on {
+    transform: translateY(0);
+  }
+}

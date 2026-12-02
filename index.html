@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 文匠 AI · 单文件构建 2026-12-02T06:11:25.820Z · 源文件见 src/ 与 assets/ -->
+<!-- 文匠 AI · 单文件构建 2026-12-02T06:15:50.708Z · 源文件见 src/ 与 assets/ -->
 <html lang="zh-CN" data-theme="light" data-skin="glass">
 <head>
 <meta charset="UTF-8">
@@ -7818,6 +7818,19 @@ html[data-vt] .view > * {
 
 .toast.on {
   transform: translate(-50%, 0);
+}
+
+/* 桌面端提示条靠右上，不盖住大标题；手机端仍居中 */
+@media (min-width: 721px) {
+  .toast,
+  .has-dock .toast {
+    left: auto;
+    right: clamp(16px, 3vw, 40px);
+    transform: translateY(-8px);
+  }
+  .toast.on {
+    transform: translateY(0);
+  }
 }
 
 </style>
