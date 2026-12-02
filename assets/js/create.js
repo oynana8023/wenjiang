@@ -692,6 +692,18 @@ window.WJCreate = (function () {
     }[k] || '真诚、具体';
   }
 
+  function humanBlock(p, extra) {
+    var H = (typeof window !== 'undefined') ? window.WJHuman : null;
+    if (!H) return '';
+    var seed = [
+      p && p.task && p.task.title, p && p.source && p.source.title,
+      p && p.genre, p && p.instruction, p && p.extra, extra
+    ].filter(Boolean).join(' ');
+    var scene = H.sceneKey(seed);
+    var tone = ({ warm: 'warm', light: 'light', fun: 'light', cool: 'cool', sharp: 'sharp', plain: 'cool' }[p && p.tone]) || 'cool';
+    return H.promptBlock(p && p.platform, scene, tone) + '\n';
+  }
+
   function evidenceBlock(ev) {
     var lines = [];
     (ev || []).forEach(function (e, i) {
@@ -762,6 +774,7 @@ window.WJCreate = (function () {
       '【平台写法】' + E.platformBrief(p.platform) + '\n' +
       '【体裁】' + genre.name + '：' + genre.desc + '\n' +
       '【语气】' + toneBrief(p.tone) + '\n' +
+      humanBlock(p) +
       '【篇幅】写成 ' + want + ' 字左右（' + (minW ? '任务要求不少于 ' + minW + ' 字；' : '') + '平台区间仅作参考）。\n' +
       (p.extra ? '【这次的要求】' + p.extra + '\n' : '') +
       '【视角】必须有一个"我"的观察或经历作为线索；没有真实经历时，写成"我看到的/我理解的"，不要虚构亲历细节（例如不要编"我排了两小时队"）。\n\n' +
@@ -1079,6 +1092,7 @@ window.WJCreate = (function () {
       '【平台写法】' + E.platformBrief(p.platform) + '\n' +
       '【体裁】' + genre.name + '：' + genre.desc + '\n' +
       '【语气】' + toneBrief(p.tone) + '\n' +
+      humanBlock(p, p.understanding) +
       '【篇幅】写成 ' + want + ' 字左右。\n' +
       (p.extra ? '【这次额外要求】' + p.extra + '\n' : '') +
       '【必须】开头不要复述素材；要让人看出这是“你”的判断和写法；结尾不要空喊口号。\n\n' +
@@ -1804,6 +1818,7 @@ window.WJCreate = (function () {
     freeQueries: freeQueriesFrom,
     writeFree: writeFree,
     buildMessages: buildMessages,
+    buildFreeMessages: buildFreeMessages,
     factCheck: factCheck,
     quoteHits: quoteHits,
     checklist: checklist,

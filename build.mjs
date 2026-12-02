@@ -10,7 +10,7 @@
 import { readFile, writeFile, stat } from 'node:fs/promises';
 
 const CSS = 'assets/css/app.css';
-const JS = ['assets/js/data.js', 'assets/js/wj-local-engine.js', 'assets/js/engine.js', 'assets/js/local-engine-adapter.js', 'assets/js/live.js', 'assets/js/ui.js', 'assets/js/create.js', 'assets/js/app.js'];
+const JS = ['assets/js/human-corpus.js', 'assets/js/data.js', 'assets/js/wj-local-engine.js', 'assets/js/engine.js', 'assets/js/local-engine-adapter.js', 'assets/js/live.js', 'assets/js/ui.js', 'assets/js/create.js', 'assets/js/app.js'];
 
 const esc = (s) => s.replace(/<\/script/gi, '<\\/script');
 

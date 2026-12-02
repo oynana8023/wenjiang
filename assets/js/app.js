@@ -6,7 +6,7 @@
 
   var D = window.WJData, E = window.WJEngine, L = window.WJLive, U = window.WJUI, C = window.WJCreate;
 
-  var VERSION = 'v3.8.6';
+  var VERSION = 'v3.9.0';
   var DAILY = 20;
   var KEY = 'wj.v2';
 
@@ -3273,6 +3273,7 @@
   function freeCopy() {
     var f = freeState();
     if (!f.result) return;
+    if (window.WJHuman) WJHuman.rewardLast();
     var txt = (f.result.title ? f.result.title + '\n\n' : '') + (f.result.plain || f.result.body);
     var tagsInBody = (f.result.tags || []).some(function (x) { return txt.indexOf('#' + x) > -1; });
     if (!tagsInBody && (f.result.tags || []).length) {
@@ -3288,6 +3289,7 @@
   function crCopy() {
     var c = cr();
     if (!c.result) return;
+    if (window.WJHuman) WJHuman.rewardLast();
     var txt = crFullText(c.result);
     var done = function () { toast('已复制，去平台粘贴'); buzz(10); };
     if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -3603,6 +3605,7 @@
         break;
 
       case 'cr-redo':
+        if (window.WJHuman) WJHuman.punishLast();
         crOrigin('换一个开头和结构，别和上一稿的段落顺序一样。');
         break;
 
