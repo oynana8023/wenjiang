@@ -65,7 +65,7 @@ window.WJEngine = (function () {
 
   /* 数字、英文、引语、书名号不参与替换：改错一个数字，稿子就废了 */
   var KEEP = /(\d[\d,.]*\s*(?:%|％|亿|万|千|百|元|美元|倍|天|小时|分钟|克|公里|tokens?)?|[A-Za-z][A-Za-z0-9._+\-]*|《[^》]{1,40}》|“[^”]{1,80}”|「[^」]{1,60}」)/g;
-  var PROTECT = /(价格战|价格带|性价比|涨价|降价|提价|定价|订单量|订单数|单机成本|获客成本|成本价|平台抽佣|用户规模|用户量|品牌方|生产线|产业链|供应链|人工智能|大模型)/g;
+  var PROTECT = /(价格战|价格带|性价比|涨价|降价|提价|定价|订单量|订单数|单机成本|获客成本|成本价|平台抽佣|用户规模|用户量|品牌方|生产线|产业链|供应链|人工智能|大模型|与此同时)/g;
 
   function synReplace(sentence, pairs, rnd, prob) {
     var store = [];
@@ -171,7 +171,7 @@ window.WJEngine = (function () {
 
   /* 这几组会把事实改错或把书面语改成口语，直接不用：
      超过→突破（基准测试不能说突破）、成本→花的钱（「合规花的钱的压力」）、需要→得 等 */
-  var BAD_PAIR = /^(超过|成本|需要|认为|预计|显示|指出|负责人|订单|客户|工厂|生产线|价格|数据|平台|品牌)$/;
+  var BAD_PAIR = /^(超过|成本|需要|认为|预计|显示|指出|负责人|订单|客户|工厂|生产线|价格|数据|平台|品牌|原因|达到|甚至|部分|多家|竞争|未来|最终|显然|逐渐|接近|普遍|基本|迅速|继续|计划|大约|如果|因为|虽然|无论)$/;
 
   function pickPairs(style) {
     var base = (style === 'xhs' || style === 'video') ? D.SYN_CASUAL : D.SYN_FORMAL;
@@ -215,7 +215,7 @@ window.WJEngine = (function () {
     if (lead) s = s.replace(lead[0], (LEAD_MAP[lead[1]] || lead[1]) + '，');
     else if (/^(但|而|可)(?![，,])/.test(s)) s = s.replace(/^(但|而|可)/, '不过，');
 
-    s = synReplace(s, OPENERS.concat(ctx.pairs), ctx.rnd, Math.max(0.6, ctx.synProb));
+    s = synReplace(s, OPENERS.concat(ctx.pairs), ctx.rnd, Math.max(0.32, ctx.synProb));
 
     // 长句拆分：直接断成两句，不塞连接词（避免通篇「另一方面」）
     if (ctx.splitProb > 0 && s.length > 34) {
@@ -334,6 +334,35 @@ window.WJEngine = (function () {
     return out.length > 28 ? out.slice(0, 26) : out;
   }
 
+  /* 知乎的“结论”不能随便挑一句带数字的话。优先找有判断、转折、因果的句子，
+     并避开「与此同时 / 此外 / 不过」这类接续词开头，否则会写出
+     「先说结论：与此同时，240 项标准发布」这种没有结论的结论。 */
+  function conclusionOf(sents, fallback) {
+    var good = /(转向|正在|已经|意味着|说明|关键|核心|真正|问题|原因|结果|影响|重点|下一步|需要|应该|值得|不能|不是.*而是|从.*到|谁.*谁|只有.*才|决定|门槛|入场券)/;
+    var bad = /^(与此同时|此外|另外|不过|但是|然而|因此|所以|同时|目前|如今|眼下|具体来说|换句话说|数据显示)/;
+    var best = '', score = -1e9;
+    (sents || []).forEach(function (x, i) {
+      var t = String(x || '').trim();
+      if (t.length < 10) return;
+      var sc = 0;
+      if (good.test(t)) sc += 5;
+      if (bad.test(t)) sc -= 7;
+      if (/[””]/.test(t)) sc += 1;
+      sc += Math.min(i, 8) * 0.3;
+      sc -= Math.abs(t.length - 36) / 20;
+      if (sc > score) { score = sc; best = t; }
+    });
+    return best || fallback || (sents && sents[0]) || '';
+  }
+
+  function cleanConclusion(s) {
+    return String(s || '')
+      .replace(/^[^，]{1,28}(表示|指出|认为|称|介绍|透露|强调|提到)，/, '')
+      .replace(/^(行业里一个共识是|多位工程师提到|一位[^，]{0,12}(说|认为)|有[^，]{0,10}认为)，/, '')
+      .replace(/[。！？；]$/, '')
+      .trim();
+  }
+
   function buildTitles(style, kws, core, text, sents, platform) {
     var k1 = pickTopic(kws);
     var k2 = secondTopic(kws, k1);
@@ -347,6 +376,14 @@ window.WJEngine = (function () {
     var numM = String(text).match(/\d+(?:\.\d+)?\s*(?:%|万|亿|元|倍|天|小时|克|公里)/);
     var num = numM ? numM[0].replace(/\s/g, '') : '';
 
+    var conc = cleanConclusion(conclusionOf(sents, head));
+    function fromConc(kw, c) {
+      if (!c) return '';
+      var t = c.length > 34 ? c.split('，')[0] : c;
+      if (t.length >= 10 && t.length <= 34 && t.indexOf(kw) < 0 && (kw + '：' + t).length <= 34) t = kw + '：' + t;
+      return (t.length >= 10 && t.length <= 34) ? t : '';
+    }
+    var ct = fromConc(k1, conc);
     var alt = {
       news: [
         has2 ? k1 + '升温，' + k2 + '成关键变量' : k1 + '升温，真正的变量在别处',
@@ -354,7 +391,7 @@ window.WJEngine = (function () {
         '一个被低估的转折：' + k1 + '正在重新定价'
       ],
       wechat: [
-        '关于' + k1 + '，我想说三点',
+        ct || ('关于' + k1 + '，我想说三点'),
         has2 ? k1 + '的真相，藏在' + k2 + '里' : k1 + '的真相，不在表面',
         '当' + k1 + '开始变便宜'
       ],
@@ -369,12 +406,16 @@ window.WJEngine = (function () {
         '60 秒讲明白：' + k1 + '到底怎么回事'
       ],
       zhihu: [
-        '如何评价' + k1 + '最近的变化？',
+        (function () {
+          var c = conc.length > 34 ? conc.split('，')[0] : conc;
+          if (c.length >= 10 && c.length <= 34 && c.indexOf(k1) < 0 && (k1 + '：' + c).length <= 34) c = k1 + '：' + c;
+          return (c.length >= 10 && c.length <= 34) ? c : ('如何评价' + k1 + '最近的变化？');
+        })(),
         k1 + '为什么突然火了？',
         '为什么说' + k1 + '被高估了？'
       ],
       weibo: [
-        '#' + k1 + '# 一句话说清',
+        ct || ('#' + k1 + '# 我的看法'),
         k1 + '又开始卷了',
         '关于' + k1 + '，我的看法'
       ],
@@ -389,7 +430,7 @@ window.WJEngine = (function () {
         '关于' + k1 + '，我有不同意见'
       ],
       bili: [
-        '聊透' + k1 + '：真正的变量不在表面',
+        ct || ('聊透' + k1 + '：真正的变量不在表面'),
         k1 + '到底怎么回事？拆开看三层',
         num ? num + '之后，' + k1 + '要往哪走'
           : '看完' + k1 + '，我反而更冷静了'
@@ -561,6 +602,7 @@ window.WJEngine = (function () {
         return { '赋能': '帮助', '闭环': '完整流程', '抓手': '切入点', '组合拳': '一套做法', '颗粒度': '细致程度' }[m];
       })
       .replace(/([，。！？])\1+/g, '$1')
+      .replace(/·\s*最想吐槽的是[^\n]*/g, '')
       .replace(/[ \t]+/g, ' ')
       .trim();
   }
@@ -1059,9 +1101,9 @@ window.WJEngine = (function () {
       var ro = [];
       if (plat.name === '百家号') {
         var when = (String(center).match(/(今天|昨天|近日|日前|本周|今年|去年|\d+月\d+日)/) || [''])[0];
-        ro.push((when ? when + '，' : '') + stripPunct(transform(lead, ctx)) + '。这件事的来龙去脉，值得完整说一遍。');
+        ro.push((when ? when + '，' : '') + stripPunct(transform(lead, ctx)) + '。');
       } else {
-        ro.push(p0 + '。' + judgeLine(a, t1, t2, seed));
+        ro.push(p0 + '。');
       }
       var facts = rest(sents, lead).filter(function (x) { return !isOpinion(x); });
       var ops = rest(sents, lead).filter(isOpinion);
@@ -1075,12 +1117,7 @@ window.WJEngine = (function () {
         var o1 = say(opsReal.slice(0, 1));
         if (o1) ro.push(o1);
       }
-      if (plat.name === '百家号' && a.nums.length) {
-        ro.push('把' + a.nums.slice(0, 3).join('、') + '这几个数字放在一起，能看出变化不是单点，而是整条链路上的连锁反应。');
-      }
-      ro.push(plat.name === '百家号'
-        ? '对普通读者来说，' + t1 + '的变化最终会体现在价格、选择和体验上，后续进展仍要看' + (t2 || '供给端') + '。'
-        : endLine(a, t1, t2, plan.target > 1500 ? '' : 'ask'));
+      if (plat.name !== '百家号') ro.push(endLine(a, t1, t2, plan.target > 1500 ? '' : 'ask'));
       return varyOpeners(ro.filter(Boolean)).join('\n\n');
     }
 
@@ -1090,13 +1127,8 @@ window.WJEngine = (function () {
       var bili = plat.name === 'B站专栏';
       var o = [];
       var eLead = (sents[0] && !isOpinion(sents[0])) ? sents[0] : center;
-      if (bili) {
-        o.push('先说结论：' + stripPunct(transform(eLead, ctx)) + '。');
-        o.push('下面把这件事拆成三块，能省流的地方我直接给结论。');
-      } else {
-        var wLead = stripPunct(transform(eLead, ctx));
-        o.push(wLead + '。' + (a.tone === 'negative' ? '这件事值得多说两句。' : '这件事值得拆开看看。'));
-      }
+      var wLead = stripPunct(transform(eLead, ctx));
+      o.push(wLead + '。');
       var pool = rest(sents, eLead);
       var sec = [];
       /* 3000 字的长稿分三节，每节近千字，读着累；按字数给到四节 */
@@ -1117,13 +1149,7 @@ window.WJEngine = (function () {
         var txt = deLead(say(takeBlocks(g, Math.max(2, Math.round(budget * 0.8 / 3)))));
         if (i === 1 && a.nums.length && /\d/.test(txt)) txt = txt.replace(/。$/, '') + '，这个数字是理解整件事的钥匙。';
         if (txt) o.push(txt);
-        if (!bili && txt && txt.length < 130) {
-          o.push([
-            '表面看是' + t1 + '，往下追一层，是' + (t2 || '供给端') + '在重新排位。',
-            '换句话说，' + (t2 || '成本') + '决定了这轮变化能走多远。',
-            '接下来要看的不是口号，而是' + (t2 || '落地') + '能不能跟上。'
-          ][i]);
-        }
+
       });
       if (bili) {
         o.push('## 省流');
@@ -1139,27 +1165,24 @@ window.WJEngine = (function () {
     /* ---------------- 小红书：钩子 + 三条 + 感受 ---------------- */
     if (plan.mode === 'note') {
       var n = [];
-      var head = String(center).split(/[，,]/)[0];
-      if (head.length > 24) head = head.slice(0, 22);
-      var numHook = a.nums.length && String(center).indexOf(a.nums[0]) < 0 ? a.nums[0] : '';
-      if (numHook && head.replace(/\s/g, '').indexOf(numHook) > -1) numHook = '';
-      var hookSrc = (numHook ? numHook + '，' : '') + stripPunct(head) + '。';
-      if (!/[。！？]$/.test(hookSrc)) hookSrc += '';
-      n.push(hookSrc.replace(/。+$/, '。'));
+      var head = stripPunct(sents[0] || center);
+      if (head.length > 34) head = head.slice(0, 34);
+      if (/^\d/.test(head)) head = t1 + '：' + head;
+      n.push(head + '。');
       /* 分点数量跟目标字数走：600 字给 3–4 条，2000 字给 8 条以上，
          每条也可以用两三句把事说完整，而不是一句截断。 */
       /* 条数按目标字数反推：一条分点大约 70 字，900 字给 12 条就够，
          用 budget 推会多出一倍，整篇散掉。 */
       var nPts = Math.max(3, Math.min(18, Math.round(plan.target / 75)));
       var perPt = plan.target >= 2400 ? 4 : plan.target >= 1800 ? 3 : plan.target >= 900 ? 2 : 1;
-      var pool = rest(sents, center).filter(function (x) { return !isOpinion(x); });
+      var pool = rest(sents, sents[0]).filter(function (x) { return !isOpinion(x); });
       var blocks = takeBlocks(pool, nPts * perPt);
       var pts = [];
       for (var bi = 0; bi < blocks.length && pts.length < nPts; bi += perPt) {
         var grp = blocks.slice(bi, bi + perPt);
         var txt = grp.map(function (x) { return deLead(transform(x, ctx)); }).join('');
         if (stripPunct(txt).length < 8) continue;
-        pts.push(briefOf(txt, detailCap * perPt));
+        pts.push(briefOf(txt, Math.max(60, detailCap * perPt)));
       }
       if (pts.length < 3) {
         pool.slice(0, 3 - pts.length).forEach(function (x) {
@@ -1183,7 +1206,7 @@ window.WJEngine = (function () {
     /* ---------------- 抖音口播：一句一个信息 ---------------- */
     if (plan.mode === 'script') {
       var v = [];
-      v.push('（0—3 秒）' + (a.nums.length ? a.nums[0] + '，这就是现在的' + t1 + '。' : questionOf(center, t1)));
+      v.push('（0—3 秒）' + (a.nums.length ? a.nums[0] + '，这就是现在' + t1 + '的价码。' : questionOf(center, t1)));
       var list = rest(sents, center).filter(function (x) { return !isOpinion(x); });
       var merged = [];
       list.forEach(function (x) {
@@ -1196,43 +1219,30 @@ window.WJEngine = (function () {
       });
       takeBlocks(merged, Math.max(6, Math.min(22, budget))).forEach(function (t) {
         var q = stripPunct(t);
-        /* 口播一句一口气：34 字以内整句念完；超了只在逗号处断，
-           没有逗号就整句保留。以前按字数硬切，会切出「…千。」「元附近」。 */
-        while (q.length > 34) {
-          var cut = -1;
-          for (var i = 16; i <= 30; i++) { if (/[，；]/.test(q.charAt(i))) { cut = i; break; } }
-          if (cut < 0) {
-            /* 没有逗号：退到 30 字，再往回让开虚词，别切出「…的。」 */
-            cut = 30;
-            while (cut > 20 && /[的了和与在是把被对为就也还都很更将已]/.test(q.charAt(cut - 1))) cut -= 1;
-          }
-          if (cut < 1) break;
-          v.push(q.slice(0, cut).replace(/[，；]$/, '') + '。');
-          q = q.slice(cut).replace(/^[，；]/, '');
-        }
         if (q.length >= 4) v.push(q + '。');
       });
-      v.push('（转折）' + (a.tone === 'negative' ? '但代价也得说清楚。' : '但真正的变化不在这。'));
       v.push('（结尾）' + endLine(a, t1, t2, 'ask'));
       return v.slice(0, 18).join('\n');
     }
 
-    /* ---------------- 知乎：结论 + 三条论据 + 边界 ---------------- */
+    /* ---------------- 知乎：结论 + 事实论据 ----------------
+       不再用「第一/第二/第三」和「把几个数字放在一起看」凑结构。
+       知乎读者要的是判断和证据，不是写作课笔记；原文里有观点的句子也带进来。 */
     if (plan.mode === 'answer') {
       var z = [];
-      z.push('先说结论：' + stripPunct(center) + '。');
-      var zs = rest(sents, center).filter(function (x) { return !isOpinion(x); });
-      var heads = ['第一，', '第二，', '第三，', '第四，', '第五，', '第六，', '第七，'];
-      var nArg = Math.max(3, Math.min(7, Math.round(budget * 0.34)));
-      takeBlocks(zs, nArg).forEach(function (x, i) {
-        z.push((heads[i] || ('第' + (i + 1) + '，')) + stripPunct(transform(x, ctx)) + '。');
+      var conc = cleanConclusion(conclusionOf(sents, center));
+      z.push(stripPunct(conc) + '。');
+      var zs = sents.filter(function (x) {
+        return stripPunct(cleanConclusion(x)) !== stripPunct(conc);
+      }).filter(function (x) { return !isOpinion(x); });
+      var nArg = Math.max(3, Math.min(6, Math.round(budget * 0.4)));
+      takeBlocks(zs, nArg).forEach(function (x) {
+        z.push(stripPunct(transform(x, ctx)) + '。');
       });
-      if (a.nums.length > 1) {
-        z.push('把' + a.nums.slice(0, 3).join('、') + '放在一起看，方向是一致的，单独拎一个数字容易误判。');
-      }
-      z.push('这件事之所以值得讨论，不是因为' + t1 + '本身有多新，而是它把' + (t2 || '成本') + '的问题摆到了台面上。');
-      z.push('对普通人来说，短期影响在价格和选择，中期影响在' + (t2 || '体验') + '。');
-      z.push('以上判断基于目前公开的信息。如果后续口径变化，结论需要重估。');
+      var argOps = rest(sents, conc).filter(isOpinion)
+        .filter(function (x) { return stripPunct(x).length >= 18; });
+      argOps = argOps.filter(function (x) { return stripPunct(cleanConclusion(x)) !== stripPunct(conc); });
+      if (argOps.length) z.push(stripPunct(transform(argOps[0], ctx)) + '。');
       return varyOpeners(z).join('\n\n');
     }
 
@@ -1244,7 +1254,7 @@ window.WJEngine = (function () {
       var rpool = rest(sents, center).filter(function (x) { return !isOpinion(x); });
       var pc = splitPC(rpool);
       var withNum = function (x) { return /\d/.test(x); };
-      rv.push('先说结论：' + briefOf(center, 32) + '。' + (a.tone === 'negative'
+      rv.push(briefOf(center, 32) + '。' + (a.tone === 'negative'
         ? '东西不是不能买，是现在这个节点买不划算。'
         : '方向是对的，但别指望一步到位。'));
       var pros = uniqList(pc.pos.filter(withNum).concat(pc.pos))
@@ -1285,7 +1295,7 @@ window.WJEngine = (function () {
       rv.push(isGoods
         ? '谁该买：本来就在等' + t1 + '降价的，可以再等一轮；刚需现在就用的，挑口碑稳的那款，别冲首发。'
         : '谁该关注：如果你是' + t1 + '的从业者或常客，这轮变化值得盯紧；只是围观的话，先看' + (t2 || '价格') + '会不会真的松动。');
-      rv.push(isGoods ? '以上基于公开信息，真机体验还得等第一批用户反馈。' : '以上基于公开信息，实际效果还得看落地。');
+      /* 不写免责声明；买不买的判断前面已经给过。 */
       return varyOpeners(rv.filter(Boolean)).join('\n\n');
     }
 
@@ -1297,12 +1307,8 @@ window.WJEngine = (function () {
       var score = 6 + (a.tone === 'positive' ? 1 : 0) + (a.nums.length ? 1 : 0) + (a.tone === 'negative' ? -1 : 0);
       score = Math.max(4, Math.min(9, score));
       bz.push('我先打个分：' + score + '/10。');
-      bz.push(a.tone === 'negative'
-        ? '态度摆在这：热闹是他们的，代价最后还是要普通人来付。'
-        : a.tone === 'positive'
-          ? '态度摆在这：这次不是画饼，普通人确实能捞到点实在的。'
-          : '态度摆在这：先别急着站队，把几件事看清楚再说。');
-      var obs = uniqList(rest(sents, center).filter(function (x) { return !isOpinion(x); }))
+      bz.push(stripPunct(center) + '。');
+      var obs = uniqList(rest(sents, center).filter(function (x) { return !isOpinion(x) && !/^最想吐槽/.test(stripPunct(x)); }))
         .sort(function (x, y) { return (/\d/.test(y) ? 1 : 0) - (/\d/.test(x) ? 1 : 0); })
         .slice(0, Math.max(3, Math.min(6, Math.round(budget * 0.36))));
       if (obs.length) {
@@ -1324,16 +1330,15 @@ window.WJEngine = (function () {
 
     /* ---------------- 微博 / 评论：一段话说清态度 ---------------- */
     var c = [];
-    var stance = a.tone === 'negative' ? '这事没那么简单，' : (a.tone === 'positive' ? '这次是真变化，' : '先把事实摆清楚，');
-    c.push(stance + stripPunct(center) + '。');
-    var fresh = a.nums.filter(function (x) { return String(center).indexOf(x) < 0; });
-    if (fresh.length) c.push('一个数字就够说明问题：' + fresh.slice(0, 2).join('、') + '。');
+    c.push(stripPunct(center) + '。');
     if (a.quotes.length) c.push('原话是「' + a.quotes[0].slice(0, 46) + '」，比转述可信。');
     var extra = dedupe(rest(sents, center).filter(function (x) {
       return x !== sents[0] && similarity(x, center) < 0.45;
     })).slice(0, 1);
     if (extra.length) c.push(stripPunct(transform(extra[0], ctx)) + '。');
-    c.push(a.tone === 'negative' ? '所以别急着叫好，先看代价谁承担。' : '所以别急着下结论，先看下一步怎么落地。');
+    var cc = cleanConclusion(conclusionOf(sents, center));
+    if (cc && stripPunct(cc) !== stripPunct(center) && stripPunct(cc).length > 12) c.push(stripPunct(cc) + '。');
+    /* 结尾不再加「所以别急着下结论」这类通用句，能说的事实在前面已经说完。 */
     var ctext = c.join('');
     if (style === 'weibo' || plan.mode === 'weibo') ctext += '\n\n#' + t1 + '# #' + (t2 || t1) + '#';
     return ctext;
@@ -1524,6 +1529,17 @@ window.WJEngine = (function () {
     /* 长稿里每三句一个「更关键的是」会很吵，拉开到五六句 */
     ctx.connGap = ctx.plan.target > 2400 ? 7 : ctx.plan.target > 1400 ? 5 : 3;
     var body = humanize(buildBody(style, sents, kws, ctx, opts));
+    /* 同一句在导语和分节里各出现一次，会让读者以为卡带；只保留第一次。 */
+    (function () {
+      var seen = {};
+      body = body.replace(/[^。！？\n]+[。！？]/g, function (m) {
+        if (/^\s*(##|·|\d+\.|（)/.test(m)) return m;
+        var k = stripPunct(m).replace(/\s/g, '');
+        if (k.length > 10 && seen[k]) return '';
+        if (k.length > 10) seen[k] = 1;
+        return m;
+      });
+    })();
     /* 同义替换用的 \u0001/\u0002 占位符，极端情况下可能没还原干净 */
     body = body.replace(/\u0001\d*\u0001?|\u0002\d*\u0002?/g, '');
     var titles = buildTitles(style, kws, core, input, sents, opts.platform).filter(function (t, i, arr) {
