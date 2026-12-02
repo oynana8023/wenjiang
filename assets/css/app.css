@@ -8063,3 +8063,202 @@ html[data-vt] .view > * {
 }
 
 .pv-more:hover { text-decoration: underline; }
+
+/* =============================================================================
+   布局硬化 v3.11：只修跨设备布局与触控尺寸，不改皮肤、颜色、字体气质
+   ============================================================================= */
+
+/* iOS 独立模式 / 刘海屏：顶栏给状态栏让位，避免品牌与刷新按钮钻到刘海下面。
+   浏览器内 env() 为 0，桌面也不受影响。 */
+.topbar {
+  height: calc(var(--bar-h) + env(safe-area-inset-top, 0px));
+  padding: env(safe-area-inset-top, 0px) var(--pad) 0;
+}
+
+/* 手机底栏：高度必须把安全区算进去，否则 iPhone 上 64px 里再扣 34px，
+   图标会被压扁；同理，选中滑块不能扣安全区，否则只剩十几像素。 */
+@media (max-width: 767.5px) {
+  .nav {
+    height: calc(var(--tab-h) + env(safe-area-inset-bottom, 0px));
+  }
+
+  .navthumb {
+    height: calc(var(--tab-h) - var(--sp-4));
+  }
+}
+
+/* 平板浮岛：贴近 Home 指示条时也要让位；内容与 dock 同步让位，避免最后一块被盖。 */
+@media (min-width: 768px) and (max-width: 1179.5px) {
+  .nav {
+    bottom: calc(var(--sp-3) + env(safe-area-inset-bottom, 0px));
+  }
+
+  #dockHost {
+    bottom: calc(58px + var(--sp-6) + env(safe-area-inset-bottom, 0px));
+  }
+
+  .view {
+    padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .fab {
+    bottom: calc(58px + var(--sp-6) + 8px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .toast {
+    bottom: calc(58px + var(--sp-6) + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* 桌面 dock：原来 .dock-row 是 flex:1 1 auto，内容宽度把按钮挤到第二行，
+   一条操作条被撑成 132px 高。改成可收缩的 1 1 0，额度和 CTA 才能真同排。 */
+@media (min-width: 1180px) {
+  .dock {
+    flex-wrap: nowrap;
+  }
+
+  .dock .dock-row {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .dock .dock-row .sec-sub {
+    min-width: 0;
+    max-width: 46%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+/* 作品库空状态：短页面不再全部堆在顶部，给空状态一个稳定的视觉重心。 */
+.works-empty {
+  display: grid;
+  place-items: center;
+  min-height: max(420px, calc(100dvh - var(--bar-h) - 64px - var(--sp-3)));
+  padding: var(--sp-5) 0 var(--sp-6);
+}
+
+.works-empty .empty {
+  width: 100%;
+  margin: 0;
+}
+
+/* 手机横屏：宽度超过 768 会被误判成平板，浮岛正好压在 hero 上。
+   以高度兜底，换回贴底全宽导航，并把首屏字号、留白收紧，390px 高度也能读完主入口。 */
+@media (max-height: 520px) and (max-width: 1024px) {
+  :root {
+    --bar-h: 48px;
+    --tab-h: 56px;
+  }
+
+  .hero {
+    flex-direction: column;
+    gap: var(--sp-3);
+    padding: var(--sp-4) 0 var(--sp-2);
+  }
+
+  .hero h1 {
+    font-size: 36px;
+    line-height: 1.12;
+  }
+
+  .hero .lead {
+    font-size: var(--fs-2);
+    max-width: 34em;
+  }
+
+  .hero-panel {
+    flex: none;
+    align-self: stretch;
+    padding: var(--sp-3) var(--sp-4);
+  }
+
+  .entries {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--sp-2);
+  }
+
+  .entry {
+    padding: var(--sp-3);
+  }
+
+  .entry.primary {
+    min-height: 0;
+    padding: var(--sp-3) var(--sp-4);
+  }
+
+  .entry.primary .etxt b {
+    font-size: var(--fs-3);
+  }
+
+  .nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: auto;
+    transform: none;
+    border-left: 0;
+    border-right: 0;
+    border-radius: 0;
+    height: calc(var(--tab-h) + env(safe-area-inset-bottom, 0px));
+    padding: 6px var(--sp-2) calc(6px + env(safe-area-inset-bottom, 0px));
+    box-shadow: 0 -4px 18px rgba(15, 23, 42, 0.08);
+  }
+
+  .nav button {
+    flex-direction: row;
+    gap: 4px;
+    font-size: var(--fs-1);
+  }
+
+  .navthumb {
+    top: 6px;
+    height: calc(var(--tab-h) - 12px);
+  }
+
+  .view {
+    padding-bottom: calc(var(--tab-h) + var(--sp-3) + env(safe-area-inset-bottom, 0px));
+  }
+
+  #dockHost {
+    bottom: calc(var(--tab-h) + env(safe-area-inset-bottom, 0px));
+    padding: 0 var(--sp-4);
+  }
+
+  .fab {
+    bottom: calc(var(--tab-h) + env(safe-area-inset-bottom, 0px) + 12px);
+  }
+
+  .toast {
+    bottom: calc(var(--tab-h) + env(safe-area-inset-bottom, 0px));
+  }
+
+  .topbar h1,
+  .topbar h1.static {
+    font-size: var(--fs-2);
+  }
+
+  .screen {
+    padding-top: 0;
+  }
+}
+
+/* 作品库空状态在桌面上不铺满 1080 的整条横幅，收到阅读宽度 */
+.works-empty .empty {
+  max-width: 560px;
+}
+
+/* 平板横屏：760 的阅读列在 1024 宽上偏窄，放到 880；
+   表单页仍守 760，避免输入框被拉成一条长带。 */
+@media (min-width: 768px) and (max-width: 1179.5px) {
+  .screen {
+    max-width: 880px;
+  }
+
+  .screen.tight,
+  .screen.me {
+    max-width: 760px;
+  }
+}

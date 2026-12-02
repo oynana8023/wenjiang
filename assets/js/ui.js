@@ -661,7 +661,7 @@ window.WJUI = (function () {
     var h = '<div class="screen">';
 
     if (!state.works.length) {
-      return h + '<div class="mt-m">' + emptyState('book', '还没有作品', '生成第一篇后会自动归档在这里，带改写幅度与原文对照。',
+      return h + '<div class="works-empty">' + emptyState('book', '还没有作品', '生成第一篇后会自动归档在这里，带改写幅度与原文对照。',
         '<button class="btn btn-primary mt-m" data-act="tab" data-tab="home">去创作</button>') + '</div></div>';
     }
 

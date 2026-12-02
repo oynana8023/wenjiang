@@ -3,7 +3,7 @@
 import fs from 'fs';
 import vm from 'vm';
 
-const code = fs.readFileSync('/workspace/assets/js/live.js', 'utf8');
+const code = fs.readFileSync(new URL('./assets/js/live.js', import.meta.url), 'utf8');
 
 // 可控 fetch 行为表：按 host 决定成功/失败/延迟
 const behavior = {};
