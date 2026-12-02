@@ -1374,8 +1374,8 @@ window.WJCreate = (function () {
     h += '<div class="dock dock-wide dock-free" data-ready="' + (ready ? '1' : '0') + '"><div class="dock-row"><div class="dock-status" aria-live="polite">' + statusBits +
       (missing ? '<span class="dock-missing">' + missing + '</span>' : '') + '</div>' +
       '<div class="dock-acts">' +
-      (ready && !evOn && !f.genBusy ? '<button class="btn btn-ghost btn-sm" data-act="free-go-anyway">不查，直接写</button>' : '') +
-      '<button class="btn btn-primary btn-lg" data-act="free-go" ' + (!ready || f.genBusy || f.busy ? 'disabled' : '') + '>' + (f.genBusy ? '正在写…' : (f.result ? '再写一稿' : '写这篇原创')) + '</button></div></div>' +
+      '<button class="btn btn-primary btn-lg" data-act="free-go" ' + (!ready || f.genBusy || f.busy ? 'disabled' : '') + '>' +
+      (f.genBusy ? '<span class="spinner" aria-hidden="true"></span>正在写…' : (f.result ? '再写一稿' : '写这篇原创')) + '</button></div></div>' +
       '<div class="dock-note">' + note + '</div></div>';
     h += '</div>';
     return h;

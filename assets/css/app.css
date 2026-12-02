@@ -7991,3 +7991,21 @@ html[data-vt] .view > * {
 .app.free-work #dockHost::before {
   display: none;
 }
+
+/* 生成中的按钮给一个明确的转动指示，避免几十秒等待看起来像“点了没反应” */
+.btn .spinner {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin-right: 6px;
+  vertical-align: -2px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  opacity: 0.8;
+  animation: wjSpin 0.8s linear infinite;
+}
+
+@keyframes wjSpin {
+  to { transform: rotate(360deg); }
+}

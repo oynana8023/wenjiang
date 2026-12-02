@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 文匠 AI · 单文件构建 2026-12-02T06:48:23.627Z · 源文件见 src/ 与 assets/ -->
+<!-- 文匠 AI · 单文件构建 2026-12-02T07:20:43.581Z · 源文件见 src/ 与 assets/ -->
 <html lang="zh-CN" data-theme="light" data-skin="glass">
 <head>
 <meta charset="UTF-8">
@@ -8025,6 +8025,24 @@ html[data-vt] .view > * {
 /* 文档流 dock 不再需要底部渐隐遮罩 */
 .app.free-work #dockHost::before {
   display: none;
+}
+
+/* 生成中的按钮给一个明确的转动指示，避免几十秒等待看起来像“点了没反应” */
+.btn .spinner {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin-right: 6px;
+  vertical-align: -2px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  opacity: 0.8;
+  animation: wjSpin 0.8s linear infinite;
+}
+
+@keyframes wjSpin {
+  to { transform: rotate(360deg); }
 }
 
 </style>
@@ -19773,8 +19791,8 @@ window.WJCreate = (function () {
     h += '<div class="dock dock-wide dock-free" data-ready="' + (ready ? '1' : '0') + '"><div class="dock-row"><div class="dock-status" aria-live="polite">' + statusBits +
       (missing ? '<span class="dock-missing">' + missing + '</span>' : '') + '</div>' +
       '<div class="dock-acts">' +
-      (ready && !evOn && !f.genBusy ? '<button class="btn btn-ghost btn-sm" data-act="free-go-anyway">不查，直接写</button>' : '') +
-      '<button class="btn btn-primary btn-lg" data-act="free-go" ' + (!ready || f.genBusy || f.busy ? 'disabled' : '') + '>' + (f.genBusy ? '正在写…' : (f.result ? '再写一稿' : '写这篇原创')) + '</button></div></div>' +
+      '<button class="btn btn-primary btn-lg" data-act="free-go" ' + (!ready || f.genBusy || f.busy ? 'disabled' : '') + '>' +
+      (f.genBusy ? '<span class="spinner" aria-hidden="true"></span>正在写…' : (f.result ? '再写一稿' : '写这篇原创')) + '</button></div></div>' +
       '<div class="dock-note">' + note + '</div></div>';
     h += '</div>';
     return h;
@@ -20192,7 +20210,7 @@ window.WJCreate = (function () {
 
   var D = window.WJData, E = window.WJEngine, L = window.WJLive, U = window.WJUI, C = window.WJCreate;
 
-  var VERSION = 'v3.8.2';
+  var VERSION = 'v3.8.3';
   var DAILY = 20;
   var KEY = 'wj.v2';
 
@@ -21444,6 +21462,19 @@ window.WJCreate = (function () {
       (opts.foot ? '<div class="sheet-foot">' + opts.foot + '</div>' : '') +
       '</div>';
     bindDrag();
+    /* 兜底：弹层如果在入场动画里被暂停，或上一次触摸拖动留下了位移，
+       400ms 后仍然不可见就把动画/位移清掉，保证按钮点下去一定看得到东西。 */
+    setTimeout(function () {
+      if (!layerEl.classList.contains('on')) return;
+      var sh = layerEl.querySelector('.sheet');
+      if (!sh) return;
+      var rect = sh.getBoundingClientRect();
+      if ((parseFloat(getComputedStyle(sh).opacity) || 0) < 0.9 || rect.top > (window.innerHeight - 32)) {
+        sh.style.animation = 'none';
+        sh.style.opacity = '1';
+        sh.style.transform = 'none';
+      }
+    }, 420);
   }
 
   function closeSheet() {
@@ -23617,7 +23648,9 @@ window.WJCreate = (function () {
         break;
 
       case 'free-go':
-        freeAskWrite(false);
+        /* 主按钮就是「开始写」：不再弹「先查还是直接写」的阻断层。
+           检索失败/没勾资料时右侧已有提示，直接按原文写，避免点了没反应或弹层卡住。 */
+        freeOrigin('', true);
         break;
 
       case 'free-go-anyway':

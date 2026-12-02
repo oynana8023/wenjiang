@@ -6,7 +6,7 @@
 
   var D = window.WJData, E = window.WJEngine, L = window.WJLive, U = window.WJUI, C = window.WJCreate;
 
-  var VERSION = 'v3.8.2';
+  var VERSION = 'v3.8.3';
   var DAILY = 20;
   var KEY = 'wj.v2';
 
@@ -1258,6 +1258,19 @@
       (opts.foot ? '<div class="sheet-foot">' + opts.foot + '</div>' : '') +
       '</div>';
     bindDrag();
+    /* 兜底：弹层如果在入场动画里被暂停，或上一次触摸拖动留下了位移，
+       400ms 后仍然不可见就把动画/位移清掉，保证按钮点下去一定看得到东西。 */
+    setTimeout(function () {
+      if (!layerEl.classList.contains('on')) return;
+      var sh = layerEl.querySelector('.sheet');
+      if (!sh) return;
+      var rect = sh.getBoundingClientRect();
+      if ((parseFloat(getComputedStyle(sh).opacity) || 0) < 0.9 || rect.top > (window.innerHeight - 32)) {
+        sh.style.animation = 'none';
+        sh.style.opacity = '1';
+        sh.style.transform = 'none';
+      }
+    }, 420);
   }
 
   function closeSheet() {
@@ -3431,7 +3444,9 @@
         break;
 
       case 'free-go':
-        freeAskWrite(false);
+        /* 主按钮就是「开始写」：不再弹「先查还是直接写」的阻断层。
+           检索失败/没勾资料时右侧已有提示，直接按原文写，避免点了没反应或弹层卡住。 */
+        freeOrigin('', true);
         break;
 
       case 'free-go-anyway':
