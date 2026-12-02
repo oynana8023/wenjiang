@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 文匠 AI · 单文件构建 2026-12-02T17:21:15.504Z · 源文件见 src/ 与 assets/ -->
+<!-- 文匠 AI · 单文件构建 2026-12-02T17:26:29.744Z · 源文件见 src/ 与 assets/ -->
 <html lang="zh-CN" data-theme="light" data-skin="glass">
 <head>
 <meta charset="UTF-8">
@@ -8190,7 +8190,7 @@ html[data-vt] .view > * {
   .hero {
     flex-direction: column;
     gap: var(--sp-3);
-    padding: var(--sp-4) 0 var(--sp-2);
+    padding: var(--sp-3) 0 var(--sp-2);
   }
 
   .hero h1 {
@@ -8295,6 +8295,48 @@ html[data-vt] .view > * {
   .screen.tight,
   .screen.me {
     max-width: 760px;
+  }
+}
+
+/* 手机/平板横屏：高度比宽度更稀缺，hero 改为左右并排，首屏能露出第一个入口。
+   竖屏窄机（<=560）仍走上面的纵向紧凑布局，避免两栏挤成细条。 */
+@media (max-height: 520px) and (min-width: 460px) and (max-width: 1024px) and (orientation: landscape) {
+  .hero {
+    flex-direction: row;
+    align-items: flex-end;
+    gap: var(--sp-4);
+  }
+
+  .hero-copy {
+    flex: 1 1 54%;
+    min-width: 0;
+  }
+
+  .hero-panel {
+    flex: 0 1 42%;
+    align-self: auto;
+  }
+}
+
+/* 超矮手机横屏（320 高）：留出第一个入口，不再让 hero 把首屏占满。
+   只收起描述段落，标题与额度面板仍完整。 */
+@media (max-height: 340px) and (max-width: 1024px) {
+  .hero {
+    gap: 8px;
+    padding-top: 8px;
+    padding-bottom: 0;
+  }
+
+  .hero h1 {
+    font-size: 32px;
+  }
+
+  .hero .lead {
+    display: none;
+  }
+
+  .entries {
+    margin-top: var(--sp-2);
   }
 }
 
