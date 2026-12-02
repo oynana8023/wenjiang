@@ -191,6 +191,13 @@ window.WJHuman = (function () {
     if (scene === 'finance' || scene === 'tech') pool = pool.filter(function (d) { return /contrast|zoom|understate|question/.test(d.id); });
     if (scene === 'workplace') pool = pool.filter(function (d) { return /question|contrast|understate|dash/.test(d.id); });
     if (!pool.length) pool = DEVICES.slice();
+    // 先排除最近三天用过的；只有全都用过时，才回到完整池
+    var recentIds = {};
+    Object.keys(mem.devices).forEach(function (k) {
+      if (Date.now() - (mem.devices[k].last || 0) < 86400000 * 3) recentIds[k] = 1;
+    });
+    var fresh = pool.filter(function (d) { return !recentIds[d.id]; });
+    if (fresh.length) pool = fresh;
     var ranked = pool.map(function (d) {
       var u = mem.devices[d.id] || { used: 0, score: 0, last: 0 };
       return { d: d, s: (u.score || 0) * 1.2 - (u.used || 0) * 0.5 - (Date.now() - (u.last || 0) < 86400000 * 3 ? 1 : 0) + (rnd ? rnd() : Math.random()) * 0.4 };

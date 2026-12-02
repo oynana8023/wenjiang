@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 文匠 AI · 单文件构建 2026-12-02T14:34:01.427Z · 源文件见 src/ 与 assets/ -->
+<!-- 文匠 AI · 单文件构建 2026-12-02T14:35:37.924Z · 源文件见 src/ 与 assets/ -->
 <html lang="zh-CN" data-theme="light" data-skin="glass">
 <head>
 <meta charset="UTF-8">
@@ -8308,6 +8308,13 @@ window.WJHuman = (function () {
     if (scene === 'finance' || scene === 'tech') pool = pool.filter(function (d) { return /contrast|zoom|understate|question/.test(d.id); });
     if (scene === 'workplace') pool = pool.filter(function (d) { return /question|contrast|understate|dash/.test(d.id); });
     if (!pool.length) pool = DEVICES.slice();
+    // 先排除最近三天用过的；只有全都用过时，才回到完整池
+    var recentIds = {};
+    Object.keys(mem.devices).forEach(function (k) {
+      if (Date.now() - (mem.devices[k].last || 0) < 86400000 * 3) recentIds[k] = 1;
+    });
+    var fresh = pool.filter(function (d) { return !recentIds[d.id]; });
+    if (fresh.length) pool = fresh;
     var ranked = pool.map(function (d) {
       var u = mem.devices[d.id] || { used: 0, score: 0, last: 0 };
       return { d: d, s: (u.score || 0) * 1.2 - (u.used || 0) * 0.5 - (Date.now() - (u.last || 0) < 86400000 * 3 ? 1 : 0) + (rnd ? rnd() : Math.random()) * 0.4 };
