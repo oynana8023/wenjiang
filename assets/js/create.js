@@ -1126,8 +1126,11 @@ window.WJCreate = (function () {
     var withTags = ['xhs', 'bee', 'weibo', 'douyin', 'toutiao', 'coolapk'].indexOf(p.platform) > -1;
     var full = body;
     if (withTags && tags.length) full = body + '\n\n' + tags.map(function (x) { return '#' + x; }).join(' ');
+    /* 页面展示保留「##」用来排小标题；复制给不认 Markdown 的平台时去掉井号。 */
+    var plainBody = body;
+    if (['wechat', 'bili'].indexOf(p.platform) < 0) plainBody = plainBody.replace(/^[ \t]*#{1,3}[ \t]+/gm, '');
     return {
-      title: title || '未命名', titles: titles, body: full, plain: body, tags: tags,
+      title: title || '未命名', titles: titles, body: full, plain: plainBody, tags: tags,
       facts: (o.facts || []).map(function (f) { return { claim: String(f.claim || ''), src: String(f.src || '') }; }).filter(function (f) { return f.claim; }).slice(0, 12),
       why: String(o.why || ''), check: facts, quotes: quotes, rounds: rounds,
       words: E.countWords ? E.countWords(full) : len(full),
@@ -1381,6 +1384,26 @@ window.WJCreate = (function () {
     return h;
   }
 
+  /* 正文里的「## 小标题」在页面上要变成真标题，不能把井号直接甩给读者。
+     先整体转义再按行识别，避免正文里夹 HTML。 */
+  function paperBody(t) {
+    var safe = esc(String(t || '')).replace(/\r/g, '');
+    return safe.split(/\n{2,}/).map(function (block) {
+      var lines = block.replace(/^\n+|\n+$/g, '').split('\n');
+      var out = [], buf = [];
+      var flush = function () {
+        if (buf.length) { out.push('<p>' + buf.join('\n') + '</p>'); buf = []; }
+      };
+      lines.forEach(function (line) {
+        var m = line.match(/^#{1,3}[ \t]+(.+)$/);
+        if (m) { flush(); out.push('<h3 class="md-h">' + m[1] + '</h3>'); }
+        else if (line.trim()) { buf.push(line); }
+      });
+      flush();
+      return out.join('');
+    }).join('');
+  }
+
   function viewFreeResult(state) {
     var c = state.create, f = c.free, r = f.result;
     if (!r) return viewFree(state);
@@ -1389,10 +1412,10 @@ window.WJCreate = (function () {
     h += stepBar(3, true);
     h += '<div class="cr-hero" style="padding-top:0"><div class="tk-src">原创稿 · ' + esc(platformName(r.platform)) + ' · ' + r.words + ' 字' +
       (r.model ? ' · ' + esc(r.model) : '') + '</div><h1 style="font-size:var(--fs-7);line-height:1.25;margin:10px 0 6px">' + esc(r.title) + '</h1>' +
-      (r.why ? '<p class="lead" style="margin:0">' + esc(r.why) + '</p>' : '') + '</div>';
+      '</div>';
 
     h += '<div class="rs-grid"><div class="rs-main">';
-    h += '<div class="paper" style="white-space:pre-wrap;line-height:1.85;font-size:var(--fs-3)">' + esc(r.body) + '</div>';
+    h += '<div class="paper">' + paperBody(r.body) + '</div>';
     var tagsInBody = (r.tags || []).some(function (t) { return r.body.indexOf('#' + t) > -1; });
     if (r.tags.length && !tagsInBody) h += '<div class="hscroll" style="flex-wrap:wrap;overflow:visible;margin-top:12px">' + r.tags.map(function (t) { return '<span class="chip">#' + esc(t) + '</span>'; }).join('') + '</div>';
     h += '</div><div class="rs-side">';

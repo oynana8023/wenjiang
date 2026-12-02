@@ -6,7 +6,7 @@
 
   var D = window.WJData, E = window.WJEngine, L = window.WJLive, U = window.WJUI, C = window.WJCreate;
 
-  var VERSION = 'v3.8.3';
+  var VERSION = 'v3.8.4';
   var DAILY = 20;
   var KEY = 'wj.v2';
 
@@ -3272,7 +3272,7 @@
   function freeCopy() {
     var f = freeState();
     if (!f.result) return;
-    var txt = (f.result.title ? f.result.title + '\n\n' : '') + f.result.body;
+    var txt = (f.result.title ? f.result.title + '\n\n' : '') + (f.result.plain || f.result.body);
     var tagsInBody = (f.result.tags || []).some(function (x) { return txt.indexOf('#' + x) > -1; });
     if (!tagsInBody && (f.result.tags || []).length) {
       txt += '\n\n' + f.result.tags.map(function (x) { return '#' + x; }).join(' ');
@@ -4798,9 +4798,22 @@
           if (ff.src) freeClearAnalysis(ff);
           ff.err = '';
         } else if (fk === 'instruction') {
+          var wasReady = !!(ff.src && String(ff.instruction || '').trim());
           ff.instruction = freeEl.value;
+          var nowReady = !!(ff.src && String(ff.instruction || '').trim());
           var fc = document.querySelector('[data-free-count]');
-          if (fc) fc.textContent = len(freeEl.value) + ' 字';
+          if (fc) fc.textContent = String(freeEl.value || '').replace(/\s/g, '').length + ' 字';
+          /* 第一次写出指令时把底部按钮从「先写一句指令」切到可点，只重绘一次并接回光标 */
+          if (wasReady !== nowReady) {
+            var caret = freeEl.selectionStart;
+            render('same');
+            var ni = document.querySelector('[data-free-field="instruction"]');
+            if (ni) {
+              ni.focus();
+              try { ni.setSelectionRange(caret, caret); } catch (e) { /* ignore */ }
+            }
+            return;
+          }
         } else if (fk === 'words') {
           ff.words = Number(freeEl.value) || 0;
         } else if (fk === 'linkInput') {

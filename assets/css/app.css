@@ -8009,3 +8009,26 @@ html[data-vt] .view > * {
 @keyframes wjSpin {
   to { transform: rotate(360deg); }
 }
+
+/* 成稿正文：段落和小标题按文章排版，不再把 Markdown 井号原样露出来 */
+.paper {
+  max-width: 760px;
+  line-height: 1.85;
+  font-size: var(--fs-3);
+}
+
+.paper p {
+  margin: 0 0 16px;
+  white-space: pre-wrap;
+}
+
+.paper .md-h {
+  margin: 28px 0 10px;
+  font-size: clamp(18px, 1.5vw, 22px);
+  font-weight: 650;
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+}
+
+.paper > :first-child { margin-top: 0; }
+.paper > :last-child { margin-bottom: 0; }
