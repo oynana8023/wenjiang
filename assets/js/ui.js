@@ -693,7 +693,7 @@ window.WJUI = (function () {
       '<div class="avatar">匠</div>' +
       '<div style="flex:1"><div style="font-size:15px;font-weight:600">本地创作者</div>' +
       '<div class="sec-sub" style="margin-top:3px">' + state.works.length + ' 篇 · ' + totalWords + ' 字 · ' +
-      ((s.providers || []).length ? '已接入模型' : (s.freeOn ? '内置免费模型' : '本机引擎')) + '</div></div>' +
+      ((s.providers || []).length ? '已接入模型' : '本机引擎') + '</div></div>' +
       '<button class="iconbtn solid" data-act="theme" aria-label="外观与风格">' + ic('layers', 16) + '</button></div>';
 
     /* 额度 */
@@ -714,18 +714,12 @@ window.WJUI = (function () {
     var chatOn = null;
     for (var ci = 0; ci < ps.length; ci++) { if (ps[ci].model) { chatOn = ps[ci]; break; } }
     var chatName = chatOn ? (chatOn.model + (chatOn.name ? ' · ' + chatOn.name : '')) : '';
-    var freeOn = !!s.freeOn;
     h += '<div class="sec"><div class="sec-head"><div class="h2" style="font-size:15px">生成引擎</div>' +
       '<span class="sec-sub">' + (chatOn ? '已接入 ' + ps.length + ' 家 · 走你的额度' : '未配置自有模型') + '</span></div>';
     h += '<div class="rows">';
     h += '<button class="row" data-act="open-model"><span class="ri">' + ic('cpu', 15) + '</span>' +
       '<span class="rt"><b>大模型配置</b><small>' + esc(chatName || '未选择模型，使用本机规则引擎') + '</small></span>' +
       '<span class="chev">' + ic('right', 15) + '</span></button>';
-    /* 内置免费模型独立开关：默认不掺进上面的服务商列表，开启才参与生成 */
-    h += '<div class="row"><span class="ri">' + ic('zap', 15) + '</span>' +
-      '<span class="rt"><b>内置免费模型</b><small>' + (freeOn ? '已开启 · 三条免 Key 通道' : '已关闭 · 不调用') + '</small></span>' +
-      '<button class="sw' + (freeOn ? ' on' : '') + '" data-act="free-on" role="switch" aria-checked="' + (freeOn ? 'true' : 'false') + '" aria-label="内置免费模型开关"></button>' +
-      '<button class="chev btn-chev" data-act="open-free" aria-label="内置免费模型详情">' + ic('right', 15) + '</button></div>';
     h += '</div></div>';
 
     /* 偏好 / 关于：桌面进第二列 */

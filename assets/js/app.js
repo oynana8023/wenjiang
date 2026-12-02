@@ -6,7 +6,7 @@
 
   var D = window.WJData, E = window.WJEngine, L = window.WJLive, U = window.WJUI, C = window.WJCreate;
 
-  var VERSION = 'v3.11.0';
+  var VERSION = 'v3.12.0';
   var DAILY = 20;
   var KEY = 'wj.v2';
 
@@ -31,9 +31,6 @@
     settings: {
       base: '', key: '', model: '',
       providers: [], activeId: '',
-      /* freeOn 用 null 表示「还没选过」，迁移时再决定默认值：
-         没配自有模型就默认打开（装上能写），配了就默认关闭（不掺进你的链路）。 */
-      freeOn: null, freeExtra: [],
       models: [], defaultStyle: 'news', deai: true, faithful: true, declare: true
     },
     hot: { bySrc: {}, active: 'weibo', loading: false, updatedAt: 0, okCount: 0 },
@@ -133,10 +130,9 @@
     }
     s.base = ''; s.key = ''; s.model = '';
 
-    /* v3.4 迁移：老版本把三条免费通道塞进了服务商列表，看起来像用户自己配的，
-       还会抢默认模型。这里一次性摘出去，改由 freeOn 开关单独管。
-       历史用户如果只配过免费通道，开关默认打开，行为不断档。 */
-    var kept = ps.filter(function (p) { return !isFreeBase(p && p.base); });
+    /* 旧版曾把内置零 Key 通道写进服务商列表；升级时一并清掉，
+       并删除遗留的开关与清单字段，保证不会再有内置通道参与生成。 */
+    var kept = ps.filter(function (p) { return !isLegacyFreeProvider(p && p.base); });
     var changed = kept.length !== ps.length;
     if (changed) {
       s.providers = kept;
@@ -144,11 +140,11 @@
         s.activeId = kept.length ? kept[0].id : '';
       }
     }
-    if (typeof s.freeOn !== 'boolean') {
-      s.freeOn = !kept.some(function (p) { return p.base && p.model; });
-      changed = true;
-    }
-    if (!Array.isArray(s.freeExtra)) { s.freeExtra = []; changed = true; }
+    /* 只保留当前设置项；旧版本遗留的开关、清单等字段一并丢弃。 */
+    var allowed = ['base', 'key', 'model', 'providers', 'activeId', 'models', 'defaultStyle', 'deai', 'faithful', 'declare'];
+    Object.keys(s).forEach(function (k) {
+      if (allowed.indexOf(k) < 0) { delete s[k]; changed = true; }
+    });
     return changed;
   }
 
@@ -157,46 +153,18 @@
     catch (e) { return ''; }
   }
 
-  /* 内置免费通道的域名。v3.4 起这三条不再写进 providers，
-     只由「内置免费模型」开关单独控制，避免和用户自己的服务商混在一张列表里。 */
-  function isFreeBase(base) {
+  /* 旧版内置通道域名：只用于清理历史残留，不再提供任何新通道。 */
+  function isLegacyFreeProvider(base) {
     return /text\.pollinations\.ai|api\.llm7\.io|aihorde\.net/i.test(String(base || ''));
   }
 
-  /* 只返回用户自己配的服务商；老版本残留在列表里的免费通道顺手摘掉 */
+  /* 只返回用户自己配置的服务商；历史残留的内置通道顺手摘掉 */
   function providers() {
     if (!Array.isArray(state.settings.providers)) state.settings.providers = [];
     var all = state.settings.providers;
-    var kept = all.filter(function (p) { return p && !isFreeBase(p.base); });
+    var kept = all.filter(function (p) { return p && !isLegacyFreeProvider(p.base); });
     if (kept.length !== all.length) state.settings.providers = kept;
     return state.settings.providers;
-  }
-
-  /* 内置免费节点：零注册、零 Key、浏览器可直连。开关打开才参与生成。 */
-  var FREE_NODES = [
-    { id: 'free-polli', name: '内置免费 · 主通道', base: 'https://text.pollinations.ai/openai', key: '', model: 'openai-fast',
-      note: '不用注册、不用 Key，实测 2~4 秒出字' },
-    { id: 'free-llm7', name: '内置免费 · 备线', base: 'https://api.llm7.io/v1', key: 'unused', model: 'gemma-3-27b',
-      note: '固定匿名 Key，慢一点（10~20 秒）但稳' },
-    { id: 'free-horde', name: '内置免费 · 公益算力', base: 'https://oai.aihorde.net/v1', key: '0000000000', model: 'Qwen/Qwen3.8-Flash-Next',
-      note: '开源公益集群，延迟波动大，只在前面两条都不通时兜底' }
-  ];
-
-  function freeNodes() {
-    var out = FREE_NODES.map(function (n) {
-      return { id: n.id, name: n.name, base: n.base, key: n.key, model: n.model, models: [], free: true, note: n.note };
-    });
-    (state.settings.freeExtra || []).forEach(function (x) {
-      if (!x || !x.base || !x.model) return;
-      var nb = L.normBase(x.base);
-      if (out.some(function (o) { return L.normBase(o.base) === nb && o.model === x.model; })) return;
-      out.push({
-        id: 'fx' + nb.replace(/[^a-z0-9]/gi, '').slice(-8) + '-' + String(x.model).replace(/[^a-z0-9]/gi, '').slice(-8),
-        name: x.name || hostName(x.base), base: x.base, key: x.key || '', model: x.model,
-        models: [], free: true, note: '来自免费模型清单同步'
-      });
-    });
-    return out;
   }
 
   function activeProvider() {
@@ -213,28 +181,18 @@
   }
 
   /* 调用顺序：默认服务商钉定优先；未设默认时按添加顺序当备用竞速。
-     内置免费模型是独立开关（我的 → 内置免费模型）：
-       · 关闭 → 完全不参与，哪怕配置全挂也不偷偷调用；
-       · 打开 + 自己没配服务商 → 三条免费通道当主力（按健康度竞速）；
-       · 打开 + 已设默认模型 → 仍只跑你钉定的那一个，不会被免费通道顶掉。 */
+     链路只来自用户自己配置的服务商，不再拼接任何内置通道。 */
   function providerChain(kind) {
     var act = activeProvider();
-    /* 本地 Ollama 本来就没有 Key；llm7 备线用固定 key=unused，也属于无 Key 直连。 */
-    var localNoKey = /^https?:\/\/(localhost|127\.|\[::1\]|0\.0\.0\.0)|text\.pollinations\.ai/i;
-    var list = providers().filter(function (p) {
+    /* 本地 Ollama 本来就没有 Key，不能因为空 Key 被剔掉。 */
+    var localNoKey = /^https?:\/\/(localhost|127\.|\[::1\]|0\.0\.0\.0)/i;
+    return providers().filter(function (p) {
       if (!p.base) return false;
-      /* 本地 Ollama 这类本来就没有 Key，不能因为空 Key 被剔掉；llm7 备线用固定 key=unused */
-      if (!p.key && !localNoKey.test(p.base) && !/api\.llm7\.io/i.test(p.base)) return false;
+      if (!p.key && !localNoKey.test(p.base)) return false;
       return !!p.model;
     }).sort(function (a, b) {
       return (b === act ? 1 : 0) - (a === act ? 1 : 0);
     });
-
-    if (!state.settings.freeOn) return list;
-    var frees = freeNodes();
-    if (!list.length) return frees;
-    if (!act) return list.concat(frees);
-    return list;
   }
 
   function save() {
@@ -1001,7 +959,7 @@
 
   async function build(src) {
     var c = state.compose;
-    /* providerChain 已把用户服务商（和开关打开时的内置免费节点）聚合成一个链，
+    /* providerChain 已把用户服务商聚合成一个链，
        统一交给 L.chatChain 动态择优（健康排序 + 阶梯竞速 + 失败冷却）；
        设了默认模型就走钉定，不参与竞速、不会被换人。 */
     var chain = providerChain('chat');
@@ -1620,7 +1578,7 @@
       ? '<div class="note warn mt-s">' + U.ic('clock', 14) +
         '<div>上面是 <b>' + stamp + '</b> 那一版，不是此刻的。实时那条路这次没通' +
         (t.why ? '：' + esc(String(t.why).slice(0, 90)) : '') +
-        '。公共通道会限流，过一会儿再点一次通常就恢复；想一直稳，配一台解析服务（免费）。</div></div>' +
+        '。公共通道会限流，过一会儿再点一次通常就恢复；想一直稳，配一台解析服务。</div></div>' +
         '<button class="btn btn-soft btn-block mt-s" data-act="topic-retry">' + U.ic('refresh', 15) + ' 重试实时</button>'
       : '';
     return head + '<div class="topic-head"><span class="h2" style="font-size:14px">' +
@@ -1700,7 +1658,7 @@
       if (!b3) return;
       var why = (e && (e.detail || e.message)) || '接口没响应';
       var hint = srcId === 'weibo'
-        ? '微博的话题要服务端代抓，公共镜像这会儿也没通（' + why + '）。三条路：直接去微博看原帖；配一台解析服务（免费，1 分钟）这里就变实时；或者过一会儿再点一次。'
+        ? '微博的话题要服务端代抓，公共镜像这会儿也没通（' + why + '）。三条路：直接去微博看原帖；配一台自己的解析服务（1 分钟）这里就变实时；或者过一会儿再点一次。'
         : '这次没取到：' + why + '。公共线路会限流，稍等再点一次通常就好。';
       var note = '<div class="note warn mt-s">' + U.ic('info', 14) + '<div>' + esc(hint) + '</div></div>';
       if (quick) {
@@ -1709,7 +1667,7 @@
       } else {
         b3.innerHTML = note +
           '<button class="btn btn-primary btn-block mt-s" data-act="open-url" data-url="' + esc(url || '') + '">' + U.ic('external', 15) + ' 打开话题页看</button>' +
-          '<button class="btn btn-soft btn-block mt-s" data-act="parse-service">' + U.ic('wand', 15) + ' 配一台解析服务（免费）</button>' +
+          '<button class="btn btn-soft btn-block mt-s" data-act="parse-service">' + U.ic('wand', 15) + ' 配一台解析服务</button>' +
           '<button class="btn btn-ghost btn-block mt-s" data-act="topic-retry">' + U.ic('refresh', 15) + ' 再试一次</button>';
       }
     }
@@ -1741,7 +1699,7 @@
       '<span class="sec-sub">内测码 WJ2026 · 兑换 +30 次</span></div>' +
       '<input id="redeemCode" placeholder="输入邀请码，如 WJ2026" autocapitalize="characters"></div>' +
       '<div class="note mt-s">' + U.ic('cpu', 14) +
-      '<div>额度只限制「本机引擎」的调用。接了自有模型或开了内置免费模型，生成都不消耗这里的次数。</div></div>';
+      '<div>额度只限制「本机引擎」的调用。接入自有模型后，生成消耗的是你自己的服务商额度。</div></div>';
     openSheet(html, {
       title: left > 0 ? '补充额度' : '额度已用完',
       foot: '<button class="btn btn-primary btn-block" data-act="redeem">兑换</button>'
@@ -1812,92 +1770,21 @@
       '</div></div>';
   }
 
-  /* 内置免费模型（v3.4）：从服务商列表里独立出来，只由「我的 → 内置免费模型」开关控制。
-     三条通道全部零注册、零 Key、浏览器可直连，开关打开才拼进生成链路。
-     节点本身在 FREE_NODES 里定义，这里只管清单同步的元信息。 */
-  function freeCatalogMeta() {
-    try {
-      var m = JSON.parse(localStorage.getItem('wj.free.meta') || 'null');
-      return m && m.at ? m : { at: '', n: 0 };
-    } catch (e) { return { at: '', n: 0 }; }
-  }
-
-  function freeNodeCard(n) {
-    return '<div class="prov">' +
-      '<div class="pv-top">' +
-      '<div class="pv-name">' + esc(n.name) + '</div>' +
-      '<div class="pv-host">' + esc(hostName(n.base) || '') + '</div>' +
-      '</div>' +
-      '<div class="pv-meta">' + esc(n.model) + ' · 不用 Key · 浏览器直连</div>' +
-      (n.note ? '<div class="pv-note">' + esc(n.note) + '</div>' : '') +
-      '</div>';
-  }
-
-  /* 开关本体：关闭时不调用任何内置免费通道 */
-  function freeToggleRow() {
-    var on = !!state.settings.freeOn;
-    return '<div class="row">' +
-      '<span class="ri">' + U.ic('zap', 15) + '</span>' +
-      '<span class="rt"><b>启用内置免费模型</b><small>' + (on
-        ? '已开启 · 没配服务商时用它写'
-        : '已关闭 · 生成不会走免费通道') + '</small></span>' +
-      '<button class="sw' + (on ? ' on' : '') + '" data-act="free-on" role="switch" aria-checked="' + (on ? 'true' : 'false') + '" aria-label="启用内置免费模型"></button>' +
-      '</div>';
-  }
-
-  function openFreeSheet() {
-    var on = !!state.settings.freeOn;
-    var nodes = freeNodes();
-    var fm = freeCatalogMeta();
-    var html = '';
-
-    html += '<div class="rows">' + freeToggleRow() + '</div>';
-    html += '<p class="sec-sub" style="margin-top:10px;line-height:1.6">' +
-      '这三条通道不用注册、不用填 Key，浏览器直连，装好就能写。' +
-      '开关关闭时<b>完全不调用</b>；开启时也只在你没有设置默认模型时使用，' +
-      '已经钉定的默认模型不会被它顶掉。</p>';
-
-    html += '<div class="provs mt-m">' + nodes.map(freeNodeCard).join('') + '</div>';
-
-    html += '<div class="note mt-m">' + U.ic('zap', 14) +
-      '<div><b>免费模型清单</b>：' +
-      (fm.at ? '更新于 ' + esc(fm.at.slice(0, 10)) + ' · 已收录 ' + fm.n + ' 个' : '还没同步过') +
-      '<div class="mt-s"><button class="mbtn" data-act="sync-free">检查更新</button>' +
-      '<span class="sec-sub" style="margin-left:8px">与仓库里的 data/free-models.json 同步，会实跑一遍中文短句</span></div></div></div>';
-
-    html += '<div class="note mt-s">' + U.ic('shield', 14) +
-      '<div>免费通道由第三方公益节点提供，可能限流或排队，慢的时候换回自己的模型更稳。' +
-      '它不消耗本机的每日额度，但也不承诺稳定可用。</div></div>';
-
-    html += '<button class="btn btn-soft btn-block mt-m" data-act="open-model">' +
-      U.ic('cpu', 15) + ' 配置我自己的模型</button>';
-
-    openSheet(html, { title: '内置免费模型' });
-  }
-
   function openModelSheet() {
     var ps = providers();
     var act = activeProvider();
-    var freeOn = !!state.settings.freeOn;
     var html = '<p style="color:var(--ink-2)">可以同时接好几家服务商。生成时<b>只用你设为默认的那一个</b>，等它写完为止——推理模型思考久也不会被中途换掉。只有它明确报错时才会提示你，要不要换模型由你决定。</p>';
 
     if (ps.length) {
       html += '<div class="provs mt-m">' + ps.map(providerCard).join('') + '</div>';
     } else {
       html += '<div class="note mt-m">' + U.ic('cpu', 14) +
-        '<div>还没接服务商。暂时不想折腾 Key 的话，内置免费模型能直接写；' +
-        '以后想用更好的模型，再加自己的服务商，随时切换。</div></div>';
+        '<div>还没有可用模型。添加服务商、填 Key、选一个文案模型后才能调用大模型；' +
+        '不配置时只运行本机改写引擎。</div></div>';
     }
 
     html += '<button class="btn btn-soft btn-block mt-m" data-act="provider-add">' +
       U.ic('plus', 15) + ' 添加服务商</button>';
-
-    /* 免费通道不混在服务商列表里，只留一张入口卡说明它现在归谁管 */
-    html += '<div class="rows mt-m"><button class="row" data-act="open-free">' +
-      '<span class="ri">' + U.ic('zap', 15) + '</span>' +
-      '<span class="rt"><b>内置免费模型</b><small>' + (freeOn ? '已开启 · 三条免 Key 通道' : '已关闭 · 点进去可开启') + '</small></span>' +
-      '<span class="rv">' + (freeOn ? '开' : '关') + '</span>' +
-      '<span class="chev">' + U.ic('right', 15) + '</span></button></div>';
 
     html += '<div class="note mt-s">' + U.ic('key', 14) +
       '<div>Key 只存在这台设备的浏览器里，不会上传。请求直接发给你填的服务商；' +
@@ -1954,7 +1841,6 @@
     draft.tab = tab || 'chat';
     draft.q = '';
     draft.onlyOk = false;
-    draft.onlyFree = false;
     draft.hideBad = true;
     draft.probing = false;
     draft.stopFlag = false;
@@ -2027,13 +1913,12 @@
         t.n + '<b>' + t.c + '</b></button>';
     }).join('') + '</div>';
     h += '<div class="msearch">' + U.ic('search', 14) +
-      '<input data-msearch value="' + esc(draft.q || '') + '" placeholder="搜模型名：glm / deepseek / free" autocapitalize="off" spellcheck="false"></div>';
+      '<input data-msearch value="' + esc(draft.q || '') + '" placeholder="搜模型名：glm / deepseek / qwen" autocapitalize="off" spellcheck="false"></div>';
     var untested = (draft.models || []).filter(function (m) { return m.kind === 'chat' && !m.status; }).length;
     h += '<div class="macts">' +
       '<button class="mbtn" data-act="probe-top">' + (untested ? '测 20 个未测' : '试前 20') + '</button>' +
       '<button class="mbtn" data-act="probe-all">分批测（每次 20）</button>' +
       '<button class="mbtn' + (draft.onlyOk ? ' on' : '') + '" data-act="filter-ok">只看可用</button>' +
-      '<button class="mbtn' + (draft.onlyFree ? ' on' : '') + '" data-act="filter-free">只看免费</button>' +
       (s.bad ? '<button class="mbtn' + (!draft.hideBad ? ' on' : '') + '" data-act="filter-bad">' +
         (draft.hideBad ? '查看已剔除 ' + s.bad : '收起已剔除') + '</button>' : '') +
       '</div>';
@@ -2055,7 +1940,6 @@
     var out = all.filter(function (m) { return (m.kind || 'chat') === tab; });
     if (q) out = out.filter(function (m) { return String(m.id).toLowerCase().indexOf(q) > -1; });
     if (draft.onlyOk) out = out.filter(function (m) { return m.status === 'ok'; });
-    if (draft.onlyFree) out = out.filter(function (m) { return !!m.free; });
     /* 默认只留「可用」和「还没测」的。确认不能用的收起来，列表才干净。 */
     if (draft.hideBad) out = out.filter(function (m) {
       return m.status !== 'paid' && m.status !== 'missing' && m.status !== 'auth' && m.status !== 'error';
@@ -2071,7 +1955,7 @@
   function modelRow(m) {
     var on = m.id === draft.model;
     var tags = (m.tags || []).map(function (t) {
-      var label = { vision: '看图', reason: '推理', fast: '快', heavy: '大', free: '免费' }[t] || t;
+      var label = { vision: '看图', reason: '推理', fast: '快', heavy: '大' }[t] || t;
       return '<span class="tg ' + t + '">' + label + '</span>';
     }).join('');
     var tone = m.status === 'ok' ? 'ok' : (m.status === 'limited' || m.status === 'slow' ? 'warn' : (m.status ? 'bad' : ''));
@@ -2196,7 +2080,7 @@
     return '<div class="note warn">' + U.ic('alert', 14) + '<div><b>' + esc(head) + '</b><br>' + tips.join('<br>') +
       '<div class="mt-s"><button class="mbtn" data-act="fix-base">用 ' + esc(base) + ' 重试</button>' +
       '<button class="mbtn" data-act="relay-set">换个中转通道</button></div>' +
-      '<div class="mt-s"><button class="mbtn" data-act="open-free">先用内置免费模型</button></div></div></div>';
+      '</div></div>';
   }
 
   /* 逐个真测：并发 4，随时可停 */
@@ -2233,7 +2117,7 @@
       draft.probing = false;
       renderModelArea();
       if (e.code === 'AUTH') {
-        toast('Key 没通过验证：' + e.message + '。这个 Key 用不了，可以先用「内置免费模型」，不用 Key 也能写。', 5000);
+        toast('Key 没通过验证：' + e.message + '。检查 Key、账户权限和余额后重试。', 5000);
       } else {
         toast('测试中断：' + (e.message || ''), 3200);
       }
@@ -2267,7 +2151,7 @@
     var exist = draft.models.filter(function (m) { return m.id === id; })[0];
     if (!exist) {
       var a = L.annotate(id);
-      exist = { id: id, kind: a.kind, tags: a.tags, family: a.family, good: a.good, free: false, status: '' };
+      exist = { id: id, kind: a.kind, tags: a.tags, family: a.family, good: a.good, status: '' };
       draft.models.unshift(exist);
     }
     draft.model = id;
@@ -2366,7 +2250,7 @@
     var key = L.parseKey ? L.parseKey() : '';
     var html =
       '<p style="color:var(--ink-2);line-height:1.6">浏览器读不了别人的网页（跨域限制），抓正文要有个接口代抓。' +
-      'App 已内置一个免费解析节点，粘贴链接即可自动抓正文，无需配置。' +
+      'App 已内置一个公共解析节点，粘贴链接即可自动抓正文，无需配置。' +
       '想用更稳的自家服务，可在下面填自己的地址，填了就优先用你的。</p>' +
 
       (list.length
@@ -2727,11 +2611,10 @@
     );
   }
 
-  /* 当前实际用哪个引擎：自己的默认服务商优先，其次内置免费，最后本机规则引擎 */
+  /* 当前实际用哪个引擎：用户钉定的服务商优先，否则本机规则引擎 */
   function chainLabel() {
     var act = activeProvider();
     if (act && act.model) return act.name || hostName(act.base) || act.model;
-    if (state.settings.freeOn) return '内置免费模型';
     return '本机引擎';
   }
 
@@ -3314,12 +3197,11 @@
 
   function openModelGate() {
     openSheet(
-      '<p>原创稿必须由模型来写：它要先读资料、再组织语言。本机引擎只会换词，写不出这个。</p>' +
+      '<p>原创稿必须由模型来写：它要先读资料、再组织语言。本机引擎只会改写，写不出这个。</p>' +
       '<div class="note mt-s">' + U.ic('cpu', 14) +
-      '<div>不想折腾 Key 的话，直接开<b>内置免费模型</b>：不注册、不填任何信息，打开开关就能写。' +
-      '想用更好的模型，再去「我的 → 模型服务商」加自己的服务商。</div></div>',
-      { title: '还差一个模型', foot: '<button class="btn btn-primary btn-block" data-act="free-provider">' + U.ic('zap', 16) + ' 开启内置免费模型</button>' +
-        '<button class="btn btn-ghost btn-block" data-act="cr-to-model">我有 Key，自己配</button>' }
+      '<div>还没有可用模型。到「我的 → 模型服务商」添加一个服务商，填 Key 并选好文案模型；' +
+      '未配置时不会生成原创稿。</div></div>',
+      { title: '还差一个模型', foot: '<button class="btn btn-primary btn-block" data-act="cr-to-model">' + U.ic('cpu', 16) + ' 去配置模型</button>' }
     );
   }
 
@@ -4103,29 +3985,6 @@
         openProviderSheet(null);
         break;
 
-      case 'open-free':
-        openFreeSheet();
-        break;
-
-      case 'free-on': {
-        var wasOn = !!state.settings.freeOn;
-        state.settings.freeOn = !wasOn;
-        save();
-        /* 开关就在免费面板里，原地刷新；从别处点的则打开面板 */
-        if (document.querySelector('.sheet [data-act="free-on"]')) openFreeSheet();
-        render('same');
-        toast(wasOn ? '内置免费模型已关闭，不会再调用' : '内置免费模型已开启', 2400);
-        break;
-      }
-
-      case 'free-provider':
-        state.settings.freeOn = true;
-        save();
-        closeSheet();
-        render('same');
-        toast('内置免费模型已开启，不用 Key 就能写', 3000);
-        break;
-
       case 'provider-edit':
         openProviderSheet(t.dataset.id);
         break;
@@ -4139,9 +3998,7 @@
         save();
         openModelSheet();
         render('same');
-        toast(providers().length || state.settings.freeOn
-          ? '已删除'
-          : '已删除，暂时没有可用模型；可在下面开启内置免费模型', 3600);
+        toast(providers().length ? '已删除' : '已删除，当前没有可用模型；请添加服务商后再生成原创稿', 3600);
         break;
       }
 
@@ -4172,16 +4029,6 @@
         draft.base = pr.base;
         var bi = document.querySelector("[data-mfield='base']");
         if (bi) bi.value = pr.base;
-        if (pr.free) {
-          draft.key = pr.presetKey || '';
-          var ki = document.querySelector("[data-mfield='key']");
-          if (ki) ki.value = draft.key;
-          draft.models = (pr.models || []).map(function (id) {
-            var a = L.annotate(id, { free: true });
-            return { id: id, kind: a.kind, tags: a.tags, family: a.family, good: a.good, free: true, owned: '', status: '' };
-          });
-          draft.model = (pr.models || [])[0] || '';
-        }
         var ni = document.querySelector("[data-mfield='name']");
         if (ni && !ni.value) { ni.value = pr.name; draft.name = pr.name; }
         toast(pr.tip || pr.name, 2800);
@@ -4198,13 +4045,6 @@
       case 'filter-ok':
         if (!draft) break;
         draft.onlyOk = !draft.onlyOk;
-        draft.show = 40;
-        renderModelArea();
-        break;
-
-      case 'filter-free':
-        if (!draft) break;
-        draft.onlyFree = !draft.onlyFree;
         draft.show = 40;
         renderModelArea();
         break;
@@ -4368,47 +4208,6 @@
         break;
       }
 
-      case 'sync-free': {
-        toast('正在同步免费模型清单…');
-        var urls = [
-          'https://raw.githubusercontent.com/oynana8023/wenjiang/main/data/free-models.json',
-          'https://cdn.jsdelivr.net/gh/oynana8023/wenjiang@main/data/free-models.json'
-        ];
-        (async function () {
-          var doc = null, lastE = null;
-          for (var i = 0; i < urls.length; i++) {
-            try {
-              var r = await fetch(urls[i], { cache: 'no-store' });
-              if (!r.ok) throw new Error('HTTP ' + r.status);
-              doc = await r.json();
-              break;
-            } catch (e) { lastE = e; }
-          }
-          if (!doc || !Array.isArray(doc.models)) throw (lastE || new Error('清单格式不对'));
-          /* 同步只写进 freeExtra（内置免费节点表），不再碰用户的服务商列表 */
-          var extra = Array.isArray(state.settings.freeExtra) ? state.settings.freeExtra : [];
-          var built = freeNodes();
-          var added = 0;
-          doc.models.forEach(function (m) {
-            if (!m || !m.base || !m.id) return;
-            var nb = L.normBase(m.base);
-            var dup = built.some(function (o) { return L.normBase(o.base) === nb && o.model === m.id; })
-              || extra.some(function (o) { return L.normBase(o.base) === nb && o.model === m.id; });
-            if (dup) return;
-            extra.push({ name: m.name || hostName(m.base), base: m.base, key: m.key || '', model: m.id });
-            added++;
-          });
-          state.settings.freeExtra = extra;
-          try { localStorage.setItem('wj.free.meta', JSON.stringify({ at: doc.updatedAt || '', n: doc.models.length })); } catch (e) { /* ignore */ }
-          save();
-          openFreeSheet();
-          toast(added ? '清单已同步：新增 ' + added + ' 条免费通道' : '清单已是最新，没有新增通道', 3200);
-        })().catch(function (e) {
-          toast('同步失败：' + (e.message || '网络不通') + '（离线也能用已内置的免费通道）', 4000);
-        });
-        break;
-      }
-
       case 'save-parse': {
         var f = readParseForm();
         if (!f.list.length) {
@@ -4499,7 +4298,7 @@
         render('push');
         break;
 
-      /* 免费、零依赖的一条路：正文在剪贴板里就直接读进来，不经过任何服务器。 */
+      /* 零依赖的一条路：正文在剪贴板里就直接读进来，不经过任何服务器。 */
       case 'paste-clip': {
         var clip = (navigator.clipboard && navigator.clipboard.readText)
           ? navigator.clipboard.readText()
@@ -4732,8 +4531,6 @@
 
   function boot() {
     load();
-    /* 内置免费模型由 freeOn 开关控制（v3.4 起不再偷偷注入服务商列表）：
-       没有自己的服务商时默认打开，保证装上就能写；有了自己的模型就不再掺进来。 */
     try { if (window.WJLive && WJLive.setDefaultPin) WJLive.setDefaultPin(state.settings.activeId); } catch (e) { /* ignore */ }
     applySkin();
     watchSystemTheme();

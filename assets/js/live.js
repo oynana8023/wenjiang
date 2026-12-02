@@ -11,7 +11,7 @@ window.WJLive = (function () {
   var SNAPSHOT = 'data/hot.json';
 
   /* 静态托管（GitHub Pages）没有自己的后端，浏览器又跨不过 CORS，取正文必须有一台服务器代抓。
-     这里内置一个免费、国内可直连、带 CORS 的公共解析节点作为默认，开箱即用；
+     这里内置一个国内可直连、带 CORS 的公共解析节点作为默认，开箱即用；
      用户也可以在「我的 → 解析服务」填自己的 Worker / VPS，填了就以用户的为准。
      解析时并行探活、谁先返回用谁，一条挂了不影响另一条；默认节点若哪天不可用，
      probe 探活 + deadMap 冷却会自动跳过它，不会一直拖时间。 */
@@ -587,7 +587,7 @@ window.WJLive = (function () {
     /* 静态托管（GitHub Pages）没有同源后端，以前只能靠浏览器直连各平台接口。
        但 2026-11 起 60s 被 Cloudflare 限流、codelife 头条榜失效、聚合镜像长期挂，
        三条直连通道全军覆没，用户只能吃几小时前的缓存。
-       内置免费节点（app.workbuddy.host）带 CORS、带 sharecode 即可用，
+       内置公共节点（app.workbuddy.host）带 CORS、带 sharecode 即可用，
        服务端已能抓实时榜（头条官方接口补了 Referer），所以静态站先走它拿实时数据；
        节点不可达再退回浏览器直连竞速。 */
     if (CLOUD_DEFAULT) {
@@ -712,7 +712,7 @@ window.WJLive = (function () {
      content 是洗干净的正文字（Markdown），公众号也能抓。
      关键是这家给浏览器发 CORS 头（预检回 Access-Control-Allow-Origin），
      所以不用部署任何中转就能在手机浏览器里直接解析——这正是这个 App 一直缺的那一环。
-     这是可选通道，默认不启用；内置免费节点已能覆盖大多数场景。 */
+     这是可选通道，默认不启用；内置公共节点已能覆盖大多数场景。 */
   var DS_KEY = 'wj.ds.key';
   var DS_API = 'https://api.deepseek.com/v1/tools/fetch';
 
@@ -769,7 +769,7 @@ window.WJLive = (function () {
       var e = new Error(msg);
       e.status = r.status;
       if (r.status === 401) e.message = 'DeepSeek Key 无效或已失效';
-      else if (r.status === 402) e.message = 'DeepSeek 余额不足，请到平台充值或改用内置免费节点';
+      else if (r.status === 402) e.message = 'DeepSeek 余额不足，请到平台充值或改用公共解析节点';
       else if (r.status === 403) e.message = '被目标站点安全策略拒绝（' + msg + '）';
       else if (r.status === 404) e.message = '这个页面抓不到内容（可能要登录，或页面没有正文）';
       else if (r.status === 429) e.message = '抓取太频繁（每秒 5 次上限），缓一下再试';
@@ -2287,9 +2287,9 @@ window.WJLive = (function () {
       if (!bases.length && !dsKey()) {
         err.code = 'NO_CHANNEL';
         err.message = '这次没取到正文';
-        err.detail = '两条免费的路：\n' +
+        err.detail = '两条路：\n' +
           '① 直接点「粘贴全文」，把正文复制进来，改写效果完全一样；\n' +
-          '② 到我「我的 → 解析服务」点「检测」，确认内置解析节点是否在线，或填一个自己的免费 Worker 地址。';
+          '② 到我「我的 → 解析服务」点「检测」，确认内置解析节点是否在线，或填一个自己的 Worker 地址。';
       } else if (!bases.length && dsErr) {
         err.message = 'DeepSeek 这次没抓到：' + dsErr.message;
       }
@@ -2335,7 +2335,6 @@ window.WJLive = (function () {
     }
     if (!p) p = '/v1';
     /* 少数聚合站把 OpenAI 兼容端点挂在 /openai 这类非版本路径上，补 /v1 反而 404 */
-    else if (/(^|\.)text\.pollinations\.ai$/i.test(u.hostname)) p = p;
     else if (!/\/v\d+$/.test(p)) p += '/v1';
     return u.origin + p;
   }
@@ -2347,18 +2346,17 @@ window.WJLive = (function () {
   }
 
   /* ---------------- 常用服务商预设 ----------------
-     内置免费通道（pollinations / llm7 / AI Horde）v3.4 起不在这里出现：
-     它们是「我的 → 内置免费模型」里的独立开关，不和用户自己的服务商混在一起。 */
+     这里只提供用户自己的服务商地址；所有模型都需用户填自己的 Key。 */
   var PRESETS = [
-    { key: 'zhipu', name: '智谱 GLM', base: 'https://open.bigmodel.cn/api/paas/v4', tip: 'glm-4-flash / glm-4v-flash 等免费模型' },
+    { key: 'zhipu', name: '智谱 GLM', base: 'https://open.bigmodel.cn/api/paas/v4', tip: 'glm-4-flash / glm-4v-flash 等型号' },
     { key: 'deepseek', name: 'DeepSeek', base: 'https://api.deepseek.com/v1', tip: 'deepseek-chat 便宜、中文稳' },
-    { key: 'siliconflow', name: '硅基流动', base: 'https://api.siliconflow.cn/v1', tip: '聚合国产开源模型，有免费额度' },
-    { key: 'dashscope', name: '阿里百炼', base: 'https://dashscope.aliyuncs.com/compatible-mode/v1', tip: 'qwen 系列，新号有免费额度' },
+    { key: 'siliconflow', name: '硅基流动', base: 'https://api.siliconflow.cn/v1', tip: '聚合国产开源模型' },
+    { key: 'dashscope', name: '阿里百炼', base: 'https://dashscope.aliyuncs.com/compatible-mode/v1', tip: 'qwen 系列' },
     { key: 'moonshot', name: 'Kimi', base: 'https://api.moonshot.cn/v1', tip: '长文压缩见长' },
     { key: 'ark', name: '火山方舟', base: 'https://ark.cn-beijing.volces.com/api/v3', tip: '豆包，需填接入点 ID（ep- 开头）' },
-    { key: 'nvidia', name: 'NVIDIA NIM', base: 'https://integrate.api.nvidia.com/v1', tip: '免费额度，但浏览器不能直连，自动走中转' },
-    { key: 'openrouter', name: 'OpenRouter', base: 'https://openrouter.ai/api/v1', tip: '几百个模型，带 :free 的才是免费' },
-    { key: 'groq', name: 'Groq', base: 'https://api.groq.com/openai/v1', tip: '速度极快，有免费档' },
+    { key: 'nvidia', name: 'NVIDIA NIM', base: 'https://integrate.api.nvidia.com/v1', tip: '浏览器不能直连，自动走中转' },
+    { key: 'openrouter', name: 'OpenRouter', base: 'https://openrouter.ai/api/v1', tip: '几百个模型，按需选择' },
+    { key: 'groq', name: 'Groq', base: 'https://api.groq.com/openai/v1', tip: '速度极快' },
     { key: 'openai', name: 'OpenAI', base: 'https://api.openai.com/v1', tip: '官方，需充值' },
     { key: 'ollama', name: '本地 Ollama', base: 'http://localhost:11434/v1', tip: '电脑上跑，不用 Key' }
   ];
@@ -2426,7 +2424,7 @@ window.WJLive = (function () {
   }
 
   /* 这几家实测允许浏览器直连（OPTIONS 回 ACAO），配了就能用，不需要中转 */
-  var CORS_FRIENDLY = /(^|\.)(deepseek\.com|siliconflow\.cn|moonshot\.cn|aliyuncs\.com|llm7\.io|pollinations\.ai)$/i;
+  var CORS_FRIENDLY = /(^|\.)(deepseek\.com|siliconflow\.cn|moonshot\.cn|aliyuncs\.com)$/i;
 
   function relayList() {
     var out = [];
@@ -2771,36 +2769,6 @@ window.WJLive = (function () {
      单独标出来，选文案模型时避开。 */
   var VISION_RE = /(vision|-vl\b|vl-|v\d|4v\b|4o\b|omni|multimodal|internvl|pixtral|llava|minicpm-v|step-1v|glm-4v|qwen-vl|grok-vision|nemotron.*vl)/i;
 
-  /* 厂商 /models 偶尔漏掉的免费型号，先摆进来，标成「待验证」，
-     点一次测试就知道真伪，不会凭空当成可用。 */
-  var KNOWN_FREE = {
-    'open.bigmodel.cn': [
-      { id: 'glm-4-flash', kind: 'chat' },
-      { id: 'glm-4-flash-250414', kind: 'chat' },
-      { id: 'glm-4v-flash', kind: 'chat' },
-      { id: 'glm-4.5-flash', kind: 'chat' },
-      { id: 'glm-z1-flash', kind: 'chat' },
-      { id: 'cogview-3-flash', kind: 'image' }
-    ],
-    'api.llm7.io': [
-      { id: 'gemma-3-27b', kind: 'chat' },
-      { id: 'gpt-oss:20b', kind: 'chat' }
-    ]
-  };
-
-  /* 内置免费备线 llm7 用固定匿名 key=unused，/models 会吐出 80 多个型号，
-     但其中绝大多数（claude / gpt-6 / gemini / deepseek 等）要真实 Key 或订阅，
-     只有下面几个是真能免费调用的。若不收敛，自动测试按「高级模型优先」排序，
-     头一批全是要钱的，6/6 全 401，用户看到的就是「Key 没通过验证 / 免费线不能用」。
-     实测（2026-11）：unused key 仅 gemma-3-27b、gpt-oss:20b 可调用；
-     gpt-oss:120b 要订阅，其余要真实 key。这里只留这两个，别让用户去撞一整屏红标。
-     注意：只有 key=unused 时才收敛；用户填了自己的真实 key 就放行全部型号。 */
-  var FREE_ANON_ONLY = {
-    host: 'api.llm7.io',
-    key: 'unused',
-    ids: ['gemma-3-27b', 'gpt-oss:20b']
-  };
-
   function annotate(id, meta) {
     var s = String(id).toLowerCase();
     meta = meta || {};
@@ -2815,7 +2783,6 @@ window.WJLive = (function () {
     if (/(^|[-_/])(o1|o3|o4|o5)|r1\b|reasoner|thinking|qwq|reason/.test(s)) tags.push('reason');
     if (/(mini|nano|flash|turbo|lite|haiku|small|air|speed|8b|7b|3b|4b|lightning|bolt)/.test(s)) tags.push('fast');
     if (/(32b|70b|72b|110b|235b|405b|550b|large|max|pro\b|opus|4\.5|sonnet|plus|ultra)/.test(s)) tags.push('heavy');
-    if (meta.free) tags.push('free');
 
     var fam = null;
     for (var i = 0; i < FAMILY.length; i++) {
@@ -2833,12 +2800,11 @@ window.WJLive = (function () {
     return { kind: kind, tags: tags, family: family, good: good };
   }
 
-  /* 排序分：免费、中文友好、已知能打排前面，自动选默认值时不再瞎挑 */
+  /* 排序分：中文友好、已知能打排前面，自动选默认值时不再瞎挑 */
   function rankOf(m) {
     var s = 0;
     if (m.kind === 'chat') s += 20;
     if (m.kind === 'image') s += 10;
-    if (m.free) s += 12;
     if (/gpt-4o|gpt-4\.1|gpt-5|claude.*sonnet|deepseek-chat|glm-4\.5|glm-4-flash|qwen-plus|qwen-max|qwen3|kimi|moonshot|gemini-2|doubao|hunyuan|ernie/.test(String(m.id).toLowerCase())) s += 8;
     if ((m.tags || []).indexOf('heavy') > -1) s += 3;
     if (/(preview|experimental|beta|alpha|deprecated|legacy)/.test(String(m.id).toLowerCase())) s -= 4;
@@ -2873,48 +2839,22 @@ window.WJLive = (function () {
       var id = typeof raw === 'string' ? raw : (raw.id || raw.model || raw.name || '');
       if (!id || seen[id]) continue;
       seen[id] = 1;
-      var price = raw && raw.pricing && (raw.pricing.prompt != null ? raw.pricing.prompt : raw.pricing.input);
-      var free = (price != null && Number(price) === 0) || /:free$/i.test(id) || raw.free === true;
       var outMod = raw && raw.architecture && raw.architecture.output_modalities;
-      var a = annotate(id, { free: free, outImage: Array.isArray(outMod) && outMod.indexOf('image') > -1 });
+      var a = annotate(id, { outImage: Array.isArray(outMod) && outMod.indexOf('image') > -1 });
       out.push({
         id: id,
         kind: a.kind,
         tags: a.tags,
         family: a.family,
         good: a.good,
-        free: !!free,
         owned: (raw && (raw.owned_by || raw.owned)) || '',
         status: ''
       });
     }
 
-    /* /models 401/403 = Key 本身有问题，摆预设型号只会误导；
-       超时、网络错也一样如实上报。只有 404（这家没有 /models）才用内置型号兜底。 */
+    /* /models 401/403 = Key 本身有问题；超时、网络错也一样如实上报。
+       404（这家没有 /models）不再补任何内置型号，直接报错让用户手动填。 */
     if (!arr.length && firstErr && firstErr.status !== 404) throw firstErr;
-
-    /* 厂商列表漏掉的已知免费型号补进来（智谱的 flash 系列经常不返回） */
-    var host = hostOf(base);
-    var extra = KNOWN_FREE[host] || [];
-    for (var k = 0; k < extra.length; k++) {
-      if (seen[extra[k].id]) continue;
-      seen[extra[k].id] = 1;
-      var a2 = annotate(extra[k].id, { free: true, outImage: extra[k].kind === 'image' });
-      out.push({
-        id: extra[k].id, kind: a2.kind, tags: a2.tags, family: a2.family,
-        good: a2.good, free: true, owned: '', status: '', preset: true
-      });
-    }
-
-    /* 内置免费备线（llm7 + 固定 key=unused）：/models 吐 80+ 型号，绝大多数要真实 Key。
-       收敛到已知能免费调用的几个，避免自动测试拿一堆要钱的型号去撞 401。
-       用户填了真实 key 则放行全部。 */
-    if (FREE_ANON_ONLY.host === host && String(cfg.key || '') === FREE_ANON_ONLY.key) {
-      var allow = {};
-      FREE_ANON_ONLY.ids.forEach(function (id) { allow[id] = 1; });
-      out = out.filter(function (m) { return allow[m.id]; });
-      out.forEach(function (m) { m.free = true; });
-    }
 
     if (!out.length) {
       var msg = (firstErr && (firstErr.message || firstErr)) || '接口没有返回模型列表';
@@ -2943,7 +2883,7 @@ window.WJLive = (function () {
     return best;
   }
 
-  /* 并发池：一次测几个，别把免费额度打爆，也别让用户干等 */
+  /* 并发池：一次测几个，别把额度打爆，也别让用户干等 */
   async function pool(items, n, fn, onTick) {
     var i = 0, done = 0, total = items.length;
     async function run() {
@@ -3229,9 +3169,9 @@ window.WJLive = (function () {
     var errs = [];
 
     /* 阶梯竞速：最多同时放行 RACE 条，每条错峰 400ms。
-       首选先发 400ms 独占窗口；若它是慢通道（如 llm7 约 20 秒），
+       首选先发 400ms 独占窗口；若它是慢通道（约 20 秒），
        第二条 400ms 后跟上，快的那条先返回就中止其余——用户不用陪首选干等。
-       错峰而非全并发，是为了不把免费额度一次性打爆。 */
+       错峰而非全并发，是为了不把额度一次性打爆。 */
     var RACE = Math.min(ordered.length, 3);
     var first = await raceBatch(ordered.slice(0, RACE), messages, opts, 18000);
     if (first.ok) {
@@ -3242,7 +3182,7 @@ window.WJLive = (function () {
     errs = errs.concat(first.errs);
 
     /* 前几名全军覆没：剩下的按健康度继续分批竞速（此时健康分已因刚才的失败下降）。
-       冷门候选只在热门全挂时才轮到，不浪费它们的免费额度。 */
+       冷门候选只在热门全挂时才轮到，不浪费它们的额度。 */
     var rest = rankCandidates(list).filter(function (p) { return ordered.slice(0, RACE).indexOf(p) === -1; });
     while (rest.length) {
       var batch = rest.slice(0, RACE);
