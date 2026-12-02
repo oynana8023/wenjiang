@@ -7279,3 +7279,508 @@ html[data-vt] .view > * {
 [data-skin="glass"] .hero-panel::before {
   display: none;
 }
+
+/* ============================================================
+   v3.8.1 自由原创工作台：把素材、指令、读懂、资料、设置收成一张清晰的工作台
+   修掉三件事：按钮类名不成套、提示条盖住主按钮、窄栏参数没有分组
+   ============================================================ */
+.btn-sm {
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: calc(var(--r-btn) - 4px);
+  font-size: var(--fs-1);
+}
+
+.cr-free .cr-hero {
+  padding: 12px 0 8px;
+}
+
+.cr-free .cr-hero h1 {
+  font-size: clamp(30px, 2.4vw, 42px);
+  line-height: 1.18;
+  margin: 0 0 8px;
+}
+
+.cr-free .cr-hero .lead {
+  max-width: 680px;
+  margin: 0;
+  font-size: var(--fs-2);
+  line-height: 1.65;
+}
+
+/* 板块切换与步骤条合成一条工具栏，别占两行 */
+.cr-free .cr-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  padding: 10px 0 14px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: var(--sp-3);
+}
+
+.cr-free .cr-board {
+  margin: 0;
+  flex: 0 0 auto;
+}
+
+.cr-free .cr-steps {
+  margin: 0;
+  flex: 0 1 auto;
+  justify-content: flex-end;
+}
+
+/* 每一块都是一个能看的卡片，而不是漂在背景上的散装文字 */
+.cr-free .sec {
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-l);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  box-shadow: inset 0 1px 0 var(--glass-hi, rgba(255, 255, 255, 0.35));
+}
+
+.cr-free .cr-left > .sec + .sec,
+.cr-free .cr-right > .sec + .sec {
+  margin-top: var(--sp-3);
+}
+
+.cr-free .sec-head {
+  margin-bottom: 10px;
+}
+
+.cr-free .cr-sec-lead {
+  margin: 0 0 8px;
+  font-size: var(--fs-1);
+  line-height: 1.55;
+}
+
+.cr-free .cr-understanding {
+  margin: 0;
+  font-size: var(--fs-2);
+  line-height: 1.72;
+}
+
+.cr-free .cr-queries {
+  margin-bottom: 10px;
+}
+
+/* 检索不通不是死路：用一张明确的行动卡替代一大段红字 */
+.cr-callout {
+  margin-top: 10px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-m);
+  background: var(--surface-2, var(--surface));
+}
+
+.cr-callout.bad {
+  border-color: color-mix(in srgb, var(--danger, #d94a5a) 36%, var(--line));
+  background: color-mix(in srgb, var(--danger, #d94a5a) 6%, var(--surface));
+}
+
+.cr-callout-title {
+  font-size: var(--fs-2);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.cr-callout p {
+  margin: 4px 0 10px;
+  font-size: var(--fs-1);
+  line-height: 1.6;
+  color: var(--ink-3);
+}
+
+.cr-callout-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cr-manual {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border: 1px dashed var(--line);
+  border-radius: var(--r-m);
+}
+
+.cr-manual[open] {
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+}
+
+.cr-manual summary {
+  cursor: pointer;
+  font-size: var(--fs-1);
+  color: var(--ink-3);
+  list-style: none;
+}
+
+.cr-manual summary::-webkit-details-marker {
+  display: none;
+}
+
+.cr-manual summary span {
+  margin-left: 6px;
+  color: var(--ink-4);
+}
+
+/* 参数分组：先给标签，再给选项，别让十几枚 chip 自己猜 */
+.cr-opt + .cr-opt {
+  margin-top: 14px;
+}
+
+.cr-opt-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.cr-opt-head span {
+  font-size: var(--fs-1);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.cr-opt-head em {
+  font-style: normal;
+  font-size: var(--fs-1);
+  color: var(--ink-4);
+}
+
+.cr-settings .field {
+  margin-top: 0;
+}
+
+/* 操作条：状态在左，动作在右；缺什么就写清楚，不让人点了个寂寞 */
+.dock-wide {
+  max-width: 1280px;
+}
+
+.dock-status {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.dock-pill {
+  padding: 3px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: var(--surface-2, var(--surface));
+  font-size: var(--fs-1);
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+
+.dock-missing {
+  font-size: var(--fs-1);
+  color: var(--acc);
+  white-space: nowrap;
+}
+
+.dock-acts {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+  margin-left: auto;
+}
+
+.dock-acts .btn {
+  white-space: nowrap;
+}
+
+.dock-note {
+  font-size: var(--fs-1);
+  color: var(--ink-4);
+  line-height: 1.5;
+}
+
+/* Toast 不再压在操作条和主按钮上 */
+.has-dock .toast {
+  bottom: calc(var(--tab-h) + env(safe-area-inset-bottom, 0px) + 148px);
+}
+
+@media (min-width: 1180px) {
+  .screen.tight.cr-page.cr-free {
+    max-width: 1280px;
+  }
+
+  .cr-free .cr-grid {
+    grid-template-columns: minmax(0, 1fr) 410px;
+    gap: 24px 32px;
+  }
+
+  .cr-free .cr-right {
+    position: sticky;
+    top: 12px;
+    max-height: calc(100vh - 190px);
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+
+  .dock.dock-wide {
+    max-width: 1280px;
+  }
+
+  .has-dock .toast {
+    bottom: 140px;
+  }
+}
+
+@media (max-width: 1179.5px) {
+  .cr-free .cr-toolbar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .cr-free .cr-steps {
+    justify-content: flex-start;
+    width: 100%;
+  }
+
+  .cr-free .cr-hero h1 {
+    font-size: 30px;
+  }
+
+  .dock-acts {
+    width: 100%;
+    justify-content: flex-end;
+    margin-left: 0;
+  }
+
+  .dock-acts .btn-primary {
+    flex: 1 1 auto;
+  }
+}
+
+/* dock 是两行：状态+动作一行，说明独占下一行，别被桌面 flex 挤到按钮右边 */
+@media (min-width: 1180px) {
+  .dock {
+    flex-wrap: wrap;
+  }
+
+  .dock .dock-row {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+
+  .dock .dock-note {
+    flex: 0 0 100%;
+    width: 100%;
+    margin-top: 6px;
+  }
+}
+
+@media (max-width: 1179.5px) {
+  .dock-row {
+    flex-wrap: wrap;
+  }
+}
+
+/* v3.8.1 第二遍：参数收成下拉，资料问题改成换行，贴正文不再重复原文 */
+.cr-settings-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.cr-input {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.cr-input > span {
+  font-size: var(--fs-1);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.cr-select {
+  width: 100%;
+  min-height: 42px;
+  padding: 0 34px 0 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-btn);
+  background-color: var(--surface);
+  background-image: linear-gradient(45deg, transparent 50%, var(--ink-4) 50%),
+    linear-gradient(135deg, var(--ink-4) 50%, transparent 50%);
+  background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+  -webkit-appearance: none;
+  appearance: none;
+  font-size: var(--fs-2);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.cr-select:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--acc) 40%, transparent);
+  outline-offset: 2px;
+}
+
+.cr-queries {
+  flex-wrap: wrap;
+  overflow: visible;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+.cr-queries .chip {
+  max-width: 100%;
+  white-space: normal;
+  text-align: left;
+  line-height: 1.45;
+  height: auto;
+  min-height: 30px;
+  padding-top: 5px;
+  padding-bottom: 5px;
+}
+
+.pv-compact {
+  padding: 10px 12px;
+}
+
+.pv-compact .pv-h {
+  margin: 0;
+}
+
+.cr-settings .cr-opt + .cr-opt {
+  margin-top: 14px;
+}
+
+@media (max-width: 420px) {
+  .cr-settings-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.cr-settings-sum {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.cr-settings-sum::-webkit-details-marker {
+  display: none;
+}
+
+.cr-settings-title {
+  flex: 0 0 auto;
+  font-size: var(--fs-2);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.cr-settings-sum em {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-style: normal;
+  font-size: var(--fs-1);
+  color: var(--ink-3);
+}
+
+.cr-settings-sum b {
+  flex: 0 0 auto;
+  font-size: var(--fs-1);
+  font-weight: 500;
+  color: var(--acc);
+}
+
+.cr-settings-body {
+  margin-top: 14px;
+}
+
+.cr-queries-box {
+  margin: 2px 0 10px;
+}
+
+.cr-queries-box summary {
+  cursor: pointer;
+  font-size: var(--fs-1);
+  color: var(--ink-3);
+  list-style: none;
+  padding: 2px 0;
+}
+
+.cr-queries-box summary::-webkit-details-marker {
+  display: none;
+}
+
+.cr-queries-box summary span {
+  margin-left: 6px;
+  color: var(--ink-4);
+}
+
+.cr-queries-box[open] .cr-queries {
+  margin-top: 8px;
+}
+
+/* 手机上还没到可写的状态时，不让一条空操作条压住「读懂它」 */
+@media (max-width: 1179.5px) {
+  .dock-free[data-ready="0"] {
+    display: none;
+  }
+}
+
+@media (max-width: 1179.5px) {
+  /* 手机上操作条只保留动作，状态和说明收起来，别把正在编辑的输入框压住 */
+  .dock-free {
+    padding: 10px 12px;
+  }
+
+  .dock-free .dock-status,
+  .dock-free .dock-note {
+    display: none;
+  }
+
+  .dock-free .dock-acts {
+    justify-content: space-between;
+  }
+
+  .dock-free .dock-acts .btn-primary {
+    flex: 1 1 auto;
+    min-height: 46px;
+  }
+
+  .has-dock .toast {
+    bottom: calc(var(--tab-h) + env(safe-area-inset-bottom, 0px) + 180px);
+  }
+}
+
+/* 右栏改成随页面滚动，不再在固定 dock 下面套一层看不见底的内部滚动 */
+@media (min-width: 1180px) {
+  .cr-free .cr-right {
+    position: static;
+    max-height: none;
+    overflow: visible;
+    padding-right: 0;
+  }
+}
+
+/* Toast 统一到页面顶部：不再压住输入框、操作条和主按钮 */
+.toast,
+.has-dock .toast {
+  top: calc(env(safe-area-inset-top, 0px) + 72px);
+  bottom: auto;
+  transform: translate(-50%, -8px);
+}
+
+.toast.on {
+  transform: translate(-50%, 0);
+}

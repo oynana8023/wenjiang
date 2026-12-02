@@ -1227,6 +1227,10 @@ window.WJCreate = (function () {
     if (!f.src) return '';
     var chars = f.src.chars || len(f.src.text || '');
     var imgs = (f.src.images || []).length;
+    /* 贴正文时原文就在上面的输入框里，不再重复一大段；只留一枚已读凭据 */
+    if (f.mode === 'text' && f.src.via === '手动粘贴') {
+      return '<div class="pv pv-compact"><div class="pv-h"><b>已读这段正文</b><span>' + chars + ' 字 · 手动粘贴</span></div></div>';
+    }
     return '<div class="pv" style="margin-top:12px"><div class="pv-h"><b>' + esc(f.src.title || '已读素材') + '</b>' +
       '<span>' + chars + ' 字' + (imgs ? ' · ' + imgs + ' 张图' : '') + '</span></div>' +
       '<div class="pv-b" style="max-height:58px;overflow:auto">' + esc(String(f.src.text || '').slice(0, 260)) + '…</div>' +
@@ -1235,7 +1239,10 @@ window.WJCreate = (function () {
   }
 
   function freeEntityChips(f) {
-    if (!f.entities.length) return '<p class="muted" style="font-size:var(--fs-1);margin:8px 0 0">还没有识别到具体对象。可以补一句型号、品牌或人名，再点一次「读懂」。</p>';
+    if (!f.entities.length) {
+      if ((f.queries || []).length) return '<p class="muted" style="font-size:var(--fs-1);margin:8px 0 0">没拆出具体对象，但已经列出 ' + f.queries.length + ' 个核查问题。有型号、品牌或人名会更准。</p>';
+      return '<p class="muted" style="font-size:var(--fs-1);margin:8px 0 0">还没有识别到具体对象。可以补一句型号、品牌或人名，再点一次「读懂」。</p>';
+    }
     return '<div class="hscroll" style="flex-wrap:wrap;overflow:visible;margin-top:10px">' + f.entities.map(function (e) {
       return '<span class="chip on" title="' + esc(e.why || '') + '">' + esc(e.name) + '<span class="muted"> · ' + freeTypeName(e.type) + '</span></span>';
     }).join('') + '</div>';
@@ -1250,29 +1257,31 @@ window.WJCreate = (function () {
     var parsed = !!f.src;
     var step = f.result ? 3 : (f.evidence.length ? 2 : (parsed ? 1 : 0));
     var evOn = f.evidence.filter(function (e) { return e.on; }).length;
-    var h = '<div class="screen tight cr-page">';
+    var ins = String(f.instruction || '').trim();
+    var ready = parsed && !!ins;
+    var missing = !parsed ? '先贴素材并读懂' : (!ins ? '先写一句指令' : '');
+    var h = '<div class="screen tight cr-page cr-free">';
     h += '<div class="cr-hero"><h1>给一条素材<br>下一个<em>指令</em></h1>' +
       '<p class="lead">链接或正文都可以。先读懂它在说什么，再查清里面的具体型号、人物和事件，最后按你的指令写一篇自己的稿子。</p></div>';
-    h += boardSwitch(c);
-    h += stepBar(step, true);
+    h += '<div class="cr-toolbar">' + boardSwitch(c) + stepBar(step, true) + '</div>';
 
     h += '<div class="cr-grid"><div class="cr-left">';
 
     /* 素材 */
-    h += '<div class="sec"><div class="sec-head"><div class="h2">素材</div><span class="sec-sub">链接或正文</span></div>';
+    h += '<div class="sec"><div class="sec-head"><div class="h2">素材</div><span class="sec-sub">先给它一个入口</span></div>';
     h += '<div class="seg" data-seg="free-mode" style="margin-bottom:10px"><span class="thumb"></span>' +
       '<button data-act="free-mode" data-mode="link" class="' + (f.mode === 'link' ? 'on' : '') + '">贴链接</button>' +
       '<button data-act="free-mode" data-mode="text" class="' + (f.mode === 'text' ? 'on' : '') + '">贴正文</button></div>';
     if (f.mode === 'link') {
       h += '<div class="field"><textarea data-free-field="link" rows="3" placeholder="粘贴文章、帖子或活动页链接，例如 https://mp.weixin.qq.com/s/…">' + esc(f.link || '') + '</textarea>' +
         '<div class="field-foot"><span class="muted">只读公开页面，不会登录你的账号</span>' +
-        '<span class="field-acts"><button class="btn ghost sm" data-act="free-paste">从剪贴板</button>' +
-        '<button class="btn dark sm" data-act="free-read">' + (f.busy ? '正在读…' : '读懂它') + '</button></span></div></div>';
+        '<span class="field-acts"><button class="btn btn-ghost btn-sm" data-act="free-paste">从剪贴板</button>' +
+        '<button class="btn btn-primary btn-sm" data-act="free-read">' + (f.busy ? '正在读…' : '读懂它') + '</button></span></div></div>';
     } else {
       h += '<div class="field"><textarea data-free-field="text" rows="4" placeholder="直接粘贴原文、聊天记录、新闻段落或你的一手素材…">' + esc(f.text || '') + '</textarea>' +
         '<div class="field-foot"><span class="muted">至少 30 字，越具体越好</span>' +
-        '<span class="field-acts"><button class="btn ghost sm" data-act="free-paste">从剪贴板</button>' +
-        '<button class="btn dark sm" data-act="free-read">' + (f.busy ? '正在读…' : '读懂它') + '</button></span></div></div>';
+        '<span class="field-acts"><button class="btn btn-ghost btn-sm" data-act="free-paste">从剪贴板</button>' +
+        '<button class="btn btn-primary btn-sm" data-act="free-read">' + (f.busy ? '正在读…' : '读懂它') + '</button></span></div></div>';
     }
     if (f.err) h += '<div class="alert bad" style="margin-top:10px">' + esc(f.err) + '</div>';
     if (f.busy) h += '<div class="note" style="margin-top:10px">' + esc(f.stepNote || '正在读素材、找需要核实的对象…') + '</div>';
@@ -1281,12 +1290,12 @@ window.WJCreate = (function () {
 
     /* 指令 */
     h += '<div class="sec"><div class="sec-head"><div class="h2">你想让我怎么写</div><span class="sec-sub">指令优先</span></div>' +
-      '<p class="muted" style="font-size:var(--fs-1);margin:0 0 8px">可以直接选一个方向，也可以自己写。指令越具体，稿子越像你。</p>' +
+      '<p class="muted cr-sec-lead">可以直接选一个方向，也可以自己写。指令越具体，稿子越像你。</p>' +
       '<div class="hscroll" style="flex-wrap:wrap;overflow:visible">' + FREE_PRESETS.map(function (p) {
         return '<button class="chip ' + (f.preset === p.key ? 'on' : '') + '" data-act="free-preset" data-key="' + p.key + '">' + p.name + '</button>';
       }).join('') + '</div>' +
       '<div class="field" style="margin-top:10px"><textarea data-free-field="instruction" rows="4" placeholder="例如：锐评这件事，角度刁钻一点；或者按原文意思写一篇小红书爆款，开头要有反差…">' + esc(f.instruction || '') + '</textarea>' +
-      '<div class="field-foot"><span class="muted">不要写“帮我写一篇”，要说清楚立场、角度、给谁看</span><span class="muted" data-free-count>' + len(f.instruction || '') + ' 字</span></div></div></div>';
+      '<div class="field-foot"><span class="muted">说清楚立场、角度、给谁看</span><span class="muted" data-free-count>' + len(f.instruction || '') + ' 字</span></div></div></div>';
 
     h += '</div><div class="cr-right">';
 
@@ -1295,7 +1304,7 @@ window.WJCreate = (function () {
     if (!parsed) {
       h += '<div class="note">贴完素材点「读懂它」，我会先拆出中心意思和需要核实的对象。</div>';
     } else {
-      h += '<p style="font-size:var(--fs-2);line-height:1.7;margin:0">' + esc(f.understanding || '还没读出中心意思') + '</p>';
+      h += '<p class="cr-understanding">' + esc(f.understanding || '还没读出中心意思') + '</p>';
       h += freeEntityChips(f);
       if (f.understandingBy) h += '<div class="tk-src">' + (f.understandingBy === 'ai' ? 'AI 读懂 · ' : '本地规则读懂 · ') + esc(f.understandingModel || '') + '</div>';
     }
@@ -1306,14 +1315,24 @@ window.WJCreate = (function () {
     if (!parsed) {
       h += '<div class="note">读完素材后，这里会列出要查的问题；比如原文提到某款手机，就查它的参数、评测和新闻。</div>';
     } else {
-      h += '<div class="hscroll" style="flex-wrap:wrap;overflow:visible;margin-bottom:8px">' + f.queries.map(function (q) {
-        return '<span class="chip">' + esc(q) + '</span>';
-      }).join('') + '</div>';
-      h += '<button class="btn soft block sm" data-act="free-search" ' + (f.searchBusy ? 'disabled' : '') + '>' + (f.searchBusy ? '正在联网查…' : (f.evidence.length ? '换一批资料' : '按这些对象去查资料')) + '</button>';
-      if (f.searchErr) h += '<div class="alert bad" style="margin-top:8px">' + esc(f.searchErr) + '</div>';
-      h += '<div class="field" style="margin-top:8px"><input data-free-field="linkInput" value="' + esc(f.linkInput || '') + '" placeholder="查不到？贴一篇报道或官网链接">' +
-        '<div class="field-foot"><span class="muted">手动补一条也能写</span><button class="mini-btn" data-act="free-addlink">加入资料</button></div></div>';
+      /* 检索失败时先把「还能怎么走」放在最上面，别让用户滚到栏底才看到 */
+      if (f.searchErr) {
+        h += '<div class="cr-callout bad"><div class="cr-callout-title">检索通道没接通，换条路走</div>' +
+          '<p>纯静态版不依赖后台也能写：贴一段资料，或直接按原文写。配好「我的 → 解析服务」后可自动联网。</p>' +
+          '<div class="cr-callout-acts"><button class="btn btn-primary btn-sm" data-act="free-focus-manual">贴一段资料</button>' +
+          '<button class="btn btn-ghost btn-sm" data-act="free-go-anyway">按原文先写</button></div></div>';
+      }
+      h += '<details class="cr-queries-box"' + (f.searchErr ? '' : ' open') + '><summary>核查问题 <span>' + f.queries.length + ' 个</span></summary>' +
+        '<div class="hscroll cr-queries">' + f.queries.map(function (q) {
+          return '<span class="chip">' + esc(q) + '</span>';
+        }).join('') + '</div></details>';
+      h += '<button class="btn btn-soft btn-block btn-sm" data-act="free-search" ' + (f.searchBusy ? 'disabled' : '') + '>' + (f.searchBusy ? '正在联网查…' : (f.evidence.length ? '换一批资料' : (f.searchErr ? '重新查一次' : '按这些对象去查资料'))) + '</button>';
       if (f.searchNote) h += '<div class="note" style="margin-top:8px">' + esc(f.searchNote) + '</div>';
+      h += '<details class="cr-manual"><summary>手动补资料 <span>不联网也能用</span></summary>' +
+        '<div class="field" style="margin-top:10px"><textarea data-free-field="manual" rows="3" placeholder="把报道里的关键段落、官网参数或你的现场记录贴进来，20 字以上。">' + esc(f.manual || '') + '</textarea>' +
+        '<div class="field-foot"><span class="muted">这段会作为资料交给模型</span><button class="btn btn-ghost btn-sm" data-act="free-addsnippet">加入资料</button></div></div>' +
+        '<div class="field" style="margin-top:8px"><input data-free-field="linkInput" value="' + esc(f.linkInput || '') + '" placeholder="有公开链接？交给解析服务读取">' +
+        '<div class="field-foot"><span class="muted">需要解析服务；没有就用上面的正文</span><button class="mini-btn" data-act="free-addlink">加入资料</button></div></div></details>';
       if (f.evidence.length) {
         h += '<div class="ev-list" style="margin-top:10px">' + f.evidence.slice(0, 7).map(function (e, i) { return evCard(e, i); }).join('') + '</div>';
         if (f.evidence.length > 7) h += '<div class="tk-src">还有 ' + (f.evidence.length - 7) + ' 条，生成时只带勾选的前 8 条</div>';
@@ -1321,30 +1340,40 @@ window.WJCreate = (function () {
     }
     h += '</div>';
 
-    /* 参数 */
-    h += '<div class="sec"><div class="sec-head"><div class="h2">成稿参数</div><span class="sec-sub">' + platformName(f.platform) + '</span></div>';
-    h += '<div class="hscroll" style="flex-wrap:wrap;overflow:visible">' + D.PLATFORMS.map(function (p) {
-      return '<button class="chip ' + (f.platform === p.key ? 'on' : '') + '" data-act="free-set" data-k="platform" data-v="' + p.key + '">' + p.name + '</button>';
-    }).join('') + '</div>';
-    h += '<div class="hscroll" style="flex-wrap:wrap;overflow:visible;margin-top:8px">' + GENRES.map(function (g) {
-      return '<button class="chip ' + (f.genre === g.key ? 'on' : '') + '" data-act="free-set" data-k="genre" data-v="' + g.key + '">' + g.name + '</button>';
-    }).join('') + '</div>';
-    h += '<div class="hscroll" style="flex-wrap:wrap;overflow:visible;margin-top:8px">' + [
+    /* 写作设置：默认收成一行摘要，点开再改，右栏不再被十几枚 chip 撑到屏外 */
+    var gName = (GENRES.filter(function (g) { return g.key === f.genre; })[0] || { name: '图文笔记' }).name;
+    var tName = ({ sharp: '犀利', warm: '温和', fun: '好玩', plain: '冷静' })[f.tone] || '犀利';
+    h += '<details class="sec cr-settings"' + (f.settingsOpen ? ' open' : '') + '><summary class="cr-settings-sum"><span class="cr-settings-title">写作设置</span>' +
+      '<em>' + esc(platformName(f.platform)) + ' · ' + esc(gName) + ' · ' + esc(tName) + '</em><b>修改</b></summary>' +
+      '<div class="cr-settings-body">';
+    h += '<div class="cr-settings-grid">' +
+      '<label class="cr-input"><span>发布平台</span><select class="cr-select" data-free-select="platform">' +
+      D.PLATFORMS.map(function (p) { return '<option value="' + p.key + '"' + (f.platform === p.key ? ' selected' : '') + '>' + p.name + '</option>'; }).join('') +
+      '</select></label>' +
+      '<label class="cr-input"><span>体裁</span><select class="cr-select" data-free-select="genre">' +
+      GENRES.map(function (g) { return '<option value="' + g.key + '"' + (f.genre === g.key ? ' selected' : '') + '>' + g.name + '</option>'; }).join('') +
+      '</select></label></div>';
+    h += '<div class="cr-opt"><div class="cr-opt-head"><span>语气</span><em>决定怎么说</em></div><div class="hscroll">' + [
       ['sharp', '犀利'], ['warm', '温和'], ['fun', '好玩'], ['plain', '冷静']
     ].map(function (t) {
       return '<button class="chip ' + (f.tone === t[0] ? 'on' : '') + '" data-act="free-set" data-k="tone" data-v="' + t[0] + '">' + t[1] + '</button>';
-    }).join('') + '</div>' +
-      '<div class="field" style="margin-top:10px"><input type="number" min="0" max="3000" step="50" data-free-field="words" value="' + (f.words || '') + '" placeholder="字数，留空按体裁默认">' +
-      '<div class="field-foot"><span class="muted">留空：短帖 300 / 长文 900</span></div></div></div>';
-
-    h += '</div></div>';
+    }).join('') + '</div></div>';
+    h += '<div class="cr-opt"><div class="cr-opt-head"><span>字数</span><em>留空按体裁默认</em></div>' +
+      '<div class="field"><input type="number" min="0" max="3000" step="50" data-free-field="words" value="' + (f.words || '') + '" placeholder="短帖 300 / 长文 900">' +
+      '<div class="field-foot"><span class="muted">不会超出平台上限</span></div></div></div>';
+    h += '</div></details>';
 
     /* 操作条 */
-    h += '<div class="dock"><div class="dock-row"><div class="tk-src" style="margin:0"><span>已选 ' + evOn + ' 条资料</span>' +
-      '<span>·</span><span>' + f.entities.length + ' 个待核对象</span>' +
-      (f.result ? '<span>·</span><span>上一次：' + f.result.words + ' 字</span>' : '') + '</div>' +
-      '<button class="btn dark lg" data-act="free-go" ' + (f.genBusy || f.busy ? 'disabled' : '') + '>' + (f.genBusy ? '正在写…' : (f.result ? '再写一稿' : '写这篇原创')) + '</button></div>' +
-      '<div class="dock-note">' + (f.genBusy ? '模型在按你的指令写，通常会跑十几秒到一分钟。' : '只把勾选的资料交给模型；没有出处的数字会被拦下。') + '</div></div>';
+    var statusBits = '<span class="dock-pill">' + evOn + ' 条资料</span><span class="dock-pill">' + (f.entities.length ? f.entities.length + ' 个待核对象' : (f.queries.length ? f.queries.length + ' 个核查问题' : '0 个待核对象')) + '</span>';
+    if (f.result) statusBits += '<span class="dock-pill">上次 ' + f.result.words + ' 字</span>';
+    var note = missing ? ('还差一步：' + missing) : (!evOn ? '还没选资料：可直接按原文写，或补一段资料再写。' : '只把勾选的资料交给模型；没有出处的数字会被拦下。');
+    if (f.genBusy) note = '模型在按你的指令写，通常会跑十几秒到一分钟。';
+    h += '<div class="dock dock-wide dock-free" data-ready="' + (ready ? '1' : '0') + '"><div class="dock-row"><div class="dock-status" aria-live="polite">' + statusBits +
+      (missing ? '<span class="dock-missing">' + missing + '</span>' : '') + '</div>' +
+      '<div class="dock-acts">' +
+      (ready && !evOn && !f.genBusy ? '<button class="btn btn-ghost btn-sm" data-act="free-go-anyway">不查，直接写</button>' : '') +
+      '<button class="btn btn-primary btn-lg" data-act="free-go" ' + (!ready || f.genBusy || f.busy ? 'disabled' : '') + '>' + (f.genBusy ? '正在写…' : (f.result ? '再写一稿' : '写这篇原创')) + '</button></div></div>' +
+      '<div class="dock-note">' + note + '</div></div>';
     h += '</div>';
     return h;
   }
@@ -1379,9 +1408,9 @@ window.WJCreate = (function () {
     }
     h += '</div></div>';
     h += '<div class="dock"><div class="dock-row"><div class="tk-src" style="margin:0"><span>' + r.words + ' 字</span><span>·</span><span>第 ' + (r.rounds || 1) + ' 稿</span></div>' +
-      '<div class="hscroll" style="gap:8px"><button class="btn ghost" data-act="free-back">改指令</button>' +
-      '<button class="btn ghost" data-act="free-copy">复制全文</button>' +
-      '<button class="btn dark" data-act="free-go">再写一稿</button></div></div></div>';
+      '<div class="hscroll" style="gap:8px"><button class="btn btn-ghost btn-sm" data-act="free-back">改指令</button>' +
+      '<button class="btn btn-ghost btn-sm" data-act="free-copy">复制全文</button>' +
+      '<button class="btn btn-primary btn-sm" data-act="free-go">再写一稿</button></div></div></div>';
     h += '</div>';
     return h;
   }

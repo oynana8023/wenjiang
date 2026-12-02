@@ -6,7 +6,7 @@
 
   var D = window.WJData, E = window.WJEngine, L = window.WJLive, U = window.WJUI, C = window.WJCreate;
 
-  var VERSION = 'v3.8.0';
+  var VERSION = 'v3.8.1';
   var DAILY = 20;
   var KEY = 'wj.v2';
 
@@ -52,8 +52,8 @@
         mode: 'link', link: '', text: '', busy: false, err: '', stepNote: '',
         src: null, understanding: '', understandingBy: '', understandingModel: '',
         entities: [], queries: [], instruction: '', preset: '',
-        evidence: [], searchBusy: false, searchNote: '', searchErr: '', linkInput: '',
-        platform: 'xhs', genre: 'note', words: 0, tone: 'sharp',
+        evidence: [], searchBusy: false, searchNote: '', searchErr: '', linkInput: '', manual: '',
+        platform: 'xhs', genre: 'note', words: 0, tone: 'sharp', settingsOpen: false,
         genBusy: false, result: null
       },
       src: null, task: null, picks: [], edit: false,
@@ -385,7 +385,8 @@
     else html = U.me(state);
 
     var dockHtml = '';
-    var idx = html.lastIndexOf('<div class="dock">');
+    /* v3.8.1：dock 允许带额外类名（如 dock-wide），不能只匹配完全一样的 class */
+    var idx = Math.max(html.lastIndexOf('<div class="dock">'), html.lastIndexOf('<div class="dock '));
     if (idx > -1) {
       dockHtml = html.slice(idx);
       html = html.slice(0, idx);
@@ -3020,6 +3021,8 @@
     f.evidence = [];
     f.searchErr = '';
     f.searchNote = '';
+    f.linkInput = '';
+    f.manual = '';
     f.result = null;
   }
 
@@ -3133,7 +3136,7 @@
     f.searchBusy = false;
     var added = freeApplyResearch(r);
     if (!Object.keys(r.channels || {}).length) {
-      f.searchErr = '这次没连上检索通道。去「我的 → 解析服务」填一个 Worker 地址，或在下面贴一篇报道/官网链接手动补资料。';
+      f.searchErr = '这次没连上检索通道。纯静态版可以把关键段落贴进来，或按原文直接写；配好「我的 → 解析服务」后可自动联网。';
     } else if (!f.evidence.length) {
       f.searchErr = r.error || '通道有响应，但没查到能用的结果。换一批问法再试，或把原文里的具体型号补进指令。';
     } else {
@@ -3164,6 +3167,29 @@
     } catch (e) {
       toast('这篇没读成：' + ((e && e.message) || '解析失败'), 3200);
     }
+  }
+
+  function freeAddSnippet() {
+    var f = freeState();
+    var text = String(f.manual || '').trim();
+    if (text.length < 20) { toast('至少贴 20 字，太短没法当资料'); return; }
+    f.evidence.unshift({
+      id: 'fm' + Date.now(), title: '手动补的资料', url: '',
+      site: '手动粘贴', date: '', snippet: text.slice(0, 240),
+      text: text.slice(0, 2200), on: true, rel: 100, from: 'manual'
+    });
+    f.manual = '';
+    f.searchErr = '';
+    f.searchNote = '已加入 1 条手动资料：' + text.replace(/\s+/g, '').length + ' 字';
+    render('same');
+    toast('已加入资料，写的时候会带上这段');
+  }
+
+  function freeFocusManual() {
+    var d = document.querySelector('.cr-manual');
+    if (d) d.open = true;
+    var t = document.querySelector('[data-free-field="manual"]');
+    if (t) { t.focus(); t.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
   }
 
   function freeAskWrite(skipAsk) {
@@ -3390,6 +3416,15 @@
 
       case 'free-addlink':
         freeAddLink();
+        break;
+
+      case 'free-addsnippet':
+        freeAddSnippet();
+        break;
+
+      case 'free-focus-manual':
+        closeSheet();
+        freeFocusManual();
         break;
 
       case 'free-go':
@@ -4698,6 +4733,23 @@
       });
     });
 
+    app.addEventListener('toggle', function (e) {
+      if (e.target && e.target.classList && e.target.classList.contains('cr-settings')) {
+        freeState().settingsOpen = !!e.target.open;
+      }
+    }, true);
+
+    app.addEventListener('change', function (e) {
+      var fs = e.target.closest('[data-free-select]');
+      if (!fs) return;
+      var f = freeState();
+      var key = fs.dataset.freeSelect;
+      if (key === 'platform' || key === 'genre') {
+        f[key] = fs.value;
+        render('same');
+      }
+    });
+
     app.addEventListener('input', function (e) {
       var cf = e.target.closest('[data-cr-field]');
       if (cf) {
@@ -4735,6 +4787,8 @@
           ff.words = Number(freeEl.value) || 0;
         } else if (fk === 'linkInput') {
           ff.linkInput = freeEl.value;
+        } else if (fk === 'manual') {
+          ff.manual = freeEl.value;
         }
         if (freeEl.tagName === 'TEXTAREA') {
           freeEl.style.height = 'auto';

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 文匠 AI · 单文件构建 2026-12-01T18:42:59.771Z · 源文件见 src/ 与 assets/ -->
+<!-- 文匠 AI · 单文件构建 2026-12-02T06:11:25.820Z · 源文件见 src/ 与 assets/ -->
 <html lang="zh-CN" data-theme="light" data-skin="glass">
 <head>
 <meta charset="UTF-8">
@@ -7313,6 +7313,511 @@ html[data-vt] .view > * {
 [data-skin="glass"] .layer .sheet::before,
 [data-skin="glass"] .hero-panel::before {
   display: none;
+}
+
+/* ============================================================
+   v3.8.1 自由原创工作台：把素材、指令、读懂、资料、设置收成一张清晰的工作台
+   修掉三件事：按钮类名不成套、提示条盖住主按钮、窄栏参数没有分组
+   ============================================================ */
+.btn-sm {
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: calc(var(--r-btn) - 4px);
+  font-size: var(--fs-1);
+}
+
+.cr-free .cr-hero {
+  padding: 12px 0 8px;
+}
+
+.cr-free .cr-hero h1 {
+  font-size: clamp(30px, 2.4vw, 42px);
+  line-height: 1.18;
+  margin: 0 0 8px;
+}
+
+.cr-free .cr-hero .lead {
+  max-width: 680px;
+  margin: 0;
+  font-size: var(--fs-2);
+  line-height: 1.65;
+}
+
+/* 板块切换与步骤条合成一条工具栏，别占两行 */
+.cr-free .cr-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  padding: 10px 0 14px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: var(--sp-3);
+}
+
+.cr-free .cr-board {
+  margin: 0;
+  flex: 0 0 auto;
+}
+
+.cr-free .cr-steps {
+  margin: 0;
+  flex: 0 1 auto;
+  justify-content: flex-end;
+}
+
+/* 每一块都是一个能看的卡片，而不是漂在背景上的散装文字 */
+.cr-free .sec {
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-l);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  box-shadow: inset 0 1px 0 var(--glass-hi, rgba(255, 255, 255, 0.35));
+}
+
+.cr-free .cr-left > .sec + .sec,
+.cr-free .cr-right > .sec + .sec {
+  margin-top: var(--sp-3);
+}
+
+.cr-free .sec-head {
+  margin-bottom: 10px;
+}
+
+.cr-free .cr-sec-lead {
+  margin: 0 0 8px;
+  font-size: var(--fs-1);
+  line-height: 1.55;
+}
+
+.cr-free .cr-understanding {
+  margin: 0;
+  font-size: var(--fs-2);
+  line-height: 1.72;
+}
+
+.cr-free .cr-queries {
+  margin-bottom: 10px;
+}
+
+/* 检索不通不是死路：用一张明确的行动卡替代一大段红字 */
+.cr-callout {
+  margin-top: 10px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-m);
+  background: var(--surface-2, var(--surface));
+}
+
+.cr-callout.bad {
+  border-color: color-mix(in srgb, var(--danger, #d94a5a) 36%, var(--line));
+  background: color-mix(in srgb, var(--danger, #d94a5a) 6%, var(--surface));
+}
+
+.cr-callout-title {
+  font-size: var(--fs-2);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.cr-callout p {
+  margin: 4px 0 10px;
+  font-size: var(--fs-1);
+  line-height: 1.6;
+  color: var(--ink-3);
+}
+
+.cr-callout-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cr-manual {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border: 1px dashed var(--line);
+  border-radius: var(--r-m);
+}
+
+.cr-manual[open] {
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+}
+
+.cr-manual summary {
+  cursor: pointer;
+  font-size: var(--fs-1);
+  color: var(--ink-3);
+  list-style: none;
+}
+
+.cr-manual summary::-webkit-details-marker {
+  display: none;
+}
+
+.cr-manual summary span {
+  margin-left: 6px;
+  color: var(--ink-4);
+}
+
+/* 参数分组：先给标签，再给选项，别让十几枚 chip 自己猜 */
+.cr-opt + .cr-opt {
+  margin-top: 14px;
+}
+
+.cr-opt-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.cr-opt-head span {
+  font-size: var(--fs-1);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.cr-opt-head em {
+  font-style: normal;
+  font-size: var(--fs-1);
+  color: var(--ink-4);
+}
+
+.cr-settings .field {
+  margin-top: 0;
+}
+
+/* 操作条：状态在左，动作在右；缺什么就写清楚，不让人点了个寂寞 */
+.dock-wide {
+  max-width: 1280px;
+}
+
+.dock-status {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.dock-pill {
+  padding: 3px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: var(--surface-2, var(--surface));
+  font-size: var(--fs-1);
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+
+.dock-missing {
+  font-size: var(--fs-1);
+  color: var(--acc);
+  white-space: nowrap;
+}
+
+.dock-acts {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+  margin-left: auto;
+}
+
+.dock-acts .btn {
+  white-space: nowrap;
+}
+
+.dock-note {
+  font-size: var(--fs-1);
+  color: var(--ink-4);
+  line-height: 1.5;
+}
+
+/* Toast 不再压在操作条和主按钮上 */
+.has-dock .toast {
+  bottom: calc(var(--tab-h) + env(safe-area-inset-bottom, 0px) + 148px);
+}
+
+@media (min-width: 1180px) {
+  .screen.tight.cr-page.cr-free {
+    max-width: 1280px;
+  }
+
+  .cr-free .cr-grid {
+    grid-template-columns: minmax(0, 1fr) 410px;
+    gap: 24px 32px;
+  }
+
+  .cr-free .cr-right {
+    position: sticky;
+    top: 12px;
+    max-height: calc(100vh - 190px);
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+
+  .dock.dock-wide {
+    max-width: 1280px;
+  }
+
+  .has-dock .toast {
+    bottom: 140px;
+  }
+}
+
+@media (max-width: 1179.5px) {
+  .cr-free .cr-toolbar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .cr-free .cr-steps {
+    justify-content: flex-start;
+    width: 100%;
+  }
+
+  .cr-free .cr-hero h1 {
+    font-size: 30px;
+  }
+
+  .dock-acts {
+    width: 100%;
+    justify-content: flex-end;
+    margin-left: 0;
+  }
+
+  .dock-acts .btn-primary {
+    flex: 1 1 auto;
+  }
+}
+
+/* dock 是两行：状态+动作一行，说明独占下一行，别被桌面 flex 挤到按钮右边 */
+@media (min-width: 1180px) {
+  .dock {
+    flex-wrap: wrap;
+  }
+
+  .dock .dock-row {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+
+  .dock .dock-note {
+    flex: 0 0 100%;
+    width: 100%;
+    margin-top: 6px;
+  }
+}
+
+@media (max-width: 1179.5px) {
+  .dock-row {
+    flex-wrap: wrap;
+  }
+}
+
+/* v3.8.1 第二遍：参数收成下拉，资料问题改成换行，贴正文不再重复原文 */
+.cr-settings-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.cr-input {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.cr-input > span {
+  font-size: var(--fs-1);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.cr-select {
+  width: 100%;
+  min-height: 42px;
+  padding: 0 34px 0 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-btn);
+  background-color: var(--surface);
+  background-image: linear-gradient(45deg, transparent 50%, var(--ink-4) 50%),
+    linear-gradient(135deg, var(--ink-4) 50%, transparent 50%);
+  background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+  -webkit-appearance: none;
+  appearance: none;
+  font-size: var(--fs-2);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.cr-select:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--acc) 40%, transparent);
+  outline-offset: 2px;
+}
+
+.cr-queries {
+  flex-wrap: wrap;
+  overflow: visible;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+.cr-queries .chip {
+  max-width: 100%;
+  white-space: normal;
+  text-align: left;
+  line-height: 1.45;
+  height: auto;
+  min-height: 30px;
+  padding-top: 5px;
+  padding-bottom: 5px;
+}
+
+.pv-compact {
+  padding: 10px 12px;
+}
+
+.pv-compact .pv-h {
+  margin: 0;
+}
+
+.cr-settings .cr-opt + .cr-opt {
+  margin-top: 14px;
+}
+
+@media (max-width: 420px) {
+  .cr-settings-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.cr-settings-sum {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.cr-settings-sum::-webkit-details-marker {
+  display: none;
+}
+
+.cr-settings-title {
+  flex: 0 0 auto;
+  font-size: var(--fs-2);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.cr-settings-sum em {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-style: normal;
+  font-size: var(--fs-1);
+  color: var(--ink-3);
+}
+
+.cr-settings-sum b {
+  flex: 0 0 auto;
+  font-size: var(--fs-1);
+  font-weight: 500;
+  color: var(--acc);
+}
+
+.cr-settings-body {
+  margin-top: 14px;
+}
+
+.cr-queries-box {
+  margin: 2px 0 10px;
+}
+
+.cr-queries-box summary {
+  cursor: pointer;
+  font-size: var(--fs-1);
+  color: var(--ink-3);
+  list-style: none;
+  padding: 2px 0;
+}
+
+.cr-queries-box summary::-webkit-details-marker {
+  display: none;
+}
+
+.cr-queries-box summary span {
+  margin-left: 6px;
+  color: var(--ink-4);
+}
+
+.cr-queries-box[open] .cr-queries {
+  margin-top: 8px;
+}
+
+/* 手机上还没到可写的状态时，不让一条空操作条压住「读懂它」 */
+@media (max-width: 1179.5px) {
+  .dock-free[data-ready="0"] {
+    display: none;
+  }
+}
+
+@media (max-width: 1179.5px) {
+  /* 手机上操作条只保留动作，状态和说明收起来，别把正在编辑的输入框压住 */
+  .dock-free {
+    padding: 10px 12px;
+  }
+
+  .dock-free .dock-status,
+  .dock-free .dock-note {
+    display: none;
+  }
+
+  .dock-free .dock-acts {
+    justify-content: space-between;
+  }
+
+  .dock-free .dock-acts .btn-primary {
+    flex: 1 1 auto;
+    min-height: 46px;
+  }
+
+  .has-dock .toast {
+    bottom: calc(var(--tab-h) + env(safe-area-inset-bottom, 0px) + 180px);
+  }
+}
+
+/* 右栏改成随页面滚动，不再在固定 dock 下面套一层看不见底的内部滚动 */
+@media (min-width: 1180px) {
+  .cr-free .cr-right {
+    position: static;
+    max-height: none;
+    overflow: visible;
+    padding-right: 0;
+  }
+}
+
+/* Toast 统一到页面顶部：不再压住输入框、操作条和主按钮 */
+.toast,
+.has-dock .toast {
+  top: calc(env(safe-area-inset-top, 0px) + 72px);
+  bottom: auto;
+  transform: translate(-50%, -8px);
+}
+
+.toast.on {
+  transform: translate(-50%, 0);
 }
 
 </style>
@@ -18914,6 +19419,10 @@ window.WJCreate = (function () {
     if (!f.src) return '';
     var chars = f.src.chars || len(f.src.text || '');
     var imgs = (f.src.images || []).length;
+    /* 贴正文时原文就在上面的输入框里，不再重复一大段；只留一枚已读凭据 */
+    if (f.mode === 'text' && f.src.via === '手动粘贴') {
+      return '<div class="pv pv-compact"><div class="pv-h"><b>已读这段正文</b><span>' + chars + ' 字 · 手动粘贴</span></div></div>';
+    }
     return '<div class="pv" style="margin-top:12px"><div class="pv-h"><b>' + esc(f.src.title || '已读素材') + '</b>' +
       '<span>' + chars + ' 字' + (imgs ? ' · ' + imgs + ' 张图' : '') + '</span></div>' +
       '<div class="pv-b" style="max-height:58px;overflow:auto">' + esc(String(f.src.text || '').slice(0, 260)) + '…</div>' +
@@ -18922,7 +19431,10 @@ window.WJCreate = (function () {
   }
 
   function freeEntityChips(f) {
-    if (!f.entities.length) return '<p class="muted" style="font-size:var(--fs-1);margin:8px 0 0">还没有识别到具体对象。可以补一句型号、品牌或人名，再点一次「读懂」。</p>';
+    if (!f.entities.length) {
+      if ((f.queries || []).length) return '<p class="muted" style="font-size:var(--fs-1);margin:8px 0 0">没拆出具体对象，但已经列出 ' + f.queries.length + ' 个核查问题。有型号、品牌或人名会更准。</p>';
+      return '<p class="muted" style="font-size:var(--fs-1);margin:8px 0 0">还没有识别到具体对象。可以补一句型号、品牌或人名，再点一次「读懂」。</p>';
+    }
     return '<div class="hscroll" style="flex-wrap:wrap;overflow:visible;margin-top:10px">' + f.entities.map(function (e) {
       return '<span class="chip on" title="' + esc(e.why || '') + '">' + esc(e.name) + '<span class="muted"> · ' + freeTypeName(e.type) + '</span></span>';
     }).join('') + '</div>';
@@ -18937,29 +19449,31 @@ window.WJCreate = (function () {
     var parsed = !!f.src;
     var step = f.result ? 3 : (f.evidence.length ? 2 : (parsed ? 1 : 0));
     var evOn = f.evidence.filter(function (e) { return e.on; }).length;
-    var h = '<div class="screen tight cr-page">';
+    var ins = String(f.instruction || '').trim();
+    var ready = parsed && !!ins;
+    var missing = !parsed ? '先贴素材并读懂' : (!ins ? '先写一句指令' : '');
+    var h = '<div class="screen tight cr-page cr-free">';
     h += '<div class="cr-hero"><h1>给一条素材<br>下一个<em>指令</em></h1>' +
       '<p class="lead">链接或正文都可以。先读懂它在说什么，再查清里面的具体型号、人物和事件，最后按你的指令写一篇自己的稿子。</p></div>';
-    h += boardSwitch(c);
-    h += stepBar(step, true);
+    h += '<div class="cr-toolbar">' + boardSwitch(c) + stepBar(step, true) + '</div>';
 
     h += '<div class="cr-grid"><div class="cr-left">';
 
     /* 素材 */
-    h += '<div class="sec"><div class="sec-head"><div class="h2">素材</div><span class="sec-sub">链接或正文</span></div>';
+    h += '<div class="sec"><div class="sec-head"><div class="h2">素材</div><span class="sec-sub">先给它一个入口</span></div>';
     h += '<div class="seg" data-seg="free-mode" style="margin-bottom:10px"><span class="thumb"></span>' +
       '<button data-act="free-mode" data-mode="link" class="' + (f.mode === 'link' ? 'on' : '') + '">贴链接</button>' +
       '<button data-act="free-mode" data-mode="text" class="' + (f.mode === 'text' ? 'on' : '') + '">贴正文</button></div>';
     if (f.mode === 'link') {
       h += '<div class="field"><textarea data-free-field="link" rows="3" placeholder="粘贴文章、帖子或活动页链接，例如 https://mp.weixin.qq.com/s/…">' + esc(f.link || '') + '</textarea>' +
         '<div class="field-foot"><span class="muted">只读公开页面，不会登录你的账号</span>' +
-        '<span class="field-acts"><button class="btn ghost sm" data-act="free-paste">从剪贴板</button>' +
-        '<button class="btn dark sm" data-act="free-read">' + (f.busy ? '正在读…' : '读懂它') + '</button></span></div></div>';
+        '<span class="field-acts"><button class="btn btn-ghost btn-sm" data-act="free-paste">从剪贴板</button>' +
+        '<button class="btn btn-primary btn-sm" data-act="free-read">' + (f.busy ? '正在读…' : '读懂它') + '</button></span></div></div>';
     } else {
       h += '<div class="field"><textarea data-free-field="text" rows="4" placeholder="直接粘贴原文、聊天记录、新闻段落或你的一手素材…">' + esc(f.text || '') + '</textarea>' +
         '<div class="field-foot"><span class="muted">至少 30 字，越具体越好</span>' +
-        '<span class="field-acts"><button class="btn ghost sm" data-act="free-paste">从剪贴板</button>' +
-        '<button class="btn dark sm" data-act="free-read">' + (f.busy ? '正在读…' : '读懂它') + '</button></span></div></div>';
+        '<span class="field-acts"><button class="btn btn-ghost btn-sm" data-act="free-paste">从剪贴板</button>' +
+        '<button class="btn btn-primary btn-sm" data-act="free-read">' + (f.busy ? '正在读…' : '读懂它') + '</button></span></div></div>';
     }
     if (f.err) h += '<div class="alert bad" style="margin-top:10px">' + esc(f.err) + '</div>';
     if (f.busy) h += '<div class="note" style="margin-top:10px">' + esc(f.stepNote || '正在读素材、找需要核实的对象…') + '</div>';
@@ -18968,12 +19482,12 @@ window.WJCreate = (function () {
 
     /* 指令 */
     h += '<div class="sec"><div class="sec-head"><div class="h2">你想让我怎么写</div><span class="sec-sub">指令优先</span></div>' +
-      '<p class="muted" style="font-size:var(--fs-1);margin:0 0 8px">可以直接选一个方向，也可以自己写。指令越具体，稿子越像你。</p>' +
+      '<p class="muted cr-sec-lead">可以直接选一个方向，也可以自己写。指令越具体，稿子越像你。</p>' +
       '<div class="hscroll" style="flex-wrap:wrap;overflow:visible">' + FREE_PRESETS.map(function (p) {
         return '<button class="chip ' + (f.preset === p.key ? 'on' : '') + '" data-act="free-preset" data-key="' + p.key + '">' + p.name + '</button>';
       }).join('') + '</div>' +
       '<div class="field" style="margin-top:10px"><textarea data-free-field="instruction" rows="4" placeholder="例如：锐评这件事，角度刁钻一点；或者按原文意思写一篇小红书爆款，开头要有反差…">' + esc(f.instruction || '') + '</textarea>' +
-      '<div class="field-foot"><span class="muted">不要写“帮我写一篇”，要说清楚立场、角度、给谁看</span><span class="muted" data-free-count>' + len(f.instruction || '') + ' 字</span></div></div></div>';
+      '<div class="field-foot"><span class="muted">说清楚立场、角度、给谁看</span><span class="muted" data-free-count>' + len(f.instruction || '') + ' 字</span></div></div></div>';
 
     h += '</div><div class="cr-right">';
 
@@ -18982,7 +19496,7 @@ window.WJCreate = (function () {
     if (!parsed) {
       h += '<div class="note">贴完素材点「读懂它」，我会先拆出中心意思和需要核实的对象。</div>';
     } else {
-      h += '<p style="font-size:var(--fs-2);line-height:1.7;margin:0">' + esc(f.understanding || '还没读出中心意思') + '</p>';
+      h += '<p class="cr-understanding">' + esc(f.understanding || '还没读出中心意思') + '</p>';
       h += freeEntityChips(f);
       if (f.understandingBy) h += '<div class="tk-src">' + (f.understandingBy === 'ai' ? 'AI 读懂 · ' : '本地规则读懂 · ') + esc(f.understandingModel || '') + '</div>';
     }
@@ -18993,14 +19507,24 @@ window.WJCreate = (function () {
     if (!parsed) {
       h += '<div class="note">读完素材后，这里会列出要查的问题；比如原文提到某款手机，就查它的参数、评测和新闻。</div>';
     } else {
-      h += '<div class="hscroll" style="flex-wrap:wrap;overflow:visible;margin-bottom:8px">' + f.queries.map(function (q) {
-        return '<span class="chip">' + esc(q) + '</span>';
-      }).join('') + '</div>';
-      h += '<button class="btn soft block sm" data-act="free-search" ' + (f.searchBusy ? 'disabled' : '') + '>' + (f.searchBusy ? '正在联网查…' : (f.evidence.length ? '换一批资料' : '按这些对象去查资料')) + '</button>';
-      if (f.searchErr) h += '<div class="alert bad" style="margin-top:8px">' + esc(f.searchErr) + '</div>';
-      h += '<div class="field" style="margin-top:8px"><input data-free-field="linkInput" value="' + esc(f.linkInput || '') + '" placeholder="查不到？贴一篇报道或官网链接">' +
-        '<div class="field-foot"><span class="muted">手动补一条也能写</span><button class="mini-btn" data-act="free-addlink">加入资料</button></div></div>';
+      /* 检索失败时先把「还能怎么走」放在最上面，别让用户滚到栏底才看到 */
+      if (f.searchErr) {
+        h += '<div class="cr-callout bad"><div class="cr-callout-title">检索通道没接通，换条路走</div>' +
+          '<p>纯静态版不依赖后台也能写：贴一段资料，或直接按原文写。配好「我的 → 解析服务」后可自动联网。</p>' +
+          '<div class="cr-callout-acts"><button class="btn btn-primary btn-sm" data-act="free-focus-manual">贴一段资料</button>' +
+          '<button class="btn btn-ghost btn-sm" data-act="free-go-anyway">按原文先写</button></div></div>';
+      }
+      h += '<details class="cr-queries-box"' + (f.searchErr ? '' : ' open') + '><summary>核查问题 <span>' + f.queries.length + ' 个</span></summary>' +
+        '<div class="hscroll cr-queries">' + f.queries.map(function (q) {
+          return '<span class="chip">' + esc(q) + '</span>';
+        }).join('') + '</div></details>';
+      h += '<button class="btn btn-soft btn-block btn-sm" data-act="free-search" ' + (f.searchBusy ? 'disabled' : '') + '>' + (f.searchBusy ? '正在联网查…' : (f.evidence.length ? '换一批资料' : (f.searchErr ? '重新查一次' : '按这些对象去查资料'))) + '</button>';
       if (f.searchNote) h += '<div class="note" style="margin-top:8px">' + esc(f.searchNote) + '</div>';
+      h += '<details class="cr-manual"><summary>手动补资料 <span>不联网也能用</span></summary>' +
+        '<div class="field" style="margin-top:10px"><textarea data-free-field="manual" rows="3" placeholder="把报道里的关键段落、官网参数或你的现场记录贴进来，20 字以上。">' + esc(f.manual || '') + '</textarea>' +
+        '<div class="field-foot"><span class="muted">这段会作为资料交给模型</span><button class="btn btn-ghost btn-sm" data-act="free-addsnippet">加入资料</button></div></div>' +
+        '<div class="field" style="margin-top:8px"><input data-free-field="linkInput" value="' + esc(f.linkInput || '') + '" placeholder="有公开链接？交给解析服务读取">' +
+        '<div class="field-foot"><span class="muted">需要解析服务；没有就用上面的正文</span><button class="mini-btn" data-act="free-addlink">加入资料</button></div></div></details>';
       if (f.evidence.length) {
         h += '<div class="ev-list" style="margin-top:10px">' + f.evidence.slice(0, 7).map(function (e, i) { return evCard(e, i); }).join('') + '</div>';
         if (f.evidence.length > 7) h += '<div class="tk-src">还有 ' + (f.evidence.length - 7) + ' 条，生成时只带勾选的前 8 条</div>';
@@ -19008,30 +19532,40 @@ window.WJCreate = (function () {
     }
     h += '</div>';
 
-    /* 参数 */
-    h += '<div class="sec"><div class="sec-head"><div class="h2">成稿参数</div><span class="sec-sub">' + platformName(f.platform) + '</span></div>';
-    h += '<div class="hscroll" style="flex-wrap:wrap;overflow:visible">' + D.PLATFORMS.map(function (p) {
-      return '<button class="chip ' + (f.platform === p.key ? 'on' : '') + '" data-act="free-set" data-k="platform" data-v="' + p.key + '">' + p.name + '</button>';
-    }).join('') + '</div>';
-    h += '<div class="hscroll" style="flex-wrap:wrap;overflow:visible;margin-top:8px">' + GENRES.map(function (g) {
-      return '<button class="chip ' + (f.genre === g.key ? 'on' : '') + '" data-act="free-set" data-k="genre" data-v="' + g.key + '">' + g.name + '</button>';
-    }).join('') + '</div>';
-    h += '<div class="hscroll" style="flex-wrap:wrap;overflow:visible;margin-top:8px">' + [
+    /* 写作设置：默认收成一行摘要，点开再改，右栏不再被十几枚 chip 撑到屏外 */
+    var gName = (GENRES.filter(function (g) { return g.key === f.genre; })[0] || { name: '图文笔记' }).name;
+    var tName = ({ sharp: '犀利', warm: '温和', fun: '好玩', plain: '冷静' })[f.tone] || '犀利';
+    h += '<details class="sec cr-settings"' + (f.settingsOpen ? ' open' : '') + '><summary class="cr-settings-sum"><span class="cr-settings-title">写作设置</span>' +
+      '<em>' + esc(platformName(f.platform)) + ' · ' + esc(gName) + ' · ' + esc(tName) + '</em><b>修改</b></summary>' +
+      '<div class="cr-settings-body">';
+    h += '<div class="cr-settings-grid">' +
+      '<label class="cr-input"><span>发布平台</span><select class="cr-select" data-free-select="platform">' +
+      D.PLATFORMS.map(function (p) { return '<option value="' + p.key + '"' + (f.platform === p.key ? ' selected' : '') + '>' + p.name + '</option>'; }).join('') +
+      '</select></label>' +
+      '<label class="cr-input"><span>体裁</span><select class="cr-select" data-free-select="genre">' +
+      GENRES.map(function (g) { return '<option value="' + g.key + '"' + (f.genre === g.key ? ' selected' : '') + '>' + g.name + '</option>'; }).join('') +
+      '</select></label></div>';
+    h += '<div class="cr-opt"><div class="cr-opt-head"><span>语气</span><em>决定怎么说</em></div><div class="hscroll">' + [
       ['sharp', '犀利'], ['warm', '温和'], ['fun', '好玩'], ['plain', '冷静']
     ].map(function (t) {
       return '<button class="chip ' + (f.tone === t[0] ? 'on' : '') + '" data-act="free-set" data-k="tone" data-v="' + t[0] + '">' + t[1] + '</button>';
-    }).join('') + '</div>' +
-      '<div class="field" style="margin-top:10px"><input type="number" min="0" max="3000" step="50" data-free-field="words" value="' + (f.words || '') + '" placeholder="字数，留空按体裁默认">' +
-      '<div class="field-foot"><span class="muted">留空：短帖 300 / 长文 900</span></div></div></div>';
-
-    h += '</div></div>';
+    }).join('') + '</div></div>';
+    h += '<div class="cr-opt"><div class="cr-opt-head"><span>字数</span><em>留空按体裁默认</em></div>' +
+      '<div class="field"><input type="number" min="0" max="3000" step="50" data-free-field="words" value="' + (f.words || '') + '" placeholder="短帖 300 / 长文 900">' +
+      '<div class="field-foot"><span class="muted">不会超出平台上限</span></div></div></div>';
+    h += '</div></details>';
 
     /* 操作条 */
-    h += '<div class="dock"><div class="dock-row"><div class="tk-src" style="margin:0"><span>已选 ' + evOn + ' 条资料</span>' +
-      '<span>·</span><span>' + f.entities.length + ' 个待核对象</span>' +
-      (f.result ? '<span>·</span><span>上一次：' + f.result.words + ' 字</span>' : '') + '</div>' +
-      '<button class="btn dark lg" data-act="free-go" ' + (f.genBusy || f.busy ? 'disabled' : '') + '>' + (f.genBusy ? '正在写…' : (f.result ? '再写一稿' : '写这篇原创')) + '</button></div>' +
-      '<div class="dock-note">' + (f.genBusy ? '模型在按你的指令写，通常会跑十几秒到一分钟。' : '只把勾选的资料交给模型；没有出处的数字会被拦下。') + '</div></div>';
+    var statusBits = '<span class="dock-pill">' + evOn + ' 条资料</span><span class="dock-pill">' + (f.entities.length ? f.entities.length + ' 个待核对象' : (f.queries.length ? f.queries.length + ' 个核查问题' : '0 个待核对象')) + '</span>';
+    if (f.result) statusBits += '<span class="dock-pill">上次 ' + f.result.words + ' 字</span>';
+    var note = missing ? ('还差一步：' + missing) : (!evOn ? '还没选资料：可直接按原文写，或补一段资料再写。' : '只把勾选的资料交给模型；没有出处的数字会被拦下。');
+    if (f.genBusy) note = '模型在按你的指令写，通常会跑十几秒到一分钟。';
+    h += '<div class="dock dock-wide dock-free" data-ready="' + (ready ? '1' : '0') + '"><div class="dock-row"><div class="dock-status" aria-live="polite">' + statusBits +
+      (missing ? '<span class="dock-missing">' + missing + '</span>' : '') + '</div>' +
+      '<div class="dock-acts">' +
+      (ready && !evOn && !f.genBusy ? '<button class="btn btn-ghost btn-sm" data-act="free-go-anyway">不查，直接写</button>' : '') +
+      '<button class="btn btn-primary btn-lg" data-act="free-go" ' + (!ready || f.genBusy || f.busy ? 'disabled' : '') + '>' + (f.genBusy ? '正在写…' : (f.result ? '再写一稿' : '写这篇原创')) + '</button></div></div>' +
+      '<div class="dock-note">' + note + '</div></div>';
     h += '</div>';
     return h;
   }
@@ -19066,9 +19600,9 @@ window.WJCreate = (function () {
     }
     h += '</div></div>';
     h += '<div class="dock"><div class="dock-row"><div class="tk-src" style="margin:0"><span>' + r.words + ' 字</span><span>·</span><span>第 ' + (r.rounds || 1) + ' 稿</span></div>' +
-      '<div class="hscroll" style="gap:8px"><button class="btn ghost" data-act="free-back">改指令</button>' +
-      '<button class="btn ghost" data-act="free-copy">复制全文</button>' +
-      '<button class="btn dark" data-act="free-go">再写一稿</button></div></div></div>';
+      '<div class="hscroll" style="gap:8px"><button class="btn btn-ghost btn-sm" data-act="free-back">改指令</button>' +
+      '<button class="btn btn-ghost btn-sm" data-act="free-copy">复制全文</button>' +
+      '<button class="btn btn-primary btn-sm" data-act="free-go">再写一稿</button></div></div></div>';
     h += '</div>';
     return h;
   }
@@ -19448,7 +19982,7 @@ window.WJCreate = (function () {
 
   var D = window.WJData, E = window.WJEngine, L = window.WJLive, U = window.WJUI, C = window.WJCreate;
 
-  var VERSION = 'v3.8.0';
+  var VERSION = 'v3.8.1';
   var DAILY = 20;
   var KEY = 'wj.v2';
 
@@ -19494,8 +20028,8 @@ window.WJCreate = (function () {
         mode: 'link', link: '', text: '', busy: false, err: '', stepNote: '',
         src: null, understanding: '', understandingBy: '', understandingModel: '',
         entities: [], queries: [], instruction: '', preset: '',
-        evidence: [], searchBusy: false, searchNote: '', searchErr: '', linkInput: '',
-        platform: 'xhs', genre: 'note', words: 0, tone: 'sharp',
+        evidence: [], searchBusy: false, searchNote: '', searchErr: '', linkInput: '', manual: '',
+        platform: 'xhs', genre: 'note', words: 0, tone: 'sharp', settingsOpen: false,
         genBusy: false, result: null
       },
       src: null, task: null, picks: [], edit: false,
@@ -19827,7 +20361,8 @@ window.WJCreate = (function () {
     else html = U.me(state);
 
     var dockHtml = '';
-    var idx = html.lastIndexOf('<div class="dock">');
+    /* v3.8.1：dock 允许带额外类名（如 dock-wide），不能只匹配完全一样的 class */
+    var idx = Math.max(html.lastIndexOf('<div class="dock">'), html.lastIndexOf('<div class="dock '));
     if (idx > -1) {
       dockHtml = html.slice(idx);
       html = html.slice(0, idx);
@@ -22462,6 +22997,8 @@ window.WJCreate = (function () {
     f.evidence = [];
     f.searchErr = '';
     f.searchNote = '';
+    f.linkInput = '';
+    f.manual = '';
     f.result = null;
   }
 
@@ -22575,7 +23112,7 @@ window.WJCreate = (function () {
     f.searchBusy = false;
     var added = freeApplyResearch(r);
     if (!Object.keys(r.channels || {}).length) {
-      f.searchErr = '这次没连上检索通道。去「我的 → 解析服务」填一个 Worker 地址，或在下面贴一篇报道/官网链接手动补资料。';
+      f.searchErr = '这次没连上检索通道。纯静态版可以把关键段落贴进来，或按原文直接写；配好「我的 → 解析服务」后可自动联网。';
     } else if (!f.evidence.length) {
       f.searchErr = r.error || '通道有响应，但没查到能用的结果。换一批问法再试，或把原文里的具体型号补进指令。';
     } else {
@@ -22606,6 +23143,29 @@ window.WJCreate = (function () {
     } catch (e) {
       toast('这篇没读成：' + ((e && e.message) || '解析失败'), 3200);
     }
+  }
+
+  function freeAddSnippet() {
+    var f = freeState();
+    var text = String(f.manual || '').trim();
+    if (text.length < 20) { toast('至少贴 20 字，太短没法当资料'); return; }
+    f.evidence.unshift({
+      id: 'fm' + Date.now(), title: '手动补的资料', url: '',
+      site: '手动粘贴', date: '', snippet: text.slice(0, 240),
+      text: text.slice(0, 2200), on: true, rel: 100, from: 'manual'
+    });
+    f.manual = '';
+    f.searchErr = '';
+    f.searchNote = '已加入 1 条手动资料：' + text.replace(/\s+/g, '').length + ' 字';
+    render('same');
+    toast('已加入资料，写的时候会带上这段');
+  }
+
+  function freeFocusManual() {
+    var d = document.querySelector('.cr-manual');
+    if (d) d.open = true;
+    var t = document.querySelector('[data-free-field="manual"]');
+    if (t) { t.focus(); t.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
   }
 
   function freeAskWrite(skipAsk) {
@@ -22832,6 +23392,15 @@ window.WJCreate = (function () {
 
       case 'free-addlink':
         freeAddLink();
+        break;
+
+      case 'free-addsnippet':
+        freeAddSnippet();
+        break;
+
+      case 'free-focus-manual':
+        closeSheet();
+        freeFocusManual();
         break;
 
       case 'free-go':
@@ -24140,6 +24709,23 @@ window.WJCreate = (function () {
       });
     });
 
+    app.addEventListener('toggle', function (e) {
+      if (e.target && e.target.classList && e.target.classList.contains('cr-settings')) {
+        freeState().settingsOpen = !!e.target.open;
+      }
+    }, true);
+
+    app.addEventListener('change', function (e) {
+      var fs = e.target.closest('[data-free-select]');
+      if (!fs) return;
+      var f = freeState();
+      var key = fs.dataset.freeSelect;
+      if (key === 'platform' || key === 'genre') {
+        f[key] = fs.value;
+        render('same');
+      }
+    });
+
     app.addEventListener('input', function (e) {
       var cf = e.target.closest('[data-cr-field]');
       if (cf) {
@@ -24177,6 +24763,8 @@ window.WJCreate = (function () {
           ff.words = Number(freeEl.value) || 0;
         } else if (fk === 'linkInput') {
           ff.linkInput = freeEl.value;
+        } else if (fk === 'manual') {
+          ff.manual = freeEl.value;
         }
         if (freeEl.tagName === 'TEXTAREA') {
           freeEl.style.height = 'auto';
