@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 文匠 AI · 单文件构建 2026-12-02T07:37:15.427Z · 源文件见 src/ 与 assets/ -->
+<!-- 文匠 AI · 单文件构建 2026-12-02T07:46:42.825Z · 源文件见 src/ 与 assets/ -->
 <html lang="zh-CN" data-theme="light" data-skin="glass">
 <head>
 <meta charset="UTF-8">
@@ -8067,6 +8067,37 @@ html[data-vt] .view > * {
 
 .paper > :first-child { margin-top: 0; }
 .paper > :last-child { margin-bottom: 0; }
+
+/* 已读素材预览：默认露出 5 行，想看全文可以就地展开，不用再挤在 58px 的小滚动框里 */
+.pv-src .pv-b {
+  margin-top: 8px;
+  max-height: calc(1.75em * 5);
+  overflow: hidden;
+  color: var(--ink-2);
+  font-size: var(--fs-1);
+  line-height: 1.75;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.pv-src .pv-b.is-open {
+  max-height: none;
+  overflow: visible;
+}
+
+.pv-more {
+  margin-top: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--acc);
+  font: inherit;
+  font-size: var(--fs-1);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pv-more:hover { text-decoration: underline; }
 
 </style>
 </head>
@@ -19675,9 +19706,13 @@ window.WJCreate = (function () {
     if (f.mode === 'text' && f.src.via === '手动粘贴') {
       return '<div class="pv pv-compact"><div class="pv-h"><b>已读这段正文</b><span>' + chars + ' 字 · 手动粘贴</span></div></div>';
     }
-    return '<div class="pv" style="margin-top:12px"><div class="pv-h"><b>' + esc(f.src.title || '已读素材') + '</b>' +
-      '<span>' + chars + ' 字' + (imgs ? ' · ' + imgs + ' 张图' : '') + '</span></div>' +
-      '<div class="pv-b" style="max-height:58px;overflow:auto">' + esc(String(f.src.text || '').slice(0, 260)) + '…</div>' +
+    var fullText = String(f.src.text || '');
+    var open = !!f.srcOpen;
+    var canToggle = fullText.replace(/\s/g, '').length > 100;
+    return '<div class="pv pv-src"><div class="pv-h"><b>' + esc(f.src.title || '已读素材') + '</b>' +
+      '<span class="pv-m">' + chars + ' 字' + (imgs ? ' · ' + imgs + ' 张图' : '') + '</span></div>' +
+      '<div class="pv-b' + (open ? ' is-open' : '') + '">' + esc(fullText) + '</div>' +
+      (canToggle ? '<button class="pv-more" data-act="free-src-toggle">' + (open ? '收起全文' : '展开全文 · ' + chars + ' 字') + '</button>' : '') +
       (f.src.via ? '<div class="tk-src">来源：' + esc(f.src.via) + (f.src.url ? ' · ' + esc(L.hostOf(f.src.url)) : '') + '</div>' : '') +
       '</div>';
   }
@@ -20256,7 +20291,7 @@ window.WJCreate = (function () {
 
   var D = window.WJData, E = window.WJEngine, L = window.WJLive, U = window.WJUI, C = window.WJCreate;
 
-  var VERSION = 'v3.8.4';
+  var VERSION = 'v3.8.5';
   var DAILY = 20;
   var KEY = 'wj.v2';
 
@@ -23316,6 +23351,7 @@ window.WJCreate = (function () {
       }
       if (!src || String(src.text || '').trim().length < 20) throw new Error('这篇没读到正文，可能被站点拦了，换一篇或直接贴正文');
       f.src = src;
+      f.srcOpen = false;
       f.result = null;
       f.evidence = [];
       f.searchErr = '';
@@ -23702,6 +23738,11 @@ window.WJCreate = (function () {
       case 'free-go-anyway':
         closeSheet();
         freeOrigin('', true);
+        break;
+
+      case 'free-src-toggle':
+        freeState().srcOpen = !freeState().srcOpen;
+        render('same');
         break;
 
       case 'free-copy':
@@ -25044,6 +25085,7 @@ window.WJCreate = (function () {
         var ff = freeState();
         if (fk === 'link' || fk === 'text') {
           ff[fk] = freeEl.value;
+          ff.srcOpen = false;
           /* 素材改了，上一次的“读懂 / 查到的东西”就作废，别拿旧结论写新素材 */
           if (ff.src) freeClearAnalysis(ff);
           ff.err = '';

@@ -6,7 +6,7 @@
 
   var D = window.WJData, E = window.WJEngine, L = window.WJLive, U = window.WJUI, C = window.WJCreate;
 
-  var VERSION = 'v3.8.4';
+  var VERSION = 'v3.8.5';
   var DAILY = 20;
   var KEY = 'wj.v2';
 
@@ -3066,6 +3066,7 @@
       }
       if (!src || String(src.text || '').trim().length < 20) throw new Error('这篇没读到正文，可能被站点拦了，换一篇或直接贴正文');
       f.src = src;
+      f.srcOpen = false;
       f.result = null;
       f.evidence = [];
       f.searchErr = '';
@@ -3452,6 +3453,11 @@
       case 'free-go-anyway':
         closeSheet();
         freeOrigin('', true);
+        break;
+
+      case 'free-src-toggle':
+        freeState().srcOpen = !freeState().srcOpen;
+        render('same');
         break;
 
       case 'free-copy':
@@ -4794,6 +4800,7 @@
         var ff = freeState();
         if (fk === 'link' || fk === 'text') {
           ff[fk] = freeEl.value;
+          ff.srcOpen = false;
           /* 素材改了，上一次的“读懂 / 查到的东西”就作废，别拿旧结论写新素材 */
           if (ff.src) freeClearAnalysis(ff);
           ff.err = '';

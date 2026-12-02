@@ -8032,3 +8032,34 @@ html[data-vt] .view > * {
 
 .paper > :first-child { margin-top: 0; }
 .paper > :last-child { margin-bottom: 0; }
+
+/* 已读素材预览：默认露出 5 行，想看全文可以就地展开，不用再挤在 58px 的小滚动框里 */
+.pv-src .pv-b {
+  margin-top: 8px;
+  max-height: calc(1.75em * 5);
+  overflow: hidden;
+  color: var(--ink-2);
+  font-size: var(--fs-1);
+  line-height: 1.75;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.pv-src .pv-b.is-open {
+  max-height: none;
+  overflow: visible;
+}
+
+.pv-more {
+  margin-top: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--acc);
+  font: inherit;
+  font-size: var(--fs-1);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pv-more:hover { text-decoration: underline; }

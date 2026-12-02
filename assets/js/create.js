@@ -1235,9 +1235,13 @@ window.WJCreate = (function () {
     if (f.mode === 'text' && f.src.via === '手动粘贴') {
       return '<div class="pv pv-compact"><div class="pv-h"><b>已读这段正文</b><span>' + chars + ' 字 · 手动粘贴</span></div></div>';
     }
-    return '<div class="pv" style="margin-top:12px"><div class="pv-h"><b>' + esc(f.src.title || '已读素材') + '</b>' +
-      '<span>' + chars + ' 字' + (imgs ? ' · ' + imgs + ' 张图' : '') + '</span></div>' +
-      '<div class="pv-b" style="max-height:58px;overflow:auto">' + esc(String(f.src.text || '').slice(0, 260)) + '…</div>' +
+    var fullText = String(f.src.text || '');
+    var open = !!f.srcOpen;
+    var canToggle = fullText.replace(/\s/g, '').length > 100;
+    return '<div class="pv pv-src"><div class="pv-h"><b>' + esc(f.src.title || '已读素材') + '</b>' +
+      '<span class="pv-m">' + chars + ' 字' + (imgs ? ' · ' + imgs + ' 张图' : '') + '</span></div>' +
+      '<div class="pv-b' + (open ? ' is-open' : '') + '">' + esc(fullText) + '</div>' +
+      (canToggle ? '<button class="pv-more" data-act="free-src-toggle">' + (open ? '收起全文' : '展开全文 · ' + chars + ' 字') + '</button>' : '') +
       (f.src.via ? '<div class="tk-src">来源：' + esc(f.src.via) + (f.src.url ? ' · ' + esc(L.hostOf(f.src.url)) : '') + '</div>' : '') +
       '</div>';
   }
