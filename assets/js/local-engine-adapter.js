@@ -55,8 +55,11 @@ window.WJLocalAdapter = (function () {
       return /^[\u4e00-\u9fa5A-Za-z0-9]{2,8}$/.test(t) && !/[把是被让给对从向于的了着过]/.test(t);
     }).slice(0, E.platTags ? E.platTags(opts.platform) : 5);
     if (!tags.length && out.keywords) tags = out.keywords.slice(0, 3);
-    var sim = 0;
-    try { sim = Math.round(E.similarity(input, body) * 100); } catch (e) { sim = 0; }
+    var sim = 0, cont = 0;
+    try {
+      sim = Math.round(E.similarity(input, body) * 100);
+      cont = Math.round((E.copyRate ? E.copyRate(input, body, 12) : E.longSim(input, body, 12)) * 100);
+    } catch (e) { sim = 0; cont = 0; }
     var target = out.target || nChars(input);
     return {
       title: titles[0] || '',
@@ -65,8 +68,11 @@ window.WJLocalAdapter = (function () {
       summary: body.slice(0, 78) + (body.length > 78 ? '…' : ''),
       tags: tags,
       keywords: out.keywords || tags,
-      score: Math.max(35, Math.min(96, 100 - sim)),
+      // 改写幅度按「成稿里 12 字以上连续照搬的比例」算，不再用 3 字重合率，
+      // 也不再把 35 分当保底——重排句子不该被算成改写。
+      score: Math.max(0, Math.min(100, 100 - cont)),
       dupes: 0,
+      cont: cont,
       words: E.countWords ? E.countWords(body) : nChars(body),
       target: target,
       srcLen: out.srcLen || nChars(input),
@@ -87,17 +93,10 @@ window.WJLocalAdapter = (function () {
       var out = L.rewrite(String(input || ''), { platform: platform, words: words, strength: opts.strength || 2 });
       var local = adapt(out, String(input || ''), opts);
       var mode = window.WJ_LOCAL_MODE || 'auto';
-      // auto：原创度太低的稿子（长合集/通稿）仍交给原引擎，避免「换了引擎但稿子没变」
-      if (mode === 'auto' && local.sim > 72) {
-        var fb = originalRewrite.apply(E, arguments);
-        fb.body = cleanTags(fb.body);
-        fb.title = cleanTags(fb.title);
-        fb.titles = (fb.titles || []).map(cleanTags).filter(Boolean);
-        fb.tags = cleanTagsList(fb.tags);
-        fb.engine = 'local-v2-fallback';
-        fb.fallbackReason = '原创度 ' + local.sim + '% 过高';
-        return fb;
-      }
+      // 不再因为「相似度高」偷偷回退旧引擎：
+      // 旧引擎同样是抽取式，回退只会让同一篇稿子出现两套语感，
+      // 还会把真实的重合率藏起来。只有用户显式要求 legacy 才走旧引擎。
+      if (mode === 'legacy') return originalRewrite.apply(E, arguments);
       return local;
     } catch (e) {
       if (window.console) console.warn('[WJLocal] 改写失败，退回原引擎：', e && e.message);

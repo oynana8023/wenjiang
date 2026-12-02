@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 文匠 AI · 单文件构建 2026-12-02T14:37:44.597Z · 源文件见 src/ 与 assets/ -->
+<!-- 文匠 AI · 单文件构建 2026-12-02T15:02:45.630Z · 源文件见 src/ 与 assets/ -->
 <html lang="zh-CN" data-theme="light" data-skin="glass">
 <head>
 <meta charset="UTF-8">
@@ -10473,15 +10473,19 @@ window.WJData = (function () {
       if (ctx.boundary) out.push(ctx.boundary);
       return out.join('\n\n');
     }
-    var n = 0, buf = [];
+    var buf = [];
+    function flush() {
+      if (!buf.length) return;
+      out.push(buf.join(''));
+      buf = [];
+    }
     secs.forEach(function (s, i) {
       var t = surgery(s, { factual: ctx.factualSet[i], max: ctx.sentMax || 42 }).join('');
       buf.push(t);
-      if (buf.length >= 3 || nChars(buf.join('')) > 110) { out.push((++n) + '. ' + buf.join('')); buf = []; }
+      // 知乎回答按自然段走，不列 1. 2. 3.；编号会让它看起来像模板答案
+      if (buf.length >= 3 || nChars(buf.join('')) > 110) flush();
     });
-    if (buf.length) out.push((++n) + '. ' + buf.join(''));
-    // 只有一个信息块时，去掉「1.」——一个人回答问题时不会列一条清单
-    if (out.length === 1 && /^1\. /.test(out[0])) out[0] = out[0].replace(/^1\. /, '');
+    flush();
     if (ctx.boundary) out.push(ctx.boundary);
     return out.join('\n\n');
   }
@@ -10793,20 +10797,8 @@ window.WJData = (function () {
     facts = varyLengths(facts);
 
     var opinion = (ctx.voice && ctx.voice.short) ? ctx.voice.short : '';
-    if (!opinion) {
-      // 原文是主张型稿子（评论/通报/招聘），判断句按题材给；不硬编细节
-      var all = items.map(function (x) { return x.t; }).join('');
-      if (/(招聘|录用|编制|通报|教育局|调查|承诺|公平|公信力)/.test(all)) opinion = '话说出口那一刻，就该能兑现';
-      else if (/(演出|演唱会|巡演|开票|定档|上映|票房)/.test(all)) opinion = '热闹归热闹，兑现了才算';
-      else if (/(良率|停产|产线|交付|供应商|成本|毛利)/.test(all)) opinion = '停线不是意外，是信号没接住';
-      else if (/(屏幕|电池|快充|重量|厚度|光圈|降噪|接口|续航|售价)/.test(all)) opinion = '参数是一回事，拿到手里是另一回事';
-      else if (/(新规|政策|补贴|公积金|医保|窗口|证明|施行)/.test(all)) opinion = '纸面标准是一回事，窗口怎么执行是另一回事';
-      else if (/(供暖|物业|快递|菜价|社区|充电桩|体检)/.test(all)) opinion = '通知写得清楚，落地还得看执行';
-      else if (/(比赛|联赛|球员|比分|夺冠|门票)/.test(all)) opinion = '比分是一时的，状态能不能延续才关键';
-      else if (/(指数|成交额|基金|金价|房价|收益率)/.test(all)) opinion = '一天的数字说明不了趋势，账要拉长看';
-      else if (/(票房|剧集|综艺|演唱会|代言|收视)/.test(all)) opinion = '热度来得快，退得也快';
-      else opinion = '事实摆在这，怎么判断还得看各人的处境';
-    }
+    // 原文没有明确态度，就不补「事实摆在这，怎么判断」这种万金油结尾。
+    // 用户要的是人话，不是每篇都来一句正确的废话。
     // 短稿最容易丢的就是时间：导语里没日期，就补上原文的日期，不另造
     if (dateAnchor && lead.indexOf(dateAnchor[1]) < 0 && !new RegExp(dateAnchor[1]).test(lead)) {
       var dLabel = /^\d{4}年/.test(dateAnchor[1]) ? dateAnchor[1] : dateAnchor[1];
@@ -11445,11 +11437,18 @@ window.WJData = (function () {
       if (/[，,][^，,]{0,16}(?:同比|环比|增长|下降|达到|超过|规模以上)$/.test(x)) x = x.replace(/[，,][^，,]*$/, '');
       if (/[，,][^，,]{0,16}(?:一款|一个|一种|一项|这批|这些|这家|这个|该|其|等)$/.test(x)) x = x.replace(/[，,][^，,]*$/, '');
       x = x.replace(/(?:不只是|不是|而是|同比|环比|增长|下降|达到|超过|一款|一个|一种|一项|这批|这些|这家|这个|该|其)$/, '');
+      // 「本手的功夫扎实了」「助眠喷雾」这种标题要么半句，要么太短
+      x = x.replace(/(?:了|着|过|得|地)$/, '');
       return x.replace(/[，,；;：:]+$/, '');
     }
     var t = extra ? core + '，' + extra : core;
     t = trimTitle(t);
     if (nChars(t) > maxT + 8) t = trimTitle(core);
+    // 标题只剩一个产品名（「助眠喷雾」）时，回到首句取一条完整短语
+    if (nChars(t) < 8 && hero && hero.t) {
+      var alt = trimTitle(punchOf(hero.t, maxT));
+      if (nChars(alt) >= 8) t = alt;
+    }
     return t || (kws[0] || '这件事') + '，现在能确认的几条';
   }
 
@@ -11796,13 +11795,8 @@ window.WJData = (function () {
       voice: (function () {
         if (opts.voice === false) return null;
         var v = think(picked, a.items) || {};
-        if (!v.judge) {
-          var tt = topicTake(picked.map(function (x) { return x.t; }).join(''));
-          if (tt) { v.judge = tt.judge; v.counter = v.counter || tt.counter; v.short = v.short || tt.judge; }
-        } else if (!v.counter) {
-          var tt2 = topicTake(picked.map(function (x) { return x.t; }).join(''));
-          if (tt2) v.counter = tt2.counter;
-        }
+        // 不再按题材塞「赢下这一场不难」「名单只是名单」这类万能判词。
+        // 素材里没有判断，就宁可不写，让结论句或事实自己收尾。
         return v;
       })(),
       docType: dtype, angles: angles, keywords: kws,
@@ -13905,6 +13899,17 @@ window.WJEngine = (function () {
     return set;
   }
 
+  /* 成稿里有多少片段仍能在原文找到。
+     分母用成稿，而不是原文：这样「把原文句子搬过来重新排」不会因为
+     原文比成稿长而显得原创。n=12 用来抓整句照搬，n=3 用来抓短语重合。 */
+  function copyRate(source, output, n) {
+    var A = gramsN(source, n || 12), B = gramsN(output, n || 12);
+    if (!B.size) return 0;
+    var inter = 0;
+    B.forEach(function (g) { if (A.has(g)) inter++; });
+    return inter / B.size;
+  }
+
   /* ---------- 评论：像真人，不像总结 ----------
      原则：一条评论只说一件事；必须带原文里的具体细节；不总结全文、不夸作者、
      不用「首先/其次/总之/不得不说」。不同条之间角度要岔开。 */
@@ -14077,9 +14082,10 @@ window.WJEngine = (function () {
     outSents.forEach(function (s) {
       if (s.length > 12 && longSim(s, input) > 0.72) dupes++;
     });
-    /* 重合率 = 输出里的 8 字片段有多少仍能在原文中找到（字符级，可核对） */
+    /* 三字重合看原文覆盖，12 字重合看成稿照搬；改写幅度只用后者 */
+    var sim3 = similarity(input, plain);
     var overlap = longSim(plain, input, 12);
-    var score = Math.max(35, Math.min(96, Math.round(100 - overlap * 100)));
+    var score = Math.max(0, Math.min(100, Math.round(100 - overlap * 100)));
 
     var catTags = (D.TAG_BY_CAT[opts.cat] || D.TAG_BY_CAT['科技']).slice(0, 3);
     var tags = [];
@@ -14100,7 +14106,8 @@ window.WJEngine = (function () {
       words: countWords(body),
       target: ctx.plan.target,
       srcLen: ctx.plan.srcLen,
-      sim: Math.round(overlap * 100),
+      sim: Math.round(sim3 * 100),
+      cont: Math.round(overlap * 100),
       style: style,
       strength: strength,
       platform: opts.platform || 'toutiao'
@@ -14581,6 +14588,8 @@ window.WJEngine = (function () {
     splitSentences: splitSentences,
     keywords: keywords,
     similarity: similarity,
+    longSim: longSim,
+    copyRate: copyRate,
     hashStr: hashStr,
     platformBrief: platformBrief,
     platformHint: platformHint,
@@ -14651,8 +14660,11 @@ window.WJLocalAdapter = (function () {
       return /^[\u4e00-\u9fa5A-Za-z0-9]{2,8}$/.test(t) && !/[把是被让给对从向于的了着过]/.test(t);
     }).slice(0, E.platTags ? E.platTags(opts.platform) : 5);
     if (!tags.length && out.keywords) tags = out.keywords.slice(0, 3);
-    var sim = 0;
-    try { sim = Math.round(E.similarity(input, body) * 100); } catch (e) { sim = 0; }
+    var sim = 0, cont = 0;
+    try {
+      sim = Math.round(E.similarity(input, body) * 100);
+      cont = Math.round((E.copyRate ? E.copyRate(input, body, 12) : E.longSim(input, body, 12)) * 100);
+    } catch (e) { sim = 0; cont = 0; }
     var target = out.target || nChars(input);
     return {
       title: titles[0] || '',
@@ -14661,8 +14673,11 @@ window.WJLocalAdapter = (function () {
       summary: body.slice(0, 78) + (body.length > 78 ? '…' : ''),
       tags: tags,
       keywords: out.keywords || tags,
-      score: Math.max(35, Math.min(96, 100 - sim)),
+      // 改写幅度按「成稿里 12 字以上连续照搬的比例」算，不再用 3 字重合率，
+      // 也不再把 35 分当保底——重排句子不该被算成改写。
+      score: Math.max(0, Math.min(100, 100 - cont)),
       dupes: 0,
+      cont: cont,
       words: E.countWords ? E.countWords(body) : nChars(body),
       target: target,
       srcLen: out.srcLen || nChars(input),
@@ -14683,17 +14698,10 @@ window.WJLocalAdapter = (function () {
       var out = L.rewrite(String(input || ''), { platform: platform, words: words, strength: opts.strength || 2 });
       var local = adapt(out, String(input || ''), opts);
       var mode = window.WJ_LOCAL_MODE || 'auto';
-      // auto：原创度太低的稿子（长合集/通稿）仍交给原引擎，避免「换了引擎但稿子没变」
-      if (mode === 'auto' && local.sim > 72) {
-        var fb = originalRewrite.apply(E, arguments);
-        fb.body = cleanTags(fb.body);
-        fb.title = cleanTags(fb.title);
-        fb.titles = (fb.titles || []).map(cleanTags).filter(Boolean);
-        fb.tags = cleanTagsList(fb.tags);
-        fb.engine = 'local-v2-fallback';
-        fb.fallbackReason = '原创度 ' + local.sim + '% 过高';
-        return fb;
-      }
+      // 不再因为「相似度高」偷偷回退旧引擎：
+      // 旧引擎同样是抽取式，回退只会让同一篇稿子出现两套语感，
+      // 还会把真实的重合率藏起来。只有用户显式要求 legacy 才走旧引擎。
+      if (mode === 'legacy') return originalRewrite.apply(E, arguments);
       return local;
     } catch (e) {
       if (window.console) console.warn('[WJLocal] 改写失败，退回原引擎：', e && e.message);
@@ -18723,22 +18731,23 @@ window.WJUI = (function () {
     var lvl = r.score >= 60 ? ['较大', 'live'] : r.score >= 45 ? ['中等', 'plain'] : ['偏小', 'sample'];
     h += '<div class="score-meta"><div class="t">改写幅度' +
       '<span class="badge ' + lvl[1] + '">' + lvl[0] + '</span></div>' +
-      '<div class="d">' + (r.score || 0) + '% 的文字与原文不重合；另有 ' + (r.sim || 0) + '% 是连续 12 字以上的重合片段。' +
-      '本机统计，与平台判定无关。</div></div></div>';
+      '<div class="d">改写幅度按「成稿中 12 字以上连续照搬的比例」算：' +
+      (r.cont == null ? '连续片段未统计' : '成稿里还有 ' + (r.cont || 0) + '% 的 12 字片段能在原文找到') +
+      '；三字片段重合率 ' + (r.sim || 0) + '%。本机统计，与平台判定无关。</div></div></div>';
 
     if ((!r.modelName || r.modelName === '本机引擎') && r.words > 600) {
       h += '<div class="note mt-s">' + ic('alert', 14) +
-        '<div>这篇 ' + r.words + ' 字。本机引擎对长文只能做轻度改写，段落几乎照原顺序走；<b>接模型后差别会很明显</b>。</div></div>';
+        '<div>这篇 ' + r.words + ' 字。本机引擎是<b>抽取式摘编</b>：只压缩、重排原文句子，不会生成原文没有的句子和词语；要真正的改写，得接模型。</div></div>';
     }
     if (!r.modelName || r.modelName === '本机引擎') {
       h += '<button class="note mt-s" data-act="open-model" style="width:100%;text-align:left;align-items:center">' +
-        ic('cpu', 14) + '<div style="flex:1">当前用的是<b>本机规则引擎</b>。接一个自己的模型，改写幅度通常能再高一大截。<span style="color:var(--acc)">去配置 →</span></div></button>';
+        ic('cpu', 14) + '<div style="flex:1">当前用的是<b>本机摘编引擎</b>：改写幅度按 12 字连续重合计算，重排句子不会把它抬高。<span style="color:var(--acc)">接模型 →</span></div></button>';
     }
 
     h += '<div class="metrics">' +
       '<div class="metric"><div class="k">字数</div><div class="v">' + r.words +
         (r.target ? '<small>/' + r.target + '</small>' : '') + '</div></div>' +
-      '<div class="metric"><div class="k">重合率</div><div class="v">' + (r.sim || 0) + '<small>%</small></div></div>' +
+      '<div class="metric"><div class="k">三字重合</div><div class="v">' + (r.sim || 0) + '<small>%</small></div></div>' +
       '<div class="metric"><div class="k">重复句</div><div class="v">' + (r.dupes || 0) + '</div></div></div>';
 
     h += '<div style="display:flex;align-items:center;gap:8px;margin-top:18px">' +
@@ -19750,6 +19759,9 @@ window.WJCreate = (function () {
       '8. 不承诺收益、不夸大效果、不使用"最/第一/唯一/保证"这类绝对化说法。\n' +
       '9. 按平台原生写法交付：标题、分段、标签、语气都要像这个平台上的人写的；标题必须点明主体，不用"这/这件事/最近的变化"这类空指代。\n' +
       '10. 任务原帖只用来核对活动规则、时间、奖项，不要照抄它的宣传句和玩法描述；正文必须是你的叙述。\n' +
+      '11. 先把资料里的句子打散成事实卡（谁、做了什么、数字、因果），再按你自己的叙述逻辑重排。不要保留原文的段落顺序，不要连续两句以上与原文同序。\n' +
+      '12. 每 100 字至少做一次真正的句法重构：主被动互换、长句拆短、因果倒置、把引语改成转述。只删虚词、换连接词、调语序，不算改写。\n' +
+      '13. 不要用编号列表当正文骨架（1. 2. 3. / ①②③），除非用户明确要求步骤。\n' +
       '只输出 JSON，不要解释。';
 
     var user =
@@ -20077,7 +20089,9 @@ window.WJCreate = (function () {
       '资料里没有的细节就绕开。不得连续 12 字照抄素材；引用原话加引号。不写“首先/其次/最后/综上所述/值得注意的是/在这个时代”，不堆形容词，不写没有信息量的开场；' +
       '不要用“第一/第二/第三/第四”当段落骨架。不写写作过程或自我说明，禁止“把几个数字放在一起看”“单独拎一个数字”“以上判断基于公开信息”“如果口径变化，结论需要重估”“本文”“笔者认为”。' +
       '数字必须服务于判断：每出现一个数字，就说清它改变了哪个结论；不要罗列数字后只写“方向一致/容易误判”，得不出新结论就删掉。' +
-      '结尾不要免责声明。标题必须点明主体，不用“这/这件事/最近的变化”这类空指代。不要用“最/第一/唯一/保证”这类绝对化说法。只输出 JSON。';
+      '结尾不要免责声明。标题必须点明主体，不用“这/这件事/最近的变化”这类空指代。不要用“最/第一/唯一/保证”这类绝对化说法。' +
+      '先把素材句子打散成事实卡，再按自己的叙述逻辑重排；不要保留原文段落顺序，不要连续两句以上同序。' +
+      '每 100 字至少做一次真正的句法重构（主被动、长短句、因果倒置、引语转述）；只换连接词和语序不算改写。不要用编号列表当正文骨架。只输出 JSON。';
     var user = '【素材】\n标题：' + ((p.source && p.source.title) || '未命名') + '\n' +
       String((p.source && p.source.text) || '').slice(0, 6000) + '\n\n' +
       '【我读懂了什么】\n' + (p.understanding || localFreeAnalyze(p.source).understanding) + '\n' +
@@ -20835,7 +20849,7 @@ window.WJCreate = (function () {
 
   var D = window.WJData, E = window.WJEngine, L = window.WJLive, U = window.WJUI, C = window.WJCreate;
 
-  var VERSION = 'v3.9.0';
+  var VERSION = 'v3.10.0';
   var DAILY = 20;
   var KEY = 'wj.v2';
 
@@ -21873,6 +21887,7 @@ window.WJCreate = (function () {
         var title = String(o.title || titles[0] || (state.compose.sourceTitle || '')).replace(/^[#＃\s]+/, '').replace(/\s*[#＃]+$/, '').trim() || '未命名';
         if (titles.indexOf(title) === -1) titles.unshift(title);
         var simA = Math.round(E.similarity(src, body) * 100);
+        var contA = Math.round((E.copyRate ? E.copyRate(src, body, 12) : simA) * 100);
         return {
           title: title,
           titles: titles.slice(0, 4),
@@ -21885,8 +21900,9 @@ window.WJCreate = (function () {
           want: wantW,
           srcLen: srcLen0,
           sim: simA,
+          cont: contA,
           dupes: 0,
-          score: Math.max(35, Math.min(96, 100 - simA)),
+          score: Math.max(0, Math.min(100, 100 - contA)),
           styleKey: c.style,
           styleName: U.styleName(c.style),
           platformName: platformName(c.platform),

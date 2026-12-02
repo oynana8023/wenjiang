@@ -530,22 +530,23 @@ window.WJUI = (function () {
     var lvl = r.score >= 60 ? ['较大', 'live'] : r.score >= 45 ? ['中等', 'plain'] : ['偏小', 'sample'];
     h += '<div class="score-meta"><div class="t">改写幅度' +
       '<span class="badge ' + lvl[1] + '">' + lvl[0] + '</span></div>' +
-      '<div class="d">' + (r.score || 0) + '% 的文字与原文不重合；另有 ' + (r.sim || 0) + '% 是连续 12 字以上的重合片段。' +
-      '本机统计，与平台判定无关。</div></div></div>';
+      '<div class="d">改写幅度按「成稿中 12 字以上连续照搬的比例」算：' +
+      (r.cont == null ? '连续片段未统计' : '成稿里还有 ' + (r.cont || 0) + '% 的 12 字片段能在原文找到') +
+      '；三字片段重合率 ' + (r.sim || 0) + '%。本机统计，与平台判定无关。</div></div></div>';
 
     if ((!r.modelName || r.modelName === '本机引擎') && r.words > 600) {
       h += '<div class="note mt-s">' + ic('alert', 14) +
-        '<div>这篇 ' + r.words + ' 字。本机引擎对长文只能做轻度改写，段落几乎照原顺序走；<b>接模型后差别会很明显</b>。</div></div>';
+        '<div>这篇 ' + r.words + ' 字。本机引擎是<b>抽取式摘编</b>：只压缩、重排原文句子，不会生成原文没有的句子和词语；要真正的改写，得接模型。</div></div>';
     }
     if (!r.modelName || r.modelName === '本机引擎') {
       h += '<button class="note mt-s" data-act="open-model" style="width:100%;text-align:left;align-items:center">' +
-        ic('cpu', 14) + '<div style="flex:1">当前用的是<b>本机规则引擎</b>。接一个自己的模型，改写幅度通常能再高一大截。<span style="color:var(--acc)">去配置 →</span></div></button>';
+        ic('cpu', 14) + '<div style="flex:1">当前用的是<b>本机摘编引擎</b>：改写幅度按 12 字连续重合计算，重排句子不会把它抬高。<span style="color:var(--acc)">接模型 →</span></div></button>';
     }
 
     h += '<div class="metrics">' +
       '<div class="metric"><div class="k">字数</div><div class="v">' + r.words +
         (r.target ? '<small>/' + r.target + '</small>' : '') + '</div></div>' +
-      '<div class="metric"><div class="k">重合率</div><div class="v">' + (r.sim || 0) + '<small>%</small></div></div>' +
+      '<div class="metric"><div class="k">三字重合</div><div class="v">' + (r.sim || 0) + '<small>%</small></div></div>' +
       '<div class="metric"><div class="k">重复句</div><div class="v">' + (r.dupes || 0) + '</div></div></div>';
 
     h += '<div style="display:flex;align-items:center;gap:8px;margin-top:18px">' +

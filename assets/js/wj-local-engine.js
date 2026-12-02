@@ -1710,15 +1710,19 @@
       if (ctx.boundary) out.push(ctx.boundary);
       return out.join('\n\n');
     }
-    var n = 0, buf = [];
+    var buf = [];
+    function flush() {
+      if (!buf.length) return;
+      out.push(buf.join(''));
+      buf = [];
+    }
     secs.forEach(function (s, i) {
       var t = surgery(s, { factual: ctx.factualSet[i], max: ctx.sentMax || 42 }).join('');
       buf.push(t);
-      if (buf.length >= 3 || nChars(buf.join('')) > 110) { out.push((++n) + '. ' + buf.join('')); buf = []; }
+      // 知乎回答按自然段走，不列 1. 2. 3.；编号会让它看起来像模板答案
+      if (buf.length >= 3 || nChars(buf.join('')) > 110) flush();
     });
-    if (buf.length) out.push((++n) + '. ' + buf.join(''));
-    // 只有一个信息块时，去掉「1.」——一个人回答问题时不会列一条清单
-    if (out.length === 1 && /^1\. /.test(out[0])) out[0] = out[0].replace(/^1\. /, '');
+    flush();
     if (ctx.boundary) out.push(ctx.boundary);
     return out.join('\n\n');
   }
@@ -2030,20 +2034,8 @@
     facts = varyLengths(facts);
 
     var opinion = (ctx.voice && ctx.voice.short) ? ctx.voice.short : '';
-    if (!opinion) {
-      // 原文是主张型稿子（评论/通报/招聘），判断句按题材给；不硬编细节
-      var all = items.map(function (x) { return x.t; }).join('');
-      if (/(招聘|录用|编制|通报|教育局|调查|承诺|公平|公信力)/.test(all)) opinion = '话说出口那一刻，就该能兑现';
-      else if (/(演出|演唱会|巡演|开票|定档|上映|票房)/.test(all)) opinion = '热闹归热闹，兑现了才算';
-      else if (/(良率|停产|产线|交付|供应商|成本|毛利)/.test(all)) opinion = '停线不是意外，是信号没接住';
-      else if (/(屏幕|电池|快充|重量|厚度|光圈|降噪|接口|续航|售价)/.test(all)) opinion = '参数是一回事，拿到手里是另一回事';
-      else if (/(新规|政策|补贴|公积金|医保|窗口|证明|施行)/.test(all)) opinion = '纸面标准是一回事，窗口怎么执行是另一回事';
-      else if (/(供暖|物业|快递|菜价|社区|充电桩|体检)/.test(all)) opinion = '通知写得清楚，落地还得看执行';
-      else if (/(比赛|联赛|球员|比分|夺冠|门票)/.test(all)) opinion = '比分是一时的，状态能不能延续才关键';
-      else if (/(指数|成交额|基金|金价|房价|收益率)/.test(all)) opinion = '一天的数字说明不了趋势，账要拉长看';
-      else if (/(票房|剧集|综艺|演唱会|代言|收视)/.test(all)) opinion = '热度来得快，退得也快';
-      else opinion = '事实摆在这，怎么判断还得看各人的处境';
-    }
+    // 原文没有明确态度，就不补「事实摆在这，怎么判断」这种万金油结尾。
+    // 用户要的是人话，不是每篇都来一句正确的废话。
     // 短稿最容易丢的就是时间：导语里没日期，就补上原文的日期，不另造
     if (dateAnchor && lead.indexOf(dateAnchor[1]) < 0 && !new RegExp(dateAnchor[1]).test(lead)) {
       var dLabel = /^\d{4}年/.test(dateAnchor[1]) ? dateAnchor[1] : dateAnchor[1];
@@ -2682,11 +2674,18 @@
       if (/[，,][^，,]{0,16}(?:同比|环比|增长|下降|达到|超过|规模以上)$/.test(x)) x = x.replace(/[，,][^，,]*$/, '');
       if (/[，,][^，,]{0,16}(?:一款|一个|一种|一项|这批|这些|这家|这个|该|其|等)$/.test(x)) x = x.replace(/[，,][^，,]*$/, '');
       x = x.replace(/(?:不只是|不是|而是|同比|环比|增长|下降|达到|超过|一款|一个|一种|一项|这批|这些|这家|这个|该|其)$/, '');
+      // 「本手的功夫扎实了」「助眠喷雾」这种标题要么半句，要么太短
+      x = x.replace(/(?:了|着|过|得|地)$/, '');
       return x.replace(/[，,；;：:]+$/, '');
     }
     var t = extra ? core + '，' + extra : core;
     t = trimTitle(t);
     if (nChars(t) > maxT + 8) t = trimTitle(core);
+    // 标题只剩一个产品名（「助眠喷雾」）时，回到首句取一条完整短语
+    if (nChars(t) < 8 && hero && hero.t) {
+      var alt = trimTitle(punchOf(hero.t, maxT));
+      if (nChars(alt) >= 8) t = alt;
+    }
     return t || (kws[0] || '这件事') + '，现在能确认的几条';
   }
 
@@ -3033,13 +3032,8 @@
       voice: (function () {
         if (opts.voice === false) return null;
         var v = think(picked, a.items) || {};
-        if (!v.judge) {
-          var tt = topicTake(picked.map(function (x) { return x.t; }).join(''));
-          if (tt) { v.judge = tt.judge; v.counter = v.counter || tt.counter; v.short = v.short || tt.judge; }
-        } else if (!v.counter) {
-          var tt2 = topicTake(picked.map(function (x) { return x.t; }).join(''));
-          if (tt2) v.counter = tt2.counter;
-        }
+        // 不再按题材塞「赢下这一场不难」「名单只是名单」这类万能判词。
+        // 素材里没有判断，就宁可不写，让结论句或事实自己收尾。
         return v;
       })(),
       docType: dtype, angles: angles, keywords: kws,

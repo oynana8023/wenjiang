@@ -6,7 +6,7 @@
 
   var D = window.WJData, E = window.WJEngine, L = window.WJLive, U = window.WJUI, C = window.WJCreate;
 
-  var VERSION = 'v3.9.0';
+  var VERSION = 'v3.10.0';
   var DAILY = 20;
   var KEY = 'wj.v2';
 
@@ -1044,6 +1044,7 @@
         var title = String(o.title || titles[0] || (state.compose.sourceTitle || '')).replace(/^[#＃\s]+/, '').replace(/\s*[#＃]+$/, '').trim() || '未命名';
         if (titles.indexOf(title) === -1) titles.unshift(title);
         var simA = Math.round(E.similarity(src, body) * 100);
+        var contA = Math.round((E.copyRate ? E.copyRate(src, body, 12) : simA) * 100);
         return {
           title: title,
           titles: titles.slice(0, 4),
@@ -1056,8 +1057,9 @@
           want: wantW,
           srcLen: srcLen0,
           sim: simA,
+          cont: contA,
           dupes: 0,
-          score: Math.max(35, Math.min(96, 100 - simA)),
+          score: Math.max(0, Math.min(100, 100 - contA)),
           styleKey: c.style,
           styleName: U.styleName(c.style),
           platformName: platformName(c.platform),

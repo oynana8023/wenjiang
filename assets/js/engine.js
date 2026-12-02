@@ -1389,6 +1389,17 @@ window.WJEngine = (function () {
     return set;
   }
 
+  /* 成稿里有多少片段仍能在原文找到。
+     分母用成稿，而不是原文：这样「把原文句子搬过来重新排」不会因为
+     原文比成稿长而显得原创。n=12 用来抓整句照搬，n=3 用来抓短语重合。 */
+  function copyRate(source, output, n) {
+    var A = gramsN(source, n || 12), B = gramsN(output, n || 12);
+    if (!B.size) return 0;
+    var inter = 0;
+    B.forEach(function (g) { if (A.has(g)) inter++; });
+    return inter / B.size;
+  }
+
   /* ---------- 评论：像真人，不像总结 ----------
      原则：一条评论只说一件事；必须带原文里的具体细节；不总结全文、不夸作者、
      不用「首先/其次/总之/不得不说」。不同条之间角度要岔开。 */
@@ -1561,9 +1572,10 @@ window.WJEngine = (function () {
     outSents.forEach(function (s) {
       if (s.length > 12 && longSim(s, input) > 0.72) dupes++;
     });
-    /* 重合率 = 输出里的 8 字片段有多少仍能在原文中找到（字符级，可核对） */
+    /* 三字重合看原文覆盖，12 字重合看成稿照搬；改写幅度只用后者 */
+    var sim3 = similarity(input, plain);
     var overlap = longSim(plain, input, 12);
-    var score = Math.max(35, Math.min(96, Math.round(100 - overlap * 100)));
+    var score = Math.max(0, Math.min(100, Math.round(100 - overlap * 100)));
 
     var catTags = (D.TAG_BY_CAT[opts.cat] || D.TAG_BY_CAT['科技']).slice(0, 3);
     var tags = [];
@@ -1584,7 +1596,8 @@ window.WJEngine = (function () {
       words: countWords(body),
       target: ctx.plan.target,
       srcLen: ctx.plan.srcLen,
-      sim: Math.round(overlap * 100),
+      sim: Math.round(sim3 * 100),
+      cont: Math.round(overlap * 100),
       style: style,
       strength: strength,
       platform: opts.platform || 'toutiao'
@@ -2065,6 +2078,8 @@ window.WJEngine = (function () {
     splitSentences: splitSentences,
     keywords: keywords,
     similarity: similarity,
+    longSim: longSim,
+    copyRate: copyRate,
     hashStr: hashStr,
     platformBrief: platformBrief,
     platformHint: platformHint,
