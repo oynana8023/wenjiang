@@ -6,7 +6,7 @@
 
   var D = window.WJData, E = window.WJEngine, L = window.WJLive, U = window.WJUI, C = window.WJCreate;
 
-  var VERSION = 'v3.8.1';
+  var VERSION = 'v3.8.2';
   var DAILY = 20;
   var KEY = 'wj.v2';
 
@@ -416,6 +416,9 @@
       /* 底部 */
       dockHost.innerHTML = dockHtml;
       app.classList.toggle('has-dock', !!dockHtml.trim());
+      /* 自由原创桌面版：操作条进文档流，不再浮在表单上。
+         条件没齐时 dock 隐藏，页面占满；条件齐了 dock 从底部占一行，内容区自动缩。 */
+      app.classList.toggle('free-work', route === 'create' && state.create && state.create.board === 'free');
       /* 桌面 ≥1180 左侧栏全程在场；手机只在主标签页显示底部导航 */
     var showChrome = !state.genLoading &&
       (NAV_ROUTES.indexOf(route) > -1 || (window.innerWidth || 0) >= 1180);

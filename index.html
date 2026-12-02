@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 文匠 AI · 单文件构建 2026-12-02T06:15:50.708Z · 源文件见 src/ 与 assets/ -->
+<!-- 文匠 AI · 单文件构建 2026-12-02T06:48:23.627Z · 源文件见 src/ 与 assets/ -->
 <html lang="zh-CN" data-theme="light" data-skin="glass">
 <head>
 <meta charset="UTF-8">
@@ -7831,6 +7831,200 @@ html[data-vt] .view > * {
   .toast.on {
     transform: translateY(0);
   }
+}
+
+/* ============================================================
+   v3.8.2 接任务 / 自由原创统一成同一套工作台骨架
+   同一页两个板块：同样的标题位置、同样的工具栏、同样的内容宽度和卡片材料
+   ============================================================ */
+.cr-work .cr-hero {
+  padding: 10px 0 6px;
+}
+
+.cr-work .cr-hero h1 {
+  font-size: clamp(30px, 2.4vw, 42px);
+  line-height: 1.18;
+  margin: 0 0 8px;
+}
+
+.cr-work .cr-hero .lead {
+  max-width: 680px;
+  margin: 0;
+  font-size: var(--fs-2);
+  line-height: 1.65;
+}
+
+.cr-work .cr-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  padding: 10px 0 14px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: var(--sp-3);
+}
+
+.cr-work .cr-board {
+  margin: 0;
+  flex: 0 0 auto;
+}
+
+.cr-work .cr-steps {
+  margin: 0;
+  flex: 0 1 auto;
+  justify-content: flex-end;
+}
+
+/* 两个面板共用同一张卡片，左边不再是裸输入框、右边也不再是散装说明 */
+.cr-work .sec {
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-l);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  box-shadow: inset 0 1px 0 var(--glass-hi, rgba(255, 255, 255, 0.35));
+}
+
+.cr-work .cr-left > .sec + .sec,
+.cr-work .cr-right > .sec + .sec {
+  margin-top: var(--sp-3);
+}
+
+.cr-work .sec-head {
+  margin-bottom: 10px;
+}
+
+.cr-work .cr-right .sec:first-child {
+  margin-top: 0;
+}
+
+@media (min-width: 1180px) {
+  .screen.tight.cr-page.cr-work {
+    max-width: 1280px;
+  }
+
+  /* 两个板块的标题区等高：切板块时，工具栏和第一张卡不上下跳 */
+  .cr-work .cr-hero {
+    min-height: 170px;
+  }
+
+  .cr-work .cr-grid {
+    grid-template-columns: minmax(0, 1fr) 410px;
+    gap: 24px 32px;
+    align-items: start;
+  }
+
+  /* 关键：取消左右栏的嵌套滚动，滚轮统一交给整页。
+     之前 .cr-left 有 overflow-y:auto + overscroll-behavior:contain，
+     滚轮在素材框、指令框上会被它吃掉，页面反而不动。 */
+  .cr-work .cr-left,
+  .cr-work .cr-right {
+    display: block;
+    position: static;
+    max-height: none;
+    overflow: visible;
+    overscroll-behavior: auto;
+    padding-right: 0;
+    padding-bottom: 0;
+  }
+
+  .cr-work .dock {
+    max-width: 1280px;
+  }
+
+  /* 给固定操作条留出真实可滚动的余量，最后一张卡能完整滚到条子上方 */
+  .cr-page.cr-free {
+    padding-bottom: 150px;
+  }
+}
+
+@media (max-width: 1179.5px) {
+  .cr-work .cr-toolbar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .cr-work .cr-steps {
+    justify-content: flex-start;
+    width: 100%;
+  }
+
+  .cr-work .cr-hero h1 {
+    font-size: 30px;
+  }
+
+  .cr-page.cr-free {
+    padding-bottom: 150px;
+  }
+}
+
+/* 自由原创的输入脚注之前漏了样式类：.field-foot / .field-acts 没定义，
+   手机上「读懂它」会被挤到下一行最左边，看起来和接任务页不是一套控件 */
+.field-foot {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 16px 12px;
+  border-top: 1px solid var(--line);
+  background: color-mix(in srgb, var(--surface-2) 62%, transparent);
+  font-size: var(--fs-1);
+}
+
+.field-foot .field-acts {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-left: auto;
+}
+
+/* 1440 级桌面：标题区不必留到 170，否则首屏会被操作条吃掉半张指令卡；
+   同断点两个板块仍然同高，切换不跳 */
+@media (min-width: 1180px) and (max-width: 1599.5px) {
+  .cr-work .cr-hero {
+    min-height: 152px;
+  }
+}
+
+/* 桌面也不再用一条禁用的操作条盖住表单：条件没齐时先隐藏，
+   缺什么直接写在对应卡片的右上角；两样齐了操作条再出现 */
+.dock-free[data-ready="0"] {
+  display: none;
+}
+
+/* 桌面自由原创：操作条不再 fixed 盖内容，改为 app 底部的文档流一行。
+   内容区因此自动少一截高度，滚动条和滚轮都只属于整页，不会出现「框上滚不动」。 */
+@media (min-width: 1180px) {
+  .app.free-work #dockHost {
+    position: static;
+    left: auto;
+    right: auto;
+    bottom: auto;
+    z-index: auto;
+    flex: none;
+    padding: 0 var(--pad) 12px;
+    pointer-events: auto;
+  }
+
+  .app.free-work #dockHost .dock {
+    margin: 0 auto;
+    max-width: 1280px;
+  }
+
+  /* dock 已经吃掉布局高度，view 和页面都不必再额外垫一大截 */
+  .app.free-work .view {
+    padding-bottom: var(--sp-5);
+  }
+
+  .app.free-work .cr-page.cr-free {
+    padding-bottom: 0;
+  }
+}
+
+/* 文档流 dock 不再需要底部渐隐遮罩 */
+.app.free-work #dockHost::before {
+  display: none;
 }
 
 </style>
@@ -19357,19 +19551,19 @@ window.WJCreate = (function () {
   function viewHome(state) {
     var c = state.create;
     if (c.board === 'free') return viewFree(state);
-    var h = '<div class="screen tight cr-page">';
-    h += boardSwitch(c);
+    var h = '<div class="screen tight cr-page cr-work cr-task">';
     h += '<div class="cr-hero">' +
-      '<h1 class="h1">接一条任务<br>写一篇<em>自己的</em></h1>' +
+      '<h1>接一条任务<br>写一篇<em>自己的</em></h1>' +
       '<p class="lead">贴活动帖 → 拆任务 → 联网查证 → 成稿。不洗别人的稿，不编数字，每条事实都能点回出处。</p>' +
       '</div>';
-
-    h += stepBar(0);
+    h += '<div class="cr-toolbar">' + boardSwitch(c) + stepBar(0, false) + '</div>';
 
     /* 桌面双栏：左边贴链接拆任务，右边放说明与历史，PC 一屏看完 */
     h += '<div class="cr-grid"><div class="cr-left">';
 
-    h += '<div class="field mt-m"><div class="field-head"><span class="lbl">活动帖链接</span>' +
+    h += '<div class="sec cr-task-source"><div class="sec-head"><div class="h2">活动帖</div>' +
+      '<span class="sec-sub">贴链接，或粘正文</span></div>';
+    h += '<div class="field"><div class="field-head"><span class="lbl">活动帖链接</span>' +
       '<span class="cnt">小蜜蜂 / 抖音 / 小红书 / 头条</span></div>' +
       '<textarea style="min-height:84px" data-cr-field="url" placeholder="粘贴活动帖链接，例如 mifengs.com/reader/...">' + esc(c.url) + '</textarea>' +
       '<div class="foot">' +
@@ -19394,6 +19588,7 @@ window.WJCreate = (function () {
         '<div><b>没解析成：</b>' + esc(c.err) + '<br>可以重试，或点上面「没有链接？」把活动正文粘进来。</div></div>';
     }
 
+    h += '</div>'; /* /sec 活动帖卡片 */
     h += '</div><div class="cr-right">';
 
     h += '<div class="sec"><div class="sec-head"><div class="h2" style="font-size:15px">支持的平台</div>' +
@@ -19465,7 +19660,9 @@ window.WJCreate = (function () {
     var ins = String(f.instruction || '').trim();
     var ready = parsed && !!ins;
     var missing = !parsed ? '先贴素材并读懂' : (!ins ? '先写一句指令' : '');
-    var h = '<div class="screen tight cr-page cr-free">';
+    var matSub = !parsed ? '还差一步：贴素材并读懂' : '已读，接着下指令';
+    var insSub = ins ? '指令优先' : '还差一步：写一句指令';
+    var h = '<div class="screen tight cr-page cr-free cr-work">';
     h += '<div class="cr-hero"><h1>给一条素材<br>下一个<em>指令</em></h1>' +
       '<p class="lead">链接或正文都可以。先读懂它在说什么，再查清里面的具体型号、人物和事件，最后按你的指令写一篇自己的稿子。</p></div>';
     h += '<div class="cr-toolbar">' + boardSwitch(c) + stepBar(step, true) + '</div>';
@@ -19473,19 +19670,19 @@ window.WJCreate = (function () {
     h += '<div class="cr-grid"><div class="cr-left">';
 
     /* 素材 */
-    h += '<div class="sec"><div class="sec-head"><div class="h2">素材</div><span class="sec-sub">先给它一个入口</span></div>';
+    h += '<div class="sec"><div class="sec-head"><div class="h2">素材</div><span class="sec-sub">' + matSub + '</span></div>';
     h += '<div class="seg" data-seg="free-mode" style="margin-bottom:10px"><span class="thumb"></span>' +
       '<button data-act="free-mode" data-mode="link" class="' + (f.mode === 'link' ? 'on' : '') + '">贴链接</button>' +
       '<button data-act="free-mode" data-mode="text" class="' + (f.mode === 'text' ? 'on' : '') + '">贴正文</button></div>';
     if (f.mode === 'link') {
       h += '<div class="field"><textarea data-free-field="link" rows="3" placeholder="粘贴文章、帖子或活动页链接，例如 https://mp.weixin.qq.com/s/…">' + esc(f.link || '') + '</textarea>' +
-        '<div class="field-foot"><span class="muted">只读公开页面，不会登录你的账号</span>' +
-        '<span class="field-acts"><button class="btn btn-ghost btn-sm" data-act="free-paste">从剪贴板</button>' +
+        '<div class="field-foot"><span class="muted">只读公开页面</span>' +
+        '<span class="field-acts"><button class="btn btn-soft btn-sm" data-act="free-paste">从剪贴板</button>' +
         '<button class="btn btn-primary btn-sm" data-act="free-read">' + (f.busy ? '正在读…' : '读懂它') + '</button></span></div></div>';
     } else {
       h += '<div class="field"><textarea data-free-field="text" rows="4" placeholder="直接粘贴原文、聊天记录、新闻段落或你的一手素材…">' + esc(f.text || '') + '</textarea>' +
         '<div class="field-foot"><span class="muted">至少 30 字，越具体越好</span>' +
-        '<span class="field-acts"><button class="btn btn-ghost btn-sm" data-act="free-paste">从剪贴板</button>' +
+        '<span class="field-acts"><button class="btn btn-soft btn-sm" data-act="free-paste">从剪贴板</button>' +
         '<button class="btn btn-primary btn-sm" data-act="free-read">' + (f.busy ? '正在读…' : '读懂它') + '</button></span></div></div>';
     }
     if (f.err) h += '<div class="alert bad" style="margin-top:10px">' + esc(f.err) + '</div>';
@@ -19494,7 +19691,7 @@ window.WJCreate = (function () {
     h += '</div>';
 
     /* 指令 */
-    h += '<div class="sec"><div class="sec-head"><div class="h2">你想让我怎么写</div><span class="sec-sub">指令优先</span></div>' +
+    h += '<div class="sec"><div class="sec-head"><div class="h2">你想让我怎么写</div><span class="sec-sub">' + insSub + '</span></div>' +
       '<p class="muted cr-sec-lead">可以直接选一个方向，也可以自己写。指令越具体，稿子越像你。</p>' +
       '<div class="hscroll" style="flex-wrap:wrap;overflow:visible">' + FREE_PRESETS.map(function (p) {
         return '<button class="chip ' + (f.preset === p.key ? 'on' : '') + '" data-act="free-preset" data-key="' + p.key + '">' + p.name + '</button>';
@@ -19995,7 +20192,7 @@ window.WJCreate = (function () {
 
   var D = window.WJData, E = window.WJEngine, L = window.WJLive, U = window.WJUI, C = window.WJCreate;
 
-  var VERSION = 'v3.8.1';
+  var VERSION = 'v3.8.2';
   var DAILY = 20;
   var KEY = 'wj.v2';
 
@@ -20405,6 +20602,9 @@ window.WJCreate = (function () {
       /* 底部 */
       dockHost.innerHTML = dockHtml;
       app.classList.toggle('has-dock', !!dockHtml.trim());
+      /* 自由原创桌面版：操作条进文档流，不再浮在表单上。
+         条件没齐时 dock 隐藏，页面占满；条件齐了 dock 从底部占一行，内容区自动缩。 */
+      app.classList.toggle('free-work', route === 'create' && state.create && state.create.board === 'free');
       /* 桌面 ≥1180 左侧栏全程在场；手机只在主标签页显示底部导航 */
     var showChrome = !state.genLoading &&
       (NAV_ROUTES.indexOf(route) > -1 || (window.innerWidth || 0) >= 1180);

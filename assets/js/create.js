@@ -1152,19 +1152,19 @@ window.WJCreate = (function () {
   function viewHome(state) {
     var c = state.create;
     if (c.board === 'free') return viewFree(state);
-    var h = '<div class="screen tight cr-page">';
-    h += boardSwitch(c);
+    var h = '<div class="screen tight cr-page cr-work cr-task">';
     h += '<div class="cr-hero">' +
-      '<h1 class="h1">接一条任务<br>写一篇<em>自己的</em></h1>' +
+      '<h1>接一条任务<br>写一篇<em>自己的</em></h1>' +
       '<p class="lead">贴活动帖 → 拆任务 → 联网查证 → 成稿。不洗别人的稿，不编数字，每条事实都能点回出处。</p>' +
       '</div>';
-
-    h += stepBar(0);
+    h += '<div class="cr-toolbar">' + boardSwitch(c) + stepBar(0, false) + '</div>';
 
     /* 桌面双栏：左边贴链接拆任务，右边放说明与历史，PC 一屏看完 */
     h += '<div class="cr-grid"><div class="cr-left">';
 
-    h += '<div class="field mt-m"><div class="field-head"><span class="lbl">活动帖链接</span>' +
+    h += '<div class="sec cr-task-source"><div class="sec-head"><div class="h2">活动帖</div>' +
+      '<span class="sec-sub">贴链接，或粘正文</span></div>';
+    h += '<div class="field"><div class="field-head"><span class="lbl">活动帖链接</span>' +
       '<span class="cnt">小蜜蜂 / 抖音 / 小红书 / 头条</span></div>' +
       '<textarea style="min-height:84px" data-cr-field="url" placeholder="粘贴活动帖链接，例如 mifengs.com/reader/...">' + esc(c.url) + '</textarea>' +
       '<div class="foot">' +
@@ -1189,6 +1189,7 @@ window.WJCreate = (function () {
         '<div><b>没解析成：</b>' + esc(c.err) + '<br>可以重试，或点上面「没有链接？」把活动正文粘进来。</div></div>';
     }
 
+    h += '</div>'; /* /sec 活动帖卡片 */
     h += '</div><div class="cr-right">';
 
     h += '<div class="sec"><div class="sec-head"><div class="h2" style="font-size:15px">支持的平台</div>' +
@@ -1260,7 +1261,9 @@ window.WJCreate = (function () {
     var ins = String(f.instruction || '').trim();
     var ready = parsed && !!ins;
     var missing = !parsed ? '先贴素材并读懂' : (!ins ? '先写一句指令' : '');
-    var h = '<div class="screen tight cr-page cr-free">';
+    var matSub = !parsed ? '还差一步：贴素材并读懂' : '已读，接着下指令';
+    var insSub = ins ? '指令优先' : '还差一步：写一句指令';
+    var h = '<div class="screen tight cr-page cr-free cr-work">';
     h += '<div class="cr-hero"><h1>给一条素材<br>下一个<em>指令</em></h1>' +
       '<p class="lead">链接或正文都可以。先读懂它在说什么，再查清里面的具体型号、人物和事件，最后按你的指令写一篇自己的稿子。</p></div>';
     h += '<div class="cr-toolbar">' + boardSwitch(c) + stepBar(step, true) + '</div>';
@@ -1268,19 +1271,19 @@ window.WJCreate = (function () {
     h += '<div class="cr-grid"><div class="cr-left">';
 
     /* 素材 */
-    h += '<div class="sec"><div class="sec-head"><div class="h2">素材</div><span class="sec-sub">先给它一个入口</span></div>';
+    h += '<div class="sec"><div class="sec-head"><div class="h2">素材</div><span class="sec-sub">' + matSub + '</span></div>';
     h += '<div class="seg" data-seg="free-mode" style="margin-bottom:10px"><span class="thumb"></span>' +
       '<button data-act="free-mode" data-mode="link" class="' + (f.mode === 'link' ? 'on' : '') + '">贴链接</button>' +
       '<button data-act="free-mode" data-mode="text" class="' + (f.mode === 'text' ? 'on' : '') + '">贴正文</button></div>';
     if (f.mode === 'link') {
       h += '<div class="field"><textarea data-free-field="link" rows="3" placeholder="粘贴文章、帖子或活动页链接，例如 https://mp.weixin.qq.com/s/…">' + esc(f.link || '') + '</textarea>' +
-        '<div class="field-foot"><span class="muted">只读公开页面，不会登录你的账号</span>' +
-        '<span class="field-acts"><button class="btn btn-ghost btn-sm" data-act="free-paste">从剪贴板</button>' +
+        '<div class="field-foot"><span class="muted">只读公开页面</span>' +
+        '<span class="field-acts"><button class="btn btn-soft btn-sm" data-act="free-paste">从剪贴板</button>' +
         '<button class="btn btn-primary btn-sm" data-act="free-read">' + (f.busy ? '正在读…' : '读懂它') + '</button></span></div></div>';
     } else {
       h += '<div class="field"><textarea data-free-field="text" rows="4" placeholder="直接粘贴原文、聊天记录、新闻段落或你的一手素材…">' + esc(f.text || '') + '</textarea>' +
         '<div class="field-foot"><span class="muted">至少 30 字，越具体越好</span>' +
-        '<span class="field-acts"><button class="btn btn-ghost btn-sm" data-act="free-paste">从剪贴板</button>' +
+        '<span class="field-acts"><button class="btn btn-soft btn-sm" data-act="free-paste">从剪贴板</button>' +
         '<button class="btn btn-primary btn-sm" data-act="free-read">' + (f.busy ? '正在读…' : '读懂它') + '</button></span></div></div>';
     }
     if (f.err) h += '<div class="alert bad" style="margin-top:10px">' + esc(f.err) + '</div>';
@@ -1289,7 +1292,7 @@ window.WJCreate = (function () {
     h += '</div>';
 
     /* 指令 */
-    h += '<div class="sec"><div class="sec-head"><div class="h2">你想让我怎么写</div><span class="sec-sub">指令优先</span></div>' +
+    h += '<div class="sec"><div class="sec-head"><div class="h2">你想让我怎么写</div><span class="sec-sub">' + insSub + '</span></div>' +
       '<p class="muted cr-sec-lead">可以直接选一个方向，也可以自己写。指令越具体，稿子越像你。</p>' +
       '<div class="hscroll" style="flex-wrap:wrap;overflow:visible">' + FREE_PRESETS.map(function (p) {
         return '<button class="chip ' + (f.preset === p.key ? 'on' : '') + '" data-act="free-preset" data-key="' + p.key + '">' + p.name + '</button>';

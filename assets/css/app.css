@@ -7797,3 +7797,197 @@ html[data-vt] .view > * {
     transform: translateY(0);
   }
 }
+
+/* ============================================================
+   v3.8.2 接任务 / 自由原创统一成同一套工作台骨架
+   同一页两个板块：同样的标题位置、同样的工具栏、同样的内容宽度和卡片材料
+   ============================================================ */
+.cr-work .cr-hero {
+  padding: 10px 0 6px;
+}
+
+.cr-work .cr-hero h1 {
+  font-size: clamp(30px, 2.4vw, 42px);
+  line-height: 1.18;
+  margin: 0 0 8px;
+}
+
+.cr-work .cr-hero .lead {
+  max-width: 680px;
+  margin: 0;
+  font-size: var(--fs-2);
+  line-height: 1.65;
+}
+
+.cr-work .cr-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  padding: 10px 0 14px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: var(--sp-3);
+}
+
+.cr-work .cr-board {
+  margin: 0;
+  flex: 0 0 auto;
+}
+
+.cr-work .cr-steps {
+  margin: 0;
+  flex: 0 1 auto;
+  justify-content: flex-end;
+}
+
+/* 两个面板共用同一张卡片，左边不再是裸输入框、右边也不再是散装说明 */
+.cr-work .sec {
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-l);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  box-shadow: inset 0 1px 0 var(--glass-hi, rgba(255, 255, 255, 0.35));
+}
+
+.cr-work .cr-left > .sec + .sec,
+.cr-work .cr-right > .sec + .sec {
+  margin-top: var(--sp-3);
+}
+
+.cr-work .sec-head {
+  margin-bottom: 10px;
+}
+
+.cr-work .cr-right .sec:first-child {
+  margin-top: 0;
+}
+
+@media (min-width: 1180px) {
+  .screen.tight.cr-page.cr-work {
+    max-width: 1280px;
+  }
+
+  /* 两个板块的标题区等高：切板块时，工具栏和第一张卡不上下跳 */
+  .cr-work .cr-hero {
+    min-height: 170px;
+  }
+
+  .cr-work .cr-grid {
+    grid-template-columns: minmax(0, 1fr) 410px;
+    gap: 24px 32px;
+    align-items: start;
+  }
+
+  /* 关键：取消左右栏的嵌套滚动，滚轮统一交给整页。
+     之前 .cr-left 有 overflow-y:auto + overscroll-behavior:contain，
+     滚轮在素材框、指令框上会被它吃掉，页面反而不动。 */
+  .cr-work .cr-left,
+  .cr-work .cr-right {
+    display: block;
+    position: static;
+    max-height: none;
+    overflow: visible;
+    overscroll-behavior: auto;
+    padding-right: 0;
+    padding-bottom: 0;
+  }
+
+  .cr-work .dock {
+    max-width: 1280px;
+  }
+
+  /* 给固定操作条留出真实可滚动的余量，最后一张卡能完整滚到条子上方 */
+  .cr-page.cr-free {
+    padding-bottom: 150px;
+  }
+}
+
+@media (max-width: 1179.5px) {
+  .cr-work .cr-toolbar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .cr-work .cr-steps {
+    justify-content: flex-start;
+    width: 100%;
+  }
+
+  .cr-work .cr-hero h1 {
+    font-size: 30px;
+  }
+
+  .cr-page.cr-free {
+    padding-bottom: 150px;
+  }
+}
+
+/* 自由原创的输入脚注之前漏了样式类：.field-foot / .field-acts 没定义，
+   手机上「读懂它」会被挤到下一行最左边，看起来和接任务页不是一套控件 */
+.field-foot {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 16px 12px;
+  border-top: 1px solid var(--line);
+  background: color-mix(in srgb, var(--surface-2) 62%, transparent);
+  font-size: var(--fs-1);
+}
+
+.field-foot .field-acts {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-left: auto;
+}
+
+/* 1440 级桌面：标题区不必留到 170，否则首屏会被操作条吃掉半张指令卡；
+   同断点两个板块仍然同高，切换不跳 */
+@media (min-width: 1180px) and (max-width: 1599.5px) {
+  .cr-work .cr-hero {
+    min-height: 152px;
+  }
+}
+
+/* 桌面也不再用一条禁用的操作条盖住表单：条件没齐时先隐藏，
+   缺什么直接写在对应卡片的右上角；两样齐了操作条再出现 */
+.dock-free[data-ready="0"] {
+  display: none;
+}
+
+/* 桌面自由原创：操作条不再 fixed 盖内容，改为 app 底部的文档流一行。
+   内容区因此自动少一截高度，滚动条和滚轮都只属于整页，不会出现「框上滚不动」。 */
+@media (min-width: 1180px) {
+  .app.free-work #dockHost {
+    position: static;
+    left: auto;
+    right: auto;
+    bottom: auto;
+    z-index: auto;
+    flex: none;
+    padding: 0 var(--pad) 12px;
+    pointer-events: auto;
+  }
+
+  .app.free-work #dockHost .dock {
+    margin: 0 auto;
+    max-width: 1280px;
+  }
+
+  /* dock 已经吃掉布局高度，view 和页面都不必再额外垫一大截 */
+  .app.free-work .view {
+    padding-bottom: var(--sp-5);
+  }
+
+  .app.free-work .cr-page.cr-free {
+    padding-bottom: 0;
+  }
+}
+
+/* 文档流 dock 不再需要底部渐隐遮罩 */
+.app.free-work #dockHost::before {
+  display: none;
+}
