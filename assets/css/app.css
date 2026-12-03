@@ -5635,7 +5635,8 @@ html[data-vt] .view > * {
     margin-top: var(--sp-4);
   }
 
-  .cr-right .sec:first-child {
+  .cr-right .sec:first-child,
+  .cr-left > .sec:first-child {
     margin-top: 0;
   }
 
