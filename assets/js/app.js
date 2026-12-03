@@ -6,7 +6,7 @@
 
   var D = window.WJData, E = window.WJEngine, L = window.WJLive, U = window.WJUI, C = window.WJCreate;
 
-  var VERSION = 'v3.12.2';
+  var VERSION = 'v3.12.3';
   var DAILY = 20;
   var KEY = 'wj.v2';
 
@@ -1836,10 +1836,13 @@
     draft.show = 40;
 
     var html = '';
-    html += '<div class="presets">' + L.presets.map(function (x) {
+    html += '<div class="mp-layout">';
+
+    html += '<section class="mp-connect">';
+    html += '<div class="mp-label">服务商</div>';
+    html += '<div class="mp-presets">' + L.presets.map(function (x) {
       return '<button class="preset" data-act="use-preset" data-key="' + esc(x.key) + '">' + esc(x.name) + '</button>';
     }).join('') + '</div>';
-
     html += '<div class="mfield"><label>名称</label>' +
       '<input data-mfield="name" value="' + esc(draft.name) + '" placeholder="例如 DeepSeek" autocomplete="off"></div>';
     html += '<div class="mfield"><label>Base URL</label>' +
@@ -1847,14 +1850,21 @@
     html += '<div class="mfield"><label>API Key</label>' +
       '<div class="mfield-row"><input data-mfield="key" type="password" value="' + esc(draft.key) + '" placeholder="sk-..." autocomplete="off" autocapitalize="off" spellcheck="false">' +
       '<button type="button" class="mfield-eye" data-act="toggle-key">显示</button></div></div>';
-    html += '<button class="btn btn-primary btn-block mt-s" data-act="fetch-models">' +
+    html += '<button class="btn btn-primary btn-block mp-connect-btn" data-act="fetch-models">' +
       U.ic('refresh', 16) + ' 连接并获取模型</button>';
+    html += '</section>';
+
+    html += '<section class="mp-models">';
+    html += '<div class="mp-head"><span class="mp-label">模型</span></div>';
     html += '<div id="modelStatus" class="mstat">' + modelStatHtml() + '</div>';
     html += '<div id="modelToolbar">' + modelToolbarHtml() + '</div>';
-    html += '<div id="modelList">' + modelListHtml() + '</div>';
+    html += '<div id="modelList" class="mp-list">' + modelListHtml() + '</div>';
     html += '<div id="modelSel" class="msel">' + modelSelHtml() + '</div>';
-    html += '<div class="madd"><input data-madd placeholder="模型名称" autocomplete="off" autocapitalize="off" spellcheck="false">' +
+    html += '<div class="madd"><input data-madd placeholder="手动添加模型名" autocomplete="off" autocapitalize="off" spellcheck="false">' +
       '<button data-act="add-model">添加并测速</button></div>';
+    html += '</section>';
+
+    html += '</div>';
 
     openSheet(html, {
       title: draft.isNew ? '添加服务商' : '编辑服务商',
@@ -1971,15 +1981,19 @@
   }
 
   function modelSelHtml() {
-    if (!draft || !draft.model) return '';
+    if (!draft) return '';
+    if (!draft.model) {
+      return '<span class="mp-sel-none">未选择模型</span>' +
+        '<button class="mbtn" disabled>测试内容</button>';
+    }
     var m = draft.models.filter(function (x) { return x.id === draft.model; })[0];
     var meta = '';
     if (m) {
       if (m.ping === 'ok' && m.latency != null) meta += ' · ' + msText(m.latency);
       if (m.status === 'ok') meta += ' · 已验证';
     }
-    return '<span>当前文案：<b>' + esc(draft.model) + '</b>' + meta + '</span>' +
-      '<button class="mlink" data-act="test-model">测试所选模型</button>';
+    return '<span class="mp-sel-name"><span>当前选择</span><b>' + esc(draft.model) + '</b>' + meta + '</span>' +
+      '<button class="mbtn mp-test" data-act="test-model">测试内容</button>';
   }
 
   function renderModelArea(keepSearch) {
@@ -2022,10 +2036,6 @@
         if (inp && !inp.value) inp.value = hostName(draft.base);
       }
       renderModelArea();
-      setTimeout(function () {
-        var anchor = document.getElementById('modelStatus');
-        if (anchor && anchor.scrollIntoView) anchor.scrollIntoView({ block: 'start', behavior: 'smooth' });
-      }, 60);
       var s = draftStats();
       toast('拿到 ' + s.all + ' 个，开始测延迟', 2800);
       /* 不在这里让模型写正文。只发最小请求测延迟，选好模型后再单独做内容测试。 */

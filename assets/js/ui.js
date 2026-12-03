@@ -673,9 +673,7 @@ window.WJUI = (function () {
 
     h += '<div class="card pad-lg mt-m" style="display:flex;align-items:center;gap:14px">' +
       '<div class="avatar">匠</div>' +
-      '<div style="flex:1"><div style="font-size:15px;font-weight:600">本地创作者</div>' +
-      '<div class="sec-sub" style="margin-top:3px">' + state.works.length + ' 篇 · ' + totalWords + ' 字 · ' +
-      ((s.providers || []).length ? '已接入模型' : '本机引擎') + '</div></div>' +
+      '<div style="flex:1"><div style="font-size:15px;font-weight:600">本地创作者</div></div>' +
       '<button class="iconbtn solid" data-act="theme" aria-label="外观与风格">' + ic('layers', 16) + '</button></div>';
 
     /* 额度 */

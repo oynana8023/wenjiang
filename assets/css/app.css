@@ -3289,6 +3289,133 @@ button.row:active .ri {
 }
 
 /* ---------- 模型设置 ---------- */
+.mp-layout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-5);
+}
+
+.mp-connect,
+.mp-models {
+  min-width: 0;
+}
+
+.mp-label {
+  margin-bottom: var(--sp-2);
+  font-size: var(--fs-2);
+  color: var(--ink-2);
+  font-weight: 600;
+}
+
+.mp-presets {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-4);
+}
+
+.mp-presets .preset {
+  justify-content: center;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mp-connect-btn {
+  margin-top: var(--sp-4);
+}
+
+.mp-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  min-height: 24px;
+}
+
+.mp-head .mp-label {
+  margin-bottom: 0;
+}
+
+.mp-list {
+  min-height: 96px;
+}
+
+.mp-sel-none {
+  color: var(--ink-3);
+  font-size: var(--fs-2);
+}
+
+.mp-sel-name {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+
+.mp-sel-name > span {
+  flex: none;
+  color: var(--ink-3);
+  font-size: var(--fs-1);
+}
+
+.mp-sel-name b {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mp-sel-name em {
+  flex: none;
+  color: var(--ink-3);
+  font-style: normal;
+  font-size: var(--fs-1);
+}
+
+@media (max-width: 1179.5px) {
+  .mp-list {
+    min-height: 0;
+  }
+}
+
+@media (min-width: 1180px) {
+  .mp-layout {
+    display: grid;
+    grid-template-columns: 264px minmax(0, 1fr);
+    gap: var(--sp-6);
+    align-items: start;
+  }
+
+  .mp-connect {
+    position: sticky;
+    top: 0;
+    align-self: start;
+    padding-right: var(--sp-6);
+    border-right: 1px solid var(--line);
+  }
+
+  .mp-models {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .mp-list {
+    max-height: min(42vh, 440px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-right: 4px;
+  }
+
+  /* 选中条和手动添加固定在列表下方，不跟着长列表滚走 */
+  .msel,
+  .madd {
+    flex: none;
+  }
+}
+
+/* ---------- 模型设置旧基础样式 ---------- */
 .model,
 .prov {
   display: flex;
@@ -3976,8 +4103,9 @@ button.row:active .ri {
     min-height: 92px;
   }
 
+  /* 桌面：主入口占两格，和 4 个次入口拼成整齐的 3×2 */
   .entry.primary {
-    grid-column: 1 / -1;
+    grid-column: span 2;
     min-height: 84px;
   }
 
@@ -4722,7 +4850,7 @@ html[data-vt] .view > * {
 
 @media (min-width: 1180px) {
   .entries {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
@@ -8132,7 +8260,7 @@ html[data-vt] .view > * {
   }
 
   .toast {
-    bottom: calc(58px + var(--sp-6) + env(safe-area-inset-bottom, 0px));
+    bottom: auto;
   }
 }
 
@@ -8258,7 +8386,7 @@ html[data-vt] .view > * {
   }
 
   .toast {
-    bottom: calc(var(--tab-h) + env(safe-area-inset-bottom, 0px));
+    bottom: auto;
   }
 
   .topbar h1,

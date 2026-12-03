@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 文匠 AI · 单文件构建 2026-12-03T05:45:26.617Z · 源文件见 src/ 与 assets/ -->
+<!-- 文匠 AI · 单文件构建 2026-12-03T09:38:35.587Z · 源文件见 src/ 与 assets/ -->
 <html lang="zh-CN" data-theme="light" data-skin="glass">
 <head>
 <meta charset="UTF-8">
@@ -3324,6 +3324,133 @@ button.row:active .ri {
 }
 
 /* ---------- 模型设置 ---------- */
+.mp-layout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-5);
+}
+
+.mp-connect,
+.mp-models {
+  min-width: 0;
+}
+
+.mp-label {
+  margin-bottom: var(--sp-2);
+  font-size: var(--fs-2);
+  color: var(--ink-2);
+  font-weight: 600;
+}
+
+.mp-presets {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-4);
+}
+
+.mp-presets .preset {
+  justify-content: center;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mp-connect-btn {
+  margin-top: var(--sp-4);
+}
+
+.mp-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  min-height: 24px;
+}
+
+.mp-head .mp-label {
+  margin-bottom: 0;
+}
+
+.mp-list {
+  min-height: 96px;
+}
+
+.mp-sel-none {
+  color: var(--ink-3);
+  font-size: var(--fs-2);
+}
+
+.mp-sel-name {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+
+.mp-sel-name > span {
+  flex: none;
+  color: var(--ink-3);
+  font-size: var(--fs-1);
+}
+
+.mp-sel-name b {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mp-sel-name em {
+  flex: none;
+  color: var(--ink-3);
+  font-style: normal;
+  font-size: var(--fs-1);
+}
+
+@media (max-width: 1179.5px) {
+  .mp-list {
+    min-height: 0;
+  }
+}
+
+@media (min-width: 1180px) {
+  .mp-layout {
+    display: grid;
+    grid-template-columns: 264px minmax(0, 1fr);
+    gap: var(--sp-6);
+    align-items: start;
+  }
+
+  .mp-connect {
+    position: sticky;
+    top: 0;
+    align-self: start;
+    padding-right: var(--sp-6);
+    border-right: 1px solid var(--line);
+  }
+
+  .mp-models {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .mp-list {
+    max-height: min(42vh, 440px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-right: 4px;
+  }
+
+  /* 选中条和手动添加固定在列表下方，不跟着长列表滚走 */
+  .msel,
+  .madd {
+    flex: none;
+  }
+}
+
+/* ---------- 模型设置旧基础样式 ---------- */
 .model,
 .prov {
   display: flex;
@@ -4011,8 +4138,9 @@ button.row:active .ri {
     min-height: 92px;
   }
 
+  /* 桌面：主入口占两格，和 4 个次入口拼成整齐的 3×2 */
   .entry.primary {
-    grid-column: 1 / -1;
+    grid-column: span 2;
     min-height: 84px;
   }
 
@@ -4757,7 +4885,7 @@ html[data-vt] .view > * {
 
 @media (min-width: 1180px) {
   .entries {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
@@ -8167,7 +8295,7 @@ html[data-vt] .view > * {
   }
 
   .toast {
-    bottom: calc(58px + var(--sp-6) + env(safe-area-inset-bottom, 0px));
+    bottom: auto;
   }
 }
 
@@ -8293,7 +8421,7 @@ html[data-vt] .view > * {
   }
 
   .toast {
-    bottom: calc(var(--tab-h) + env(safe-area-inset-bottom, 0px));
+    bottom: auto;
   }
 
   .topbar h1,
@@ -19313,9 +19441,7 @@ window.WJUI = (function () {
 
     h += '<div class="card pad-lg mt-m" style="display:flex;align-items:center;gap:14px">' +
       '<div class="avatar">匠</div>' +
-      '<div style="flex:1"><div style="font-size:15px;font-weight:600">本地创作者</div>' +
-      '<div class="sec-sub" style="margin-top:3px">' + state.works.length + ' 篇 · ' + totalWords + ' 字 · ' +
-      ((s.providers || []).length ? '已接入模型' : '本机引擎') + '</div></div>' +
+      '<div style="flex:1"><div style="font-size:15px;font-weight:600">本地创作者</div></div>' +
       '<button class="iconbtn solid" data-act="theme" aria-label="外观与风格">' + ic('layers', 16) + '</button></div>';
 
     /* 额度 */
@@ -21250,7 +21376,7 @@ window.WJCreate = (function () {
 
   var D = window.WJData, E = window.WJEngine, L = window.WJLive, U = window.WJUI, C = window.WJCreate;
 
-  var VERSION = 'v3.12.2';
+  var VERSION = 'v3.12.3';
   var DAILY = 20;
   var KEY = 'wj.v2';
 
@@ -23080,10 +23206,13 @@ window.WJCreate = (function () {
     draft.show = 40;
 
     var html = '';
-    html += '<div class="presets">' + L.presets.map(function (x) {
+    html += '<div class="mp-layout">';
+
+    html += '<section class="mp-connect">';
+    html += '<div class="mp-label">服务商</div>';
+    html += '<div class="mp-presets">' + L.presets.map(function (x) {
       return '<button class="preset" data-act="use-preset" data-key="' + esc(x.key) + '">' + esc(x.name) + '</button>';
     }).join('') + '</div>';
-
     html += '<div class="mfield"><label>名称</label>' +
       '<input data-mfield="name" value="' + esc(draft.name) + '" placeholder="例如 DeepSeek" autocomplete="off"></div>';
     html += '<div class="mfield"><label>Base URL</label>' +
@@ -23091,14 +23220,21 @@ window.WJCreate = (function () {
     html += '<div class="mfield"><label>API Key</label>' +
       '<div class="mfield-row"><input data-mfield="key" type="password" value="' + esc(draft.key) + '" placeholder="sk-..." autocomplete="off" autocapitalize="off" spellcheck="false">' +
       '<button type="button" class="mfield-eye" data-act="toggle-key">显示</button></div></div>';
-    html += '<button class="btn btn-primary btn-block mt-s" data-act="fetch-models">' +
+    html += '<button class="btn btn-primary btn-block mp-connect-btn" data-act="fetch-models">' +
       U.ic('refresh', 16) + ' 连接并获取模型</button>';
+    html += '</section>';
+
+    html += '<section class="mp-models">';
+    html += '<div class="mp-head"><span class="mp-label">模型</span></div>';
     html += '<div id="modelStatus" class="mstat">' + modelStatHtml() + '</div>';
     html += '<div id="modelToolbar">' + modelToolbarHtml() + '</div>';
-    html += '<div id="modelList">' + modelListHtml() + '</div>';
+    html += '<div id="modelList" class="mp-list">' + modelListHtml() + '</div>';
     html += '<div id="modelSel" class="msel">' + modelSelHtml() + '</div>';
-    html += '<div class="madd"><input data-madd placeholder="模型名称" autocomplete="off" autocapitalize="off" spellcheck="false">' +
+    html += '<div class="madd"><input data-madd placeholder="手动添加模型名" autocomplete="off" autocapitalize="off" spellcheck="false">' +
       '<button data-act="add-model">添加并测速</button></div>';
+    html += '</section>';
+
+    html += '</div>';
 
     openSheet(html, {
       title: draft.isNew ? '添加服务商' : '编辑服务商',
@@ -23215,15 +23351,19 @@ window.WJCreate = (function () {
   }
 
   function modelSelHtml() {
-    if (!draft || !draft.model) return '';
+    if (!draft) return '';
+    if (!draft.model) {
+      return '<span class="mp-sel-none">未选择模型</span>' +
+        '<button class="mbtn" disabled>测试内容</button>';
+    }
     var m = draft.models.filter(function (x) { return x.id === draft.model; })[0];
     var meta = '';
     if (m) {
       if (m.ping === 'ok' && m.latency != null) meta += ' · ' + msText(m.latency);
       if (m.status === 'ok') meta += ' · 已验证';
     }
-    return '<span>当前文案：<b>' + esc(draft.model) + '</b>' + meta + '</span>' +
-      '<button class="mlink" data-act="test-model">测试所选模型</button>';
+    return '<span class="mp-sel-name"><span>当前选择</span><b>' + esc(draft.model) + '</b>' + meta + '</span>' +
+      '<button class="mbtn mp-test" data-act="test-model">测试内容</button>';
   }
 
   function renderModelArea(keepSearch) {
@@ -23266,10 +23406,6 @@ window.WJCreate = (function () {
         if (inp && !inp.value) inp.value = hostName(draft.base);
       }
       renderModelArea();
-      setTimeout(function () {
-        var anchor = document.getElementById('modelStatus');
-        if (anchor && anchor.scrollIntoView) anchor.scrollIntoView({ block: 'start', behavior: 'smooth' });
-      }, 60);
       var s = draftStats();
       toast('拿到 ' + s.all + ' 个，开始测延迟', 2800);
       /* 不在这里让模型写正文。只发最小请求测延迟，选好模型后再单独做内容测试。 */
