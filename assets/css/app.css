@@ -1986,7 +1986,7 @@ button.row:active .ri {
 .entry {
   position: relative;
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: var(--sp-3);
   padding: var(--sp-4);
   border: 1px solid var(--line);
@@ -3946,8 +3946,8 @@ button.row:active .ri {
   }
 
   .entry {
-    padding: var(--sp-5);
-    min-height: 116px;
+    padding: var(--sp-4) var(--sp-5);
+    min-height: 92px;
   }
 
   .entry.primary {
@@ -8303,4 +8303,144 @@ html[data-vt] .view > * {
   .entries {
     margin-top: var(--sp-2);
   }
+}
+
+/* ---------- 模型服务商：紧凑表单 ---------- */
+.mfield {
+  margin-top: 12px;
+}
+
+.mfield label {
+  display: block;
+  margin: 0 0 6px 2px;
+  font-size: var(--fs-1);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--ink-3);
+}
+
+.mfield input {
+  display: block;
+  width: 100%;
+  height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--field-line);
+  border-radius: var(--r-m);
+  background: var(--field-bg);
+  box-shadow: var(--field-hi);
+  color: var(--ink);
+  font-size: var(--fs-3);
+  line-height: var(--lh-ui);
+  outline: none;
+  transition: border-color var(--d-1) var(--ease-enter),
+    box-shadow var(--d-1) var(--ease-enter);
+}
+
+.mfield input::placeholder {
+  color: var(--ink-4);
+}
+
+.mfield input:focus {
+  border-color: var(--acc);
+  box-shadow: var(--field-hi), 0 0 0 var(--ring) var(--ring-color);
+}
+
+.mfield-row {
+  position: relative;
+}
+
+.mfield-row input {
+  padding-right: 66px;
+}
+
+.mfield-eye {
+  position: absolute;
+  right: 7px;
+  top: 50%;
+  transform: translateY(-50%);
+  height: 32px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--r-xs);
+  background: transparent;
+  color: var(--ink-3);
+  font-size: var(--fs-1);
+}
+
+.mfield-eye:hover {
+  color: var(--ink);
+  background: var(--surface-2);
+}
+
+.m-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  margin-top: 6px;
+  padding: 12px 0 4px;
+  border: 0;
+  background: transparent;
+  color: var(--ink-3);
+  font-size: var(--fs-2);
+}
+
+.m-link:hover {
+  color: var(--ink);
+}
+
+.prov-empty {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 16px;
+  border: 1px dashed var(--line);
+  border-radius: var(--r-m);
+  color: var(--ink-3);
+  font-size: var(--fs-2);
+}
+
+.madd input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-s);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: var(--fs-2);
+  outline: none;
+}
+
+.madd input:focus {
+  border-color: var(--acc);
+  box-shadow: 0 0 0 var(--ring) var(--ring-color);
+}
+
+.madd button {
+  flex: none;
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-s);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: var(--fs-2);
+}
+
+.madd button:hover {
+  border-color: var(--acc);
+  color: var(--acc);
+}
+
+.m-empty {
+  padding: 14px 2px;
+  color: var(--ink-4);
+  font-size: var(--fs-2);
+}
+
+#modelSel:empty {
+  display: none;
 }

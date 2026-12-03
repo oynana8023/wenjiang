@@ -1182,22 +1182,19 @@ window.WJCreate = (function () {
     var h = '<div class="screen tight cr-page cr-work cr-task">';
     h += '<div class="cr-hero">' +
       '<h1>接一条任务<br>写一篇<em>自己的</em></h1>' +
-      '<p class="lead">贴活动帖 → 拆任务 → 联网查证 → 成稿。不洗别人的稿，不编数字，每条事实都能点回出处。</p>' +
       '</div>';
     h += '<div class="cr-toolbar">' + boardSwitch(c) + stepBar(0, false) + '</div>';
 
     /* 桌面双栏：左边贴链接拆任务，右边放说明与历史，PC 一屏看完 */
     h += '<div class="cr-grid"><div class="cr-left">';
 
-    h += '<div class="sec cr-task-source"><div class="sec-head"><div class="h2">活动帖</div>' +
-      '<span class="sec-sub">贴链接，或粘正文</span></div>';
-    h += '<div class="field"><div class="field-head"><span class="lbl">活动帖链接</span>' +
-      '<span class="cnt">小蜜蜂 / 抖音 / 小红书 / 头条</span></div>' +
+    h += '<div class="sec cr-task-source"><div class="sec-head"><div class="h2">活动帖</div></div>';
+    h += '<div class="field"><div class="field-head"><span class="lbl">活动帖链接</span></div>' +
       '<textarea style="min-height:84px" data-cr-field="url" placeholder="粘贴活动帖链接，例如 mifengs.com/reader/...">' + esc(c.url) + '</textarea>' +
       '<div class="foot">' +
       '<button class="mini-btn" data-act="cr-paste">' + U.ic('copy', 12) + ' 从剪贴板</button>' +
       '<button class="mini-btn" data-act="cr-example">' + U.ic('sparkle', 12) + ' 用示例任务</button>' +
-      '<div class="spacer"></div><span class="sec-sub">只读公开页面</span></div></div>';
+      '</div></div>';
 
     h += '<button class="btn btn-primary btn-lg btn-block mt-s" data-act="cr-parse">' +
       U.ic('search', 17) + (c.busy ? '正在解析…' : '解析这条任务') + '</button>';
@@ -1206,7 +1203,7 @@ window.WJCreate = (function () {
       (c.showRaw ? ' 收起手动粘贴' : ' 没有链接？直接粘活动正文') + '</button>';
 
     if (c.showRaw) {
-      h += '<div class="field mt-s"><div class="field-head"><span class="lbl">活动正文</span><span class="cnt">手动粘贴活动正文</span></div>' +
+      h += '<div class="field mt-s"><div class="field-head"><span class="lbl">活动正文</span></div>' +
         '<textarea data-cr-field="raw" placeholder="把活动帖正文整段粘进来，我按同样规则拆任务（至少 40 字）">' + esc(c.raw || '') + '</textarea>' +
         '<div class="foot"><button class="mini-btn" data-act="cr-parse-text">' + U.ic('wand', 12) + ' 用这段文字拆任务</button></div></div>';
     }
@@ -1219,18 +1216,10 @@ window.WJCreate = (function () {
     h += '</div>'; /* /sec 活动帖卡片 */
     h += '</div><div class="cr-right">';
 
-    h += '<div class="sec"><div class="sec-head"><div class="h2" style="font-size:15px">支持的平台</div>' +
-      '<span class="sec-sub">活动页 / 任务帖</span></div>' +
+    h += '<div class="sec"><div class="sec-head"><div class="h2" style="font-size:15px">支持的平台</div></div>' +
       '<div class="hscroll">' + ['网易小蜜蜂', '抖音', '小红书', '今日头条', '微博', '公众号'].map(function (x) {
         return '<span class="tag">' + x + '</span>';
       }).join('') + '</div></div>';
-
-    h += '<div class="sec"><div class="sec-head"><div class="h2" style="font-size:15px">为什么不是"伪原创"</div></div>' +
-      '<div class="rows">' +
-      row('search', '先查再写', '每条数字、日期都要能对上一个来源；查不到就换写法') +
-      row('edit', '自己的角度', '同一件事，从"我看到的"切入，而不是把官方通稿换词') +
-      row('shield', '编不出来', '成稿页逐条列事实与出处，对不上的直接标红') +
-      '</div></div>';
 
     if ((c.history || []).length) {
       h += '<div class="sec"><div class="sec-head"><div class="h2" style="font-size:15px">最近创作</div>' +
@@ -1243,9 +1232,6 @@ window.WJCreate = (function () {
         }).join('') + '</div></div>';
     }
 
-    h += '<div class="note mt-l">' + U.ic('info', 14) +
-      '<div>原创不是"不参考"。这里是先找公开资料、再自己组织：资料用来确证事实，观点和写法由你定。' +
-      '活动方允许 AI 辅助时也要标明。</div></div>';
     h += '</div></div>';
     h += '<div class="ver">WENJIANG · ' + (state.version || '') + '</div>';
     return h + '</div>';
@@ -1547,11 +1533,11 @@ window.WJCreate = (function () {
     if (c.edit) {
       h += '<div class="field mt-s"><div class="field-head"><span class="lbl">标题</span></div>' +
         '<input data-cr-field="tTitle" value="' + esc(t.title) + '"></div>';
-      h += '<div class="field mt-s"><div class="field-head"><span class="lbl">截止时间</span><span class="cnt">原文写法</span></div>' +
+      h += '<div class="field mt-s"><div class="field-head"><span class="lbl">截止时间</span></div>' +
         '<input data-cr-field="tDeadline" value="' + esc(t.deadline) + '" placeholder="2026年11月20日—11月30日"></div>';
-      h += '<div class="field mt-s"><div class="field-head"><span class="lbl">Hashtags</span><span class="cnt">空格分隔</span></div>' +
+      h += '<div class="field mt-s"><div class="field-head"><span class="lbl">Hashtags</span></div>' +
         '<input data-cr-field="tTags" value="' + esc(t.hashtags.join(' ')) + '" placeholder="我和小蜜蜂的两周年"></div>';
-      h += '<div class="field mt-s"><div class="field-head"><span class="lbl">Rules</span><span class="cnt">每行一条</span></div>' +
+      h += '<div class="field mt-s"><div class="field-head"><span class="lbl">Rules</span></div>' +
         '<textarea data-cr-field="tRules">' + esc((t.rules || []).join('\n')) + '</textarea></div>';
       h += '<div class="note mt-s">' + U.ic('info', 13) + '<div>改完立即生效，不用重新解析。' + (t.by === 'ai' ? 'AI 提取也可能看错，尤其是名额和日期。' : '这是规则提取，日期和名额务必对着原帖核一遍。') + '</div></div>';
     }
@@ -1620,7 +1606,7 @@ window.WJCreate = (function () {
       }
     }
 
-    h += '<div class="field mt-s"><div class="field-head"><span class="lbl">Add source</span><span class="cnt">贴一篇你找到的报道/官方说明</span></div>' +
+    h += '<div class="field mt-s"><div class="field-head"><span class="lbl">Add source</span></div>' +
       '<div style="display:flex;gap:8px;padding:0 14px 12px">' +
       '<input data-cr-field="linkInput" value="' + esc(c.linkInput) + '" placeholder="https://..." style="flex:1;padding:8px 0">' +
       '<button class="mini-btn" data-act="cr-addlink">' + U.ic('plus', 12) + ' 加入</button></div></div>';
@@ -1652,10 +1638,10 @@ window.WJCreate = (function () {
       h += '<button class="mini-btn mt-s" data-act="cr-add-video">' + U.ic('play', 12) + ' 加一段视频（我会抽帧读画面）</button>';
     }
 
-    h += '<div class="field mt-s"><div class="field-head"><span class="lbl">My idea</span><span class="cnt">你的经历、观点、必须写进去的细节</span></div>' +
+    h += '<div class="field mt-s"><div class="field-head"><span class="lbl">My idea</span></div>' +
       '<textarea data-cr-field="notes" placeholder="例如：我去年生日也是在小蜜蜂发的笔记，那时候只有 3 个赞……">' + esc(c.material.notes) + '</textarea></div>';
 
-    h += '<div class="field mt-s"><div class="field-head"><span class="lbl">My draft</span><span class="cnt">已有文案可直接贴</span></div>' +
+    h += '<div class="field mt-s"><div class="field-head"><span class="lbl">My draft</span></div>' +
       '<textarea data-cr-field="draft" placeholder="我自己写的一段，帮我接着写/改顺">' + esc(c.material.text) + '</textarea></div>';
     h += '</div>';
 

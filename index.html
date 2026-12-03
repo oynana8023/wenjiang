@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 文匠 AI · 单文件构建 2026-12-02T17:35:10.590Z · 源文件见 src/ 与 assets/ -->
+<!-- 文匠 AI · 单文件构建 2026-12-03T04:24:21.792Z · 源文件见 src/ 与 assets/ -->
 <html lang="zh-CN" data-theme="light" data-skin="glass">
 <head>
 <meta charset="UTF-8">
@@ -2021,7 +2021,7 @@ button.row:active .ri {
 .entry {
   position: relative;
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: var(--sp-3);
   padding: var(--sp-4);
   border: 1px solid var(--line);
@@ -3981,8 +3981,8 @@ button.row:active .ri {
   }
 
   .entry {
-    padding: var(--sp-5);
-    min-height: 116px;
+    padding: var(--sp-4) var(--sp-5);
+    min-height: 92px;
   }
 
   .entry.primary {
@@ -8340,6 +8340,146 @@ html[data-vt] .view > * {
   }
 }
 
+/* ---------- 模型服务商：紧凑表单 ---------- */
+.mfield {
+  margin-top: 12px;
+}
+
+.mfield label {
+  display: block;
+  margin: 0 0 6px 2px;
+  font-size: var(--fs-1);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--ink-3);
+}
+
+.mfield input {
+  display: block;
+  width: 100%;
+  height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--field-line);
+  border-radius: var(--r-m);
+  background: var(--field-bg);
+  box-shadow: var(--field-hi);
+  color: var(--ink);
+  font-size: var(--fs-3);
+  line-height: var(--lh-ui);
+  outline: none;
+  transition: border-color var(--d-1) var(--ease-enter),
+    box-shadow var(--d-1) var(--ease-enter);
+}
+
+.mfield input::placeholder {
+  color: var(--ink-4);
+}
+
+.mfield input:focus {
+  border-color: var(--acc);
+  box-shadow: var(--field-hi), 0 0 0 var(--ring) var(--ring-color);
+}
+
+.mfield-row {
+  position: relative;
+}
+
+.mfield-row input {
+  padding-right: 66px;
+}
+
+.mfield-eye {
+  position: absolute;
+  right: 7px;
+  top: 50%;
+  transform: translateY(-50%);
+  height: 32px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--r-xs);
+  background: transparent;
+  color: var(--ink-3);
+  font-size: var(--fs-1);
+}
+
+.mfield-eye:hover {
+  color: var(--ink);
+  background: var(--surface-2);
+}
+
+.m-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  margin-top: 6px;
+  padding: 12px 0 4px;
+  border: 0;
+  background: transparent;
+  color: var(--ink-3);
+  font-size: var(--fs-2);
+}
+
+.m-link:hover {
+  color: var(--ink);
+}
+
+.prov-empty {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 16px;
+  border: 1px dashed var(--line);
+  border-radius: var(--r-m);
+  color: var(--ink-3);
+  font-size: var(--fs-2);
+}
+
+.madd input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-s);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: var(--fs-2);
+  outline: none;
+}
+
+.madd input:focus {
+  border-color: var(--acc);
+  box-shadow: 0 0 0 var(--ring) var(--ring-color);
+}
+
+.madd button {
+  flex: none;
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-s);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: var(--fs-2);
+}
+
+.madd button:hover {
+  border-color: var(--acc);
+  color: var(--acc);
+}
+
+.m-empty {
+  padding: 14px 2px;
+  color: var(--ink-4);
+  font-size: var(--fs-2);
+}
+
+#modelSel:empty {
+  display: none;
+}
+
 </style>
 </head>
 <body>
@@ -8353,7 +8493,7 @@ html[data-vt] .view > * {
   <div class="toast" id="toast"></div>
 </div>
 <!-- 内置兜底缓存：只在这一屏所有实时接口都失败时才会用到，页面会标「缓存」+ 时间 -->
-<script>window.__WJ_SNAP__ = {"updatedAt":"2026-12-02T09:27:46.162Z","okCount":10,"sources":{"zhihu":{"name":"知乎","ok":true,"via":"mirror","items":[{"title":"怎么评价印度最穷邦比哈尔邦的议员阿南特.辛格给自己的女儿举办婚礼，超过40万人在婚礼上争夺免费食物?","hot":0,"url":"https://www.zhihu.com/question/2110360942190109969"},{"title":"黄渤称几乎没戏可拍，横店影视剧组供给大幅收缩，内娱演员是否进入失业时代？","hot":0,"url":"https://www.zhihu.com/question/2108890123911942976"},{"title":"转转就「RTX5090 回收报价过低」一事道歉，承诺会全面整改回收业务，能挽回用户信任吗？","hot":0,"url":"https://www.zhihu.com/question/2111126726415800076"},{"title":"世界泳联公布反兴奋剂检测数据，中国游泳队被检测次数超美俄之和，如何评价这一情况？","hot":0,"url":"https://www.zhihu.com/question/2111029960387327496"},{"title":"DeepSeek 宣称开源生产级昇腾推理代码，官方放出对比图中的「某竞品」可能是谁？","hot":0,"url":"https://www.zhihu.com/question/2111232289988244549"},{"title":"巴菲特去世后，他留下的约 1600 亿美元巨额财富将如何分配？","hot":0,"url":"https://www.zhihu.com/question/2111361961434636902"},{"title":"大闹天宫的时候猴哥真的占理吗？","hot":0,"url":"https://www.zhihu.com/question/469971014"},{"title":"网传27年电脑数码国补全面取消，这消息可靠吗？若相关政策取消，会给市场以及消费者带来哪些持续影响？","hot":0,"url":"https://www.zhihu.com/question/2111149362587722699"},{"title":"英国演员迈克尔·凯恩去世终年 93 岁，你对他的哪部作品印象最深？","hot":0,"url":"https://www.zhihu.com/question/2111313491462198934"},{"title":"海昏侯墓有10余吨铜钱和海量黄金青铜玉器，为何能完整保存两千年未被盗掘？","hot":0,"url":"https://www.zhihu.com/question/2026707740509087192"},{"title":"网友称避风塘是用味精炸出来的，这一说法究竟有多少真实性？传统避风塘做法到底是什么？","hot":0,"url":"https://www.zhihu.com/question/2110323116136035814"},{"title":"哈尔滨一初中 2026 级新生仅 3 人，家长不同意买校服，学校取消采购，这种情况以后会成为常态吗？","hot":0,"url":"https://www.zhihu.com/question/2111389656331842200"},{"title":"西蒙斯走了、芒格走了、巴菲特也走了，这是否意味着一个投资时代的落幕？","hot":0,"url":"https://www.zhihu.com/question/2111375914898384865"},{"title":"腾讯拟 2027 年起全员默认使用混元大模型，限制外部模型调用，落地有哪些难点？","hot":0,"url":"https://www.zhihu.com/question/2111209674884256712"},{"title":"如何评价《假如超级英雄在中国长大》系列？","hot":0,"url":"https://www.zhihu.com/question/2097436442951672032"},{"title":"王力宏李靓蕾为离婚官司时隔3年再赴法院协商，两人不是早就离婚了吗，为什么还在打官司？双方还有哪些问题？","hot":0,"url":"https://www.zhihu.com/question/2110784286467028724"},{"title":"鱼在水里，它会口渴吗？","hot":0,"url":"https://www.zhihu.com/question/655951908"},{"title":"为什么航天员上天连一支普通笔都要精打细算，不能多带点生活用品吗？","hot":0,"url":"https://www.zhihu.com/question/2089318302996874942"},{"title":"刘鹏接任山姆超市中国公司法定代表人及董事长，曾在阿里任职，如何看待这次调整？会给山姆中国带来哪些变化？","hot":0,"url":"https://www.zhihu.com/question/2109348234422400346"},{"title":"广电总局部署微短剧专项治理，大幅降低「霸总」「重生」「逆袭」「甜宠」等内容占比，释放了什么信号？","hot":0,"url":"https://www.zhihu.com/question/2111419011351237014"},{"title":"股神巴菲特去世，如何评价他的一生？他给这个世界留下了什么？","hot":0,"url":"https://www.zhihu.com/question/2111361694308081788"},{"title":"12月初罕见大回暖，专家却集体预警寒潮风险，该怎么理解这场「反常回暖」的危险信号？","hot":0,"url":"https://www.zhihu.com/question/2111058666912757195"},{"title":"如何看待雅迪CEO在武汉送一天外卖跑了15单，自称只是入门感受？评论区里骑手说的建议他真能带回吗？","hot":0,"url":"https://www.zhihu.com/question/2111043884251887574"},{"title":"全国电视开机率已跌到 30%，为什么大家宁看手机也不开电视？开机广告该被全面取消吗？","hot":0,"url":"https://www.zhihu.com/question/2110106275241538708"},{"title":"京东烧钱 500 亿做外卖订单份额仅 5%，其花钱效率和美团阿里差在哪？","hot":0,"url":"https://www.zhihu.com/question/2108991666476553662"},{"title":"韩国大学要求考生穿围裙防AI作弊，这种方式有效吗？在大型考试中还能如何防止使用智能设备作弊？","hot":0,"url":"https://www.zhihu.com/question/2109394290086564883"},{"title":"如何评价2026年第42届全国中学生数学竞赛决赛（CMO）？","hot":0,"url":"https://www.zhihu.com/question/2109333320165234452"}]},"douyin":{"name":"抖音","ok":true,"via":"mirror","items":[{"title":"为这口中国味道打call","hot":11587607,"url":"https://www.douyin.com/search/%E4%B8%BA%E8%BF%99%E5%8F%A3%E4%B8%AD%E5%9B%BD%E5%91%B3%E9%81%93%E6%89%93call"},{"title":"2026旅行最快乐瞬间","hot":10904758,"url":"https://www.douyin.com/search/2026%E6%97%85%E8%A1%8C%E6%9C%80%E5%BF%AB%E4%B9%90%E7%9E%AC%E9%97%B4"},{"title":"我国人工智能产业规模迈上新台阶","hot":10656631,"url":"https://www.douyin.com/search/%E6%88%91%E5%9B%BD%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD%E4%BA%A7%E4%B8%9A%E8%A7%84%E6%A8%A1%E8%BF%88%E4%B8%8A%E6%96%B0%E5%8F%B0%E9%98%B6"},{"title":"秋冬高级感出片穿搭","hot":9698450,"url":"https://www.douyin.com/search/%E7%A7%8B%E5%86%AC%E9%AB%98%E7%BA%A7%E6%84%9F%E5%87%BA%E7%89%87%E7%A9%BF%E6%90%AD"},{"title":"“股神”巴菲特去世","hot":9686380,"url":"https://www.douyin.com/search/%E2%80%9C%E8%82%A1%E7%A5%9E%E2%80%9D%E5%B7%B4%E8%8F%B2%E7%89%B9%E5%8E%BB%E4%B8%96"},{"title":"坐雪地摩托追长白山落日","hot":8618665,"url":"https://www.douyin.com/search/%E5%9D%90%E9%9B%AA%E5%9C%B0%E6%91%A9%E6%89%98%E8%BF%BD%E9%95%BF%E7%99%BD%E5%B1%B1%E8%90%BD%E6%97%A5"},{"title":"北约秘书长吕特：俄罗斯很绝望","hot":8328681,"url":"https://www.douyin.com/search/%E5%8C%97%E7%BA%A6%E7%A7%98%E4%B9%A6%E9%95%BF%E5%90%95%E7%89%B9%EF%BC%9A%E4%BF%84%E7%BD%97%E6%96%AF%E5%BE%88%E7%BB%9D%E6%9C%9B"},{"title":"最强厄尔尼诺12月达最强水平","hot":7962239,"url":"https://www.douyin.com/search/%E6%9C%80%E5%BC%BA%E5%8E%84%E5%B0%94%E5%B0%BC%E8%AF%BA12%E6%9C%88%E8%BE%BE%E6%9C%80%E5%BC%BA%E6%B0%B4%E5%B9%B3"},{"title":"火箭主场险胜猛龙登顶联盟第一","hot":7896719,"url":"https://www.douyin.com/search/%E7%81%AB%E7%AE%AD%E4%B8%BB%E5%9C%BA%E9%99%A9%E8%83%9C%E7%8C%9B%E9%BE%99%E7%99%BB%E9%A1%B6%E8%81%94%E7%9B%9F%E7%AC%AC%E4%B8%80"},{"title":"76人103:97险胜灰熊","hot":7783886,"url":"https://www.douyin.com/search/76%E4%BA%BA103%3A97%E9%99%A9%E8%83%9C%E7%81%B0%E7%86%8A"},{"title":"杀害24岁女主播嫌犯已落网","hot":7778517,"url":"https://www.douyin.com/search/%E6%9D%80%E5%AE%B324%E5%B2%81%E5%A5%B3%E4%B8%BB%E6%92%AD%E5%AB%8C%E7%8A%AF%E5%B7%B2%E8%90%BD%E7%BD%91"},{"title":"又一年的12月到了","hot":7752544,"url":"https://www.douyin.com/search/%E5%8F%88%E4%B8%80%E5%B9%B4%E7%9A%8412%E6%9C%88%E5%88%B0%E4%BA%86"},{"title":"祝贺“中餐”申遗成功","hot":7750285,"url":"https://www.douyin.com/search/%E7%A5%9D%E8%B4%BA%E2%80%9C%E4%B8%AD%E9%A4%90%E2%80%9D%E7%94%B3%E9%81%97%E6%88%90%E5%8A%9F"},{"title":"热火终结老鹰6连胜","hot":7743397,"url":"https://www.douyin.com/search/%E7%83%AD%E7%81%AB%E7%BB%88%E7%BB%93%E8%80%81%E9%B9%B06%E8%BF%9E%E8%83%9C"},{"title":"王一博解锁汽水音乐新身份","hot":7741439,"url":"https://www.douyin.com/search/%E7%8E%8B%E4%B8%80%E5%8D%9A%E8%A7%A3%E9%94%81%E6%B1%BD%E6%B0%B4%E9%9F%B3%E4%B9%90%E6%96%B0%E8%BA%AB%E4%BB%BD"},{"title":"我又懵懵懂懂过了一年","hot":7732481,"url":"https://www.douyin.com/search/%E6%88%91%E5%8F%88%E6%87%B5%E6%87%B5%E6%87%82%E6%87%82%E8%BF%87%E4%BA%86%E4%B8%80%E5%B9%B4"},{"title":"蓝战非的韩国旅行实话局","hot":7729579,"url":"https://www.douyin.com/search/%E8%93%9D%E6%88%98%E9%9D%9E%E7%9A%84%E9%9F%A9%E5%9B%BD%E6%97%85%E8%A1%8C%E5%AE%9E%E8%AF%9D%E5%B1%80"},{"title":"英国演员迈克尔凯恩去世","hot":7727039,"url":"https://www.douyin.com/search/%E8%8B%B1%E5%9B%BD%E6%BC%94%E5%91%98%E8%BF%88%E5%85%8B%E5%B0%94%E5%87%AF%E6%81%A9%E5%8E%BB%E4%B8%96"},{"title":"巴菲特过世后其子女需捐1500亿","hot":7723162,"url":"https://www.douyin.com/search/%E5%B7%B4%E8%8F%B2%E7%89%B9%E8%BF%87%E4%B8%96%E5%90%8E%E5%85%B6%E5%AD%90%E5%A5%B3%E9%9C%80%E6%8D%901500%E4%BA%BF"},{"title":"无畏契约12月3日更新","hot":7711054,"url":"https://www.douyin.com/search/%E6%97%A0%E7%95%8F%E5%A5%91%E7%BA%A612%E6%9C%883%E6%97%A5%E6%9B%B4%E6%96%B0"},{"title":"巩俐首部剧集正式官宣","hot":7708586,"url":"https://www.douyin.com/search/%E5%B7%A9%E4%BF%90%E9%A6%96%E9%83%A8%E5%89%A7%E9%9B%86%E6%AD%A3%E5%BC%8F%E5%AE%98%E5%AE%A3"},{"title":"我做表情你配音挑战","hot":7702300,"url":"https://www.douyin.com/search/%E6%88%91%E5%81%9A%E8%A1%A8%E6%83%85%E4%BD%A0%E9%85%8D%E9%9F%B3%E6%8C%91%E6%88%98"},{"title":"请选择你的入冬穿搭","hot":7700903,"url":"https://www.douyin.com/search/%E8%AF%B7%E9%80%89%E6%8B%A9%E4%BD%A0%E7%9A%84%E5%85%A5%E5%86%AC%E7%A9%BF%E6%90%AD"},{"title":"用灰雾滤镜开启冷都女模式","hot":7695361,"url":"https://www.douyin.com/search/%E7%94%A8%E7%81%B0%E9%9B%BE%E6%BB%A4%E9%95%9C%E5%BC%80%E5%90%AF%E5%86%B7%E9%83%BD%E5%A5%B3%E6%A8%A1%E5%BC%8F"},{"title":"詹姆斯隔扣点燃全场","hot":7689980,"url":"https://www.douyin.com/search/%E8%A9%B9%E5%A7%86%E6%96%AF%E9%9A%94%E6%89%A3%E7%82%B9%E7%87%83%E5%85%A8%E5%9C%BA"},{"title":"雷神最强形态即将登场复联5","hot":7688727,"url":"https://www.douyin.com/search/%E9%9B%B7%E7%A5%9E%E6%9C%80%E5%BC%BA%E5%BD%A2%E6%80%81%E5%8D%B3%E5%B0%86%E7%99%BB%E5%9C%BA%E5%A4%8D%E8%81%945"},{"title":"2026于和伟收获颇丰","hot":7685862,"url":"https://www.douyin.com/search/2026%E4%BA%8E%E5%92%8C%E4%BC%9F%E6%94%B6%E8%8E%B7%E9%A2%87%E4%B8%B0"},{"title":"众星现身潮汕体验民俗扛标旗","hot":7683200,"url":"https://www.douyin.com/search/%E4%BC%97%E6%98%9F%E7%8E%B0%E8%BA%AB%E6%BD%AE%E6%B1%95%E4%BD%93%E9%AA%8C%E6%B0%91%E4%BF%97%E6%89%9B%E6%A0%87%E6%97%97"},{"title":"此刻的生活白月光含金量","hot":7680572,"url":"https://www.douyin.com/search/%E6%AD%A4%E5%88%BB%E7%9A%84%E7%94%9F%E6%B4%BB%E7%99%BD%E6%9C%88%E5%85%89%E5%90%AB%E9%87%91%E9%87%8F"},{"title":"株洲文旅评论区已经乱成一锅粥","hot":7680158,"url":"https://www.douyin.com/search/%E6%A0%AA%E6%B4%B2%E6%96%87%E6%97%85%E8%AF%84%E8%AE%BA%E5%8C%BA%E5%B7%B2%E7%BB%8F%E4%B9%B1%E6%88%90%E4%B8%80%E9%94%85%E7%B2%A5"},{"title":"IVE五周年全员接力亮相","hot":7674555,"url":"https://www.douyin.com/search/IVE%E4%BA%94%E5%91%A8%E5%B9%B4%E5%85%A8%E5%91%98%E6%8E%A5%E5%8A%9B%E4%BA%AE%E7%9B%B8"},{"title":"耐穿耐看的冬日穿搭","hot":7655191,"url":"https://www.douyin.com/search/%E8%80%90%E7%A9%BF%E8%80%90%E7%9C%8B%E7%9A%84%E5%86%AC%E6%97%A5%E7%A9%BF%E6%90%AD"},{"title":"把蓝调雪花下在自拍里","hot":7652504,"url":"https://www.douyin.com/search/%E6%8A%8A%E8%93%9D%E8%B0%83%E9%9B%AA%E8%8A%B1%E4%B8%8B%E5%9C%A8%E8%87%AA%E6%8B%8D%E9%87%8C"},{"title":"湖北秭归鹰嘴岩有人坠崖已送医","hot":7651694,"url":"https://www.douyin.com/search/%E6%B9%96%E5%8C%97%E7%A7%AD%E5%BD%92%E9%B9%B0%E5%98%B4%E5%B2%A9%E6%9C%89%E4%BA%BA%E5%9D%A0%E5%B4%96%E5%B7%B2%E9%80%81%E5%8C%BB"},{"title":"此刻的生活定档1203","hot":7647764,"url":"https://www.douyin.com/search/%E6%AD%A4%E5%88%BB%E7%9A%84%E7%94%9F%E6%B4%BB%E5%AE%9A%E6%A1%A31203"},{"title":"固体草莓奶茶挖着吃好上头","hot":7645802,"url":"https://www.douyin.com/search/%E5%9B%BA%E4%BD%93%E8%8D%89%E8%8E%93%E5%A5%B6%E8%8C%B6%E6%8C%96%E7%9D%80%E5%90%83%E5%A5%BD%E4%B8%8A%E5%A4%B4"},{"title":"当你在成都街头被吴彦祖选中","hot":7644333,"url":"https://www.douyin.com/search/%E5%BD%93%E4%BD%A0%E5%9C%A8%E6%88%90%E9%83%BD%E8%A1%97%E5%A4%B4%E8%A2%AB%E5%90%B4%E5%BD%A6%E7%A5%96%E9%80%89%E4%B8%AD"},{"title":"雪化作泪滴","hot":7644063,"url":"https://www.douyin.com/search/%E9%9B%AA%E5%8C%96%E4%BD%9C%E6%B3%AA%E6%BB%B4"},{"title":"槟榔企业发通知暂停收购鲜果","hot":7642344,"url":"https://www.douyin.com/search/%E6%A7%9F%E6%A6%94%E4%BC%81%E4%B8%9A%E5%8F%91%E9%80%9A%E7%9F%A5%E6%9A%82%E5%81%9C%E6%94%B6%E8%B4%AD%E9%B2%9C%E6%9E%9C"},{"title":"克莱单场命中7记三分球","hot":7641390,"url":"https://www.douyin.com/search/%E5%85%8B%E8%8E%B1%E5%8D%95%E5%9C%BA%E5%91%BD%E4%B8%AD7%E8%AE%B0%E4%B8%89%E5%88%86%E7%90%83"}]},"weibo":{"name":"微博","ok":true,"via":"mirror","items":[{"title":"VOGUE主编去优衣库叠穿","hot":1129334,"url":"https://s.weibo.com/weibo?q=VOGUE%E4%B8%BB%E7%BC%96%E5%8E%BB%E4%BC%98%E8%A1%A3%E5%BA%93%E5%8F%A0%E7%A9%BF"},{"title":"张雪峰妈妈和女儿现状","hot":797723,"url":"https://s.weibo.com/weibo?q=%E5%BC%A0%E9%9B%AA%E5%B3%B0%E5%A6%88%E5%A6%88%E5%92%8C%E5%A5%B3%E5%84%BF%E7%8E%B0%E7%8A%B6"},{"title":"中国人的三餐四季正在被世界看见","hot":639611,"url":"https://s.weibo.com/weibo?q=%E4%B8%AD%E5%9B%BD%E4%BA%BA%E7%9A%84%E4%B8%89%E9%A4%90%E5%9B%9B%E5%AD%A3%E6%AD%A3%E5%9C%A8%E8%A2%AB%E4%B8%96%E7%95%8C%E7%9C%8B%E8%A7%81"},{"title":"白小纯青稚夏决官方高清互动来了","hot":617051,"url":"https://s.weibo.com/weibo?q=%E7%99%BD%E5%B0%8F%E7%BA%AF%E9%9D%92%E7%A8%9A%E5%A4%8F%E5%86%B3%E5%AE%98%E6%96%B9%E9%AB%98%E6%B8%85%E4%BA%92%E5%8A%A8%E6%9D%A5%E4%BA%86"},{"title":"曝央视跨年晚会阵容","hot":353916,"url":"https://s.weibo.com/weibo?q=%E6%9B%9D%E5%A4%AE%E8%A7%86%E8%B7%A8%E5%B9%B4%E6%99%9A%E4%BC%9A%E9%98%B5%E5%AE%B9"},{"title":"王一博新歌翻译","hot":349606,"url":"https://s.weibo.com/weibo?q=%E7%8E%8B%E4%B8%80%E5%8D%9A%E6%96%B0%E6%AD%8C%E7%BF%BB%E8%AF%91"},{"title":"初中仅3名新生成绩将稳居年级前三","hot":249535,"url":"https://s.weibo.com/weibo?q=%E5%88%9D%E4%B8%AD%E4%BB%853%E5%90%8D%E6%96%B0%E7%94%9F%E6%88%90%E7%BB%A9%E5%B0%86%E7%A8%B3%E5%B1%85%E5%B9%B4%E7%BA%A7%E5%89%8D%E4%B8%89"},{"title":"巴菲特去世","hot":247477,"url":"https://s.weibo.com/weibo?q=%E5%B7%B4%E8%8F%B2%E7%89%B9%E5%8E%BB%E4%B8%96"},{"title":"哈尔滨洗浴中心已报警","hot":231594,"url":"https://s.weibo.com/weibo?q=%E5%93%88%E5%B0%94%E6%BB%A8%E6%B4%97%E6%B5%B4%E4%B8%AD%E5%BF%83%E5%B7%B2%E6%8A%A5%E8%AD%A6"},{"title":"无畏直播","hot":231525,"url":"https://s.weibo.com/weibo?q=%E6%97%A0%E7%95%8F%E7%9B%B4%E6%92%AD"},{"title":"杨博文 数学43分","hot":230993,"url":"https://s.weibo.com/weibo?q=%E6%9D%A8%E5%8D%9A%E6%96%87+%E6%95%B0%E5%AD%A643%E5%88%86"},{"title":"王力宏天价离婚费","hot":230527,"url":"https://s.weibo.com/weibo?q=%E7%8E%8B%E5%8A%9B%E5%AE%8F%E5%A4%A9%E4%BB%B7%E7%A6%BB%E5%A9%9A%E8%B4%B9"},{"title":"房东房租3千涨2万被拒当街泼粪围车","hot":229841,"url":"https://s.weibo.com/weibo?q=%E6%88%BF%E4%B8%9C%E6%88%BF%E7%A7%9F3%E5%8D%83%E6%B6%A82%E4%B8%87%E8%A2%AB%E6%8B%92%E5%BD%93%E8%A1%97%E6%B3%BC%E7%B2%AA%E5%9B%B4%E8%BD%A6"},{"title":"苹果新旗舰销量近华为10倍","hot":229662,"url":"https://s.weibo.com/weibo?q=%E8%8B%B9%E6%9E%9C%E6%96%B0%E6%97%97%E8%88%B0%E9%94%80%E9%87%8F%E8%BF%91%E5%8D%8E%E4%B8%BA10%E5%80%8D"},{"title":"青稚训练赛甩狙操作","hot":229194,"url":"https://s.weibo.com/weibo?q=%E9%9D%92%E7%A8%9A%E8%AE%AD%E7%BB%83%E8%B5%9B%E7%94%A9%E7%8B%99%E6%93%8D%E4%BD%9C"},{"title":"日本推人男子或自毁式报复母亲","hot":228658,"url":"https://s.weibo.com/weibo?q=%E6%97%A5%E6%9C%AC%E6%8E%A8%E4%BA%BA%E7%94%B7%E5%AD%90%E6%88%96%E8%87%AA%E6%AF%81%E5%BC%8F%E6%8A%A5%E5%A4%8D%E6%AF%8D%E4%BA%B2"},{"title":"王力宏三个孩子均未入读常规学校","hot":228145,"url":"https://s.weibo.com/weibo?q=%E7%8E%8B%E5%8A%9B%E5%AE%8F%E4%B8%89%E4%B8%AA%E5%AD%A9%E5%AD%90%E5%9D%87%E6%9C%AA%E5%85%A5%E8%AF%BB%E5%B8%B8%E8%A7%84%E5%AD%A6%E6%A0%A1"},{"title":"哈尔滨洗浴中心","hot":227642,"url":"https://s.weibo.com/weibo?q=%E5%93%88%E5%B0%94%E6%BB%A8%E6%B4%97%E6%B5%B4%E4%B8%AD%E5%BF%83"},{"title":"杨洋拍亲密戏被造谣性骚扰","hot":227286,"url":"https://s.weibo.com/weibo?q=%E6%9D%A8%E6%B4%8B%E6%8B%8D%E4%BA%B2%E5%AF%86%E6%88%8F%E8%A2%AB%E9%80%A0%E8%B0%A3%E6%80%A7%E9%AA%9A%E6%89%B0"},{"title":"曝腾讯拟砍半英伟达预算转向本地","hot":226946,"url":"https://s.weibo.com/weibo?q=%E6%9B%9D%E8%85%BE%E8%AE%AF%E6%8B%9F%E7%A0%8D%E5%8D%8A%E8%8B%B1%E4%BC%9F%E8%BE%BE%E9%A2%84%E7%AE%97%E8%BD%AC%E5%90%91%E6%9C%AC%E5%9C%B0"},{"title":"杉杉来了分明就是恐怖片","hot":226152,"url":"https://s.weibo.com/weibo?q=%E6%9D%89%E6%9D%89%E6%9D%A5%E4%BA%86%E5%88%86%E6%98%8E%E5%B0%B1%E6%98%AF%E6%81%90%E6%80%96%E7%89%87"},{"title":"宝妈买3套老破小赚60万靠的是学区房","hot":225415,"url":"https://s.weibo.com/weibo?q=%E5%AE%9D%E5%A6%88%E4%B9%B03%E5%A5%97%E8%80%81%E7%A0%B4%E5%B0%8F%E8%B5%9A60%E4%B8%87%E9%9D%A0%E7%9A%84%E6%98%AF%E5%AD%A6%E5%8C%BA%E6%88%BF"},{"title":"日本90岁拉面仙人拌面养活自己","hot":225170,"url":"https://s.weibo.com/weibo?q=%E6%97%A5%E6%9C%AC90%E5%B2%81%E6%8B%89%E9%9D%A2%E4%BB%99%E4%BA%BA%E6%8B%8C%E9%9D%A2%E5%85%BB%E6%B4%BB%E8%87%AA%E5%B7%B1"},{"title":"王一博新歌LETGO歌词尺度","hot":217132,"url":"https://s.weibo.com/weibo?q=%E7%8E%8B%E4%B8%80%E5%8D%9A%E6%96%B0%E6%AD%8CLETGO%E6%AD%8C%E8%AF%8D%E5%B0%BA%E5%BA%A6"},{"title":"iPad买了就忘了它多老","hot":214638,"url":"https://s.weibo.com/weibo?q=iPad%E4%B9%B0%E4%BA%86%E5%B0%B1%E5%BF%98%E4%BA%86%E5%AE%83%E5%A4%9A%E8%80%81"},{"title":"嚼槟榔20年被割左脸","hot":199932,"url":"https://s.weibo.com/weibo?q=%E5%9A%BC%E6%A7%9F%E6%A6%9420%E5%B9%B4%E8%A2%AB%E5%89%B2%E5%B7%A6%E8%84%B8"},{"title":"大美回应谭开心道歉","hot":177884,"url":"https://s.weibo.com/weibo?q=%E5%A4%A7%E7%BE%8E%E5%9B%9E%E5%BA%94%E8%B0%AD%E5%BC%80%E5%BF%83%E9%81%93%E6%AD%89"},{"title":"等风热吻你亲密戏是否构成性骚扰","hot":173421,"url":"https://s.weibo.com/weibo?q=%E7%AD%89%E9%A3%8E%E7%83%AD%E5%90%BB%E4%BD%A0%E4%BA%B2%E5%AF%86%E6%88%8F%E6%98%AF%E5%90%A6%E6%9E%84%E6%88%90%E6%80%A7%E9%AA%9A%E6%89%B0"},{"title":"一个人怎么能捅这么大篓子","hot":171894,"url":"https://s.weibo.com/weibo?q=%E4%B8%80%E4%B8%AA%E4%BA%BA%E6%80%8E%E4%B9%88%E8%83%BD%E6%8D%85%E8%BF%99%E4%B9%88%E5%A4%A7%E7%AF%93%E5%AD%90"},{"title":"美团红灯停表已为骑手单均补时63秒","hot":171417,"url":"https://s.weibo.com/weibo?q=%E7%BE%8E%E5%9B%A2%E7%BA%A2%E7%81%AF%E5%81%9C%E8%A1%A8%E5%B7%B2%E4%B8%BA%E9%AA%91%E6%89%8B%E5%8D%95%E5%9D%87%E8%A1%A5%E6%97%B663%E7%A7%92"},{"title":"Gucci男模95vs25","hot":171417,"url":"https://s.weibo.com/weibo?q=Gucci%E7%94%B7%E6%A8%A195vs25"},{"title":"杨博文 数学成绩","hot":171376,"url":"https://s.weibo.com/weibo?q=%E6%9D%A8%E5%8D%9A%E6%96%87+%E6%95%B0%E5%AD%A6%E6%88%90%E7%BB%A9"},{"title":"厉娜业内口碑","hot":170340,"url":"https://s.weibo.com/weibo?q=%E5%8E%89%E5%A8%9C%E4%B8%9A%E5%86%85%E5%8F%A3%E7%A2%91"},{"title":"巴菲特曾发誓终生不再吃日本料理","hot":156468,"url":"https://s.weibo.com/weibo?q=%E5%B7%B4%E8%8F%B2%E7%89%B9%E6%9B%BE%E5%8F%91%E8%AA%93%E7%BB%88%E7%94%9F%E4%B8%8D%E5%86%8D%E5%90%83%E6%97%A5%E6%9C%AC%E6%96%99%E7%90%86"},{"title":"国乒留洋延续樊振东效应","hot":152614,"url":"https://s.weibo.com/weibo?q=%E5%9B%BD%E4%B9%92%E7%95%99%E6%B4%8B%E5%BB%B6%E7%BB%AD%E6%A8%8A%E6%8C%AF%E4%B8%9C%E6%95%88%E5%BA%94"},{"title":"田曦薇陈昊宇身高反了","hot":152332,"url":"https://s.weibo.com/weibo?q=%E7%94%B0%E6%9B%A6%E8%96%87%E9%99%88%E6%98%8A%E5%AE%87%E8%BA%AB%E9%AB%98%E5%8F%8D%E4%BA%86"},{"title":"曝DRG要改名","hot":146306,"url":"https://s.weibo.com/weibo?q=%E6%9B%9DDRG%E8%A6%81%E6%94%B9%E5%90%8D"},{"title":"欧阳娜娜腰间被勒出小肚子","hot":138480,"url":"https://s.weibo.com/weibo?q=%E6%AC%A7%E9%98%B3%E5%A8%9C%E5%A8%9C%E8%85%B0%E9%97%B4%E8%A2%AB%E5%8B%92%E5%87%BA%E5%B0%8F%E8%82%9A%E5%AD%90"},{"title":"父亲催女儿试管要男孩延续血脉","hot":134071,"url":"https://s.weibo.com/weibo?q=%E7%88%B6%E4%BA%B2%E5%82%AC%E5%A5%B3%E5%84%BF%E8%AF%95%E7%AE%A1%E8%A6%81%E7%94%B7%E5%AD%A9%E5%BB%B6%E7%BB%AD%E8%A1%80%E8%84%89"},{"title":"官方辟谣涉哈尔滨洗浴中心警情通报","hot":131807,"url":"https://s.weibo.com/weibo?q=%E5%AE%98%E6%96%B9%E8%BE%9F%E8%B0%A3%E6%B6%89%E5%93%88%E5%B0%94%E6%BB%A8%E6%B4%97%E6%B5%B4%E4%B8%AD%E5%BF%83%E8%AD%A6%E6%83%85%E9%80%9A%E6%8A%A5"}]},"bilibili":{"name":"B站","ok":true,"via":"mirror","items":[{"title":"中国首次迈入“极高人类发展水平”","hot":7809000,"url":"https://www.baidu.com/s?wd=%E4%B8%AD%E5%9B%BD%E9%A6%96%E6%AC%A1%E8%BF%88%E5%85%A5%E2%80%9C%E6%9E%81%E9%AB%98%E4%BA%BA%E7%B1%BB%E5%8F%91%E5%B1%95%E6%B0%B4%E5%B9%B3%E2%80%9D&tn=15007414_23_dg"},{"title":"新央企来了","hot":7712000,"url":"https://www.baidu.com/s?wd=%E6%96%B0%E5%A4%AE%E4%BC%81%E6%9D%A5%E4%BA%86&tn=15007414_23_dg"},{"title":"遇到气温“过山车” 今冬如何田管","hot":7618000,"url":"https://www.baidu.com/s?wd=%E9%81%87%E5%88%B0%E6%B0%94%E6%B8%A9%E2%80%9C%E8%BF%87%E5%B1%B1%E8%BD%A6%E2%80%9D+%E4%BB%8A%E5%86%AC%E5%A6%82%E4%BD%95%E7%94%B0%E7%AE%A1&tn=15007414_23_dg"},{"title":"乡村小学的尽头是养老院吗","hot":7520000,"url":"https://www.baidu.com/s?wd=%E4%B9%A1%E6%9D%91%E5%B0%8F%E5%AD%A6%E7%9A%84%E5%B0%BD%E5%A4%B4%E6%98%AF%E5%85%BB%E8%80%81%E9%99%A2%E5%90%97&tn=15007414_23_dg"},{"title":"警方通报广西一珠宝店被抢","hot":7426000,"url":"https://www.baidu.com/s?wd=%E8%AD%A6%E6%96%B9%E9%80%9A%E6%8A%A5%E5%B9%BF%E8%A5%BF%E4%B8%80%E7%8F%A0%E5%AE%9D%E5%BA%97%E8%A2%AB%E6%8A%A2&tn=15007414_23_dg"},{"title":"“股神”巴菲特去世","hot":7332000,"url":"https://www.baidu.com/s?wd=%E2%80%9C%E8%82%A1%E7%A5%9E%E2%80%9D%E5%B7%B4%E8%8F%B2%E7%89%B9%E5%8E%BB%E4%B8%96&tn=15007414_23_dg"},{"title":"运-20B展示“旱地拔葱”","hot":7234000,"url":"https://www.baidu.com/s?wd=%E8%BF%90-20B%E5%B1%95%E7%A4%BA%E2%80%9C%E6%97%B1%E5%9C%B0%E6%8B%94%E8%91%B1%E2%80%9D&tn=15007414_23_dg"},{"title":"国台办回应周杰伦转发中国台北帖文","hot":7143000,"url":"https://www.baidu.com/s?wd=%E5%9B%BD%E5%8F%B0%E5%8A%9E%E5%9B%9E%E5%BA%94%E5%91%A8%E6%9D%B0%E4%BC%A6%E8%BD%AC%E5%8F%91%E4%B8%AD%E5%9B%BD%E5%8F%B0%E5%8C%97%E5%B8%96%E6%96%87&tn=15007414_23_dg"},{"title":"受贿1.44亿 王莉霞被判无期徒刑","hot":7048000,"url":"https://www.baidu.com/s?wd=%E5%8F%97%E8%B4%BF1.44%E4%BA%BF+%E7%8E%8B%E8%8E%89%E9%9C%9E%E8%A2%AB%E5%88%A4%E6%97%A0%E6%9C%9F%E5%BE%92%E5%88%91&tn=15007414_23_dg"},{"title":"“哈尔滨一洗浴中心34人死亡”系谣言","hot":6945000,"url":"https://www.baidu.com/s?wd=%E2%80%9C%E5%93%88%E5%B0%94%E6%BB%A8%E4%B8%80%E6%B4%97%E6%B5%B4%E4%B8%AD%E5%BF%8334%E4%BA%BA%E6%AD%BB%E4%BA%A1%E2%80%9D%E7%B3%BB%E8%B0%A3%E8%A8%80&tn=15007414_23_dg"},{"title":"警惕远程操控手机、“AI换脸”诈骗","hot":6852000,"url":"https://www.baidu.com/s?wd=%E8%AD%A6%E6%83%95%E8%BF%9C%E7%A8%8B%E6%93%8D%E6%8E%A7%E6%89%8B%E6%9C%BA%E3%80%81%E2%80%9CAI%E6%8D%A2%E8%84%B8%E2%80%9D%E8%AF%88%E9%AA%97&tn=15007414_23_dg"},{"title":"女子做乳腺彩超请求换女医生遭拒绝","hot":6758000,"url":"https://www.baidu.com/s?wd=%E5%A5%B3%E5%AD%90%E5%81%9A%E4%B9%B3%E8%85%BA%E5%BD%A9%E8%B6%85%E8%AF%B7%E6%B1%82%E6%8D%A2%E5%A5%B3%E5%8C%BB%E7%94%9F%E9%81%AD%E6%8B%92%E7%BB%9D&tn=15007414_23_dg"},{"title":"田曦薇满脑子都是画地为牢","hot":6663000,"url":"https://www.baidu.com/s?wd=%E7%94%B0%E6%9B%A6%E8%96%87%E6%BB%A1%E8%84%91%E5%AD%90%E9%83%BD%E6%98%AF%E7%94%BB%E5%9C%B0%E4%B8%BA%E7%89%A2&tn=15007414_23_dg"},{"title":"曝红果被约谈了","hot":6571000,"url":"https://www.baidu.com/s?wd=%E6%9B%9D%E7%BA%A2%E6%9E%9C%E8%A2%AB%E7%BA%A6%E8%B0%88%E4%BA%86&tn=15007414_23_dg"},{"title":"歼-16飞过头顶压迫感满满","hot":6466000,"url":"https://www.baidu.com/s?wd=%E6%AD%BC-16%E9%A3%9E%E8%BF%87%E5%A4%B4%E9%A1%B6%E5%8E%8B%E8%BF%AB%E6%84%9F%E6%BB%A1%E6%BB%A1&tn=15007414_23_dg"},{"title":"巴菲特为何一生只投两家中国企业","hot":6379000,"url":"https://www.baidu.com/s?wd=%E5%B7%B4%E8%8F%B2%E7%89%B9%E4%B8%BA%E4%BD%95%E4%B8%80%E7%94%9F%E5%8F%AA%E6%8A%95%E4%B8%A4%E5%AE%B6%E4%B8%AD%E5%9B%BD%E4%BC%81%E4%B8%9A&tn=15007414_23_dg"},{"title":"小米再涨价","hot":6282000,"url":"https://www.baidu.com/s?wd=%E5%B0%8F%E7%B1%B3%E5%86%8D%E6%B6%A8%E4%BB%B7&tn=15007414_23_dg"},{"title":"女子转卖亡夫剩余止痛药牟利获刑","hot":6184000,"url":"https://www.baidu.com/s?wd=%E5%A5%B3%E5%AD%90%E8%BD%AC%E5%8D%96%E4%BA%A1%E5%A4%AB%E5%89%A9%E4%BD%99%E6%AD%A2%E7%97%9B%E8%8D%AF%E7%89%9F%E5%88%A9%E8%8E%B7%E5%88%91&tn=15007414_23_dg"},{"title":"巴菲特遗产分配","hot":6086000,"url":"https://www.baidu.com/s?wd=%E5%B7%B4%E8%8F%B2%E7%89%B9%E9%81%97%E4%BA%A7%E5%88%86%E9%85%8D&tn=15007414_23_dg"},{"title":"王力宏悼念巴菲特","hot":5997000,"url":"https://www.baidu.com/s?wd=%E7%8E%8B%E5%8A%9B%E5%AE%8F%E6%82%BC%E5%BF%B5%E5%B7%B4%E8%8F%B2%E7%89%B9&tn=15007414_23_dg"},{"title":"河北一动物医院堪比“疯狂动物城”","hot":5888000,"url":"https://www.baidu.com/s?wd=%E6%B2%B3%E5%8C%97%E4%B8%80%E5%8A%A8%E7%89%A9%E5%8C%BB%E9%99%A2%E5%A0%AA%E6%AF%94%E2%80%9C%E7%96%AF%E7%8B%82%E5%8A%A8%E7%89%A9%E5%9F%8E%E2%80%9D&tn=15007414_23_dg"},{"title":"一商场厕所藏暗门 里面还有张“脸”","hot":5798000,"url":"https://www.baidu.com/s?wd=%E4%B8%80%E5%95%86%E5%9C%BA%E5%8E%95%E6%89%80%E8%97%8F%E6%9A%97%E9%97%A8+%E9%87%8C%E9%9D%A2%E8%BF%98%E6%9C%89%E5%BC%A0%E2%80%9C%E8%84%B8%E2%80%9D&tn=15007414_23_dg"},{"title":"王力宏每个月给李靓蕾21万生活费","hot":5699000,"url":"https://www.baidu.com/s?wd=%E7%8E%8B%E5%8A%9B%E5%AE%8F%E6%AF%8F%E4%B8%AA%E6%9C%88%E7%BB%99%E6%9D%8E%E9%9D%93%E8%95%BE21%E4%B8%87%E7%94%9F%E6%B4%BB%E8%B4%B9&tn=15007414_23_dg"},{"title":"巴菲特生前最后警告","hot":5616000,"url":"https://www.baidu.com/s?wd=%E5%B7%B4%E8%8F%B2%E7%89%B9%E7%94%9F%E5%89%8D%E6%9C%80%E5%90%8E%E8%AD%A6%E5%91%8A&tn=15007414_23_dg"},{"title":"双发双座的歼-11BS有啥不一样","hot":5519000,"url":"https://www.baidu.com/s?wd=%E5%8F%8C%E5%8F%91%E5%8F%8C%E5%BA%A7%E7%9A%84%E6%AD%BC-11BS%E6%9C%89%E5%95%A5%E4%B8%8D%E4%B8%80%E6%A0%B7&tn=15007414_23_dg"},{"title":"别人扛长枪短炮 他掏出叶子给娃遮阳","hot":5329000,"url":"https://www.baidu.com/s?wd=%E5%88%AB%E4%BA%BA%E6%89%9B%E9%95%BF%E6%9E%AA%E7%9F%AD%E7%82%AE+%E4%BB%96%E6%8E%8F%E5%87%BA%E5%8F%B6%E5%AD%90%E7%BB%99%E5%A8%83%E9%81%AE%E9%98%B3&tn=15007414_23_dg"},{"title":"A股收盘：全市场超3800股上涨","hot":5231000,"url":"https://www.baidu.com/s?wd=A%E8%82%A1%E6%94%B6%E7%9B%98%EF%BC%9A%E5%85%A8%E5%B8%82%E5%9C%BA%E8%B6%853800%E8%82%A1%E4%B8%8A%E6%B6%A8&tn=15007414_23_dg"},{"title":"中国大陆往返日本航班量大跌52.9%","hot":5122000,"url":"https://www.baidu.com/s?wd=%E4%B8%AD%E5%9B%BD%E5%A4%A7%E9%99%86%E5%BE%80%E8%BF%94%E6%97%A5%E6%9C%AC%E8%88%AA%E7%8F%AD%E9%87%8F%E5%A4%A7%E8%B7%8C52.9%25&tn=15007414_23_dg"},{"title":"如何评价巴菲特的一生","hot":5037000,"url":"https://www.baidu.com/s?wd=%E5%A6%82%E4%BD%95%E8%AF%84%E4%BB%B7%E5%B7%B4%E8%8F%B2%E7%89%B9%E7%9A%84%E4%B8%80%E7%94%9F&tn=15007414_23_dg"},{"title":"男子一口气吃好几个柿子肠子险被切掉","hot":4954000,"url":"https://www.baidu.com/s?wd=%E7%94%B7%E5%AD%90%E4%B8%80%E5%8F%A3%E6%B0%94%E5%90%83%E5%A5%BD%E5%87%A0%E4%B8%AA%E6%9F%BF%E5%AD%90%E8%82%A0%E5%AD%90%E9%99%A9%E8%A2%AB%E5%88%87%E6%8E%89&tn=15007414_23_dg"},{"title":"所有人都在给株洲文旅添乱","hot":4846000,"url":"https://www.baidu.com/s?wd=%E6%89%80%E6%9C%89%E4%BA%BA%E9%83%BD%E5%9C%A8%E7%BB%99%E6%A0%AA%E6%B4%B2%E6%96%87%E6%97%85%E6%B7%BB%E4%B9%B1&tn=15007414_23_dg"},{"title":"专家：艾滋病已进入“慢病化”时代","hot":4764000,"url":"https://www.baidu.com/s?wd=%E4%B8%93%E5%AE%B6%EF%BC%9A%E8%89%BE%E6%BB%8B%E7%97%85%E5%B7%B2%E8%BF%9B%E5%85%A5%E2%80%9C%E6%85%A2%E7%97%85%E5%8C%96%E2%80%9D%E6%97%B6%E4%BB%A3&tn=15007414_23_dg"},{"title":"巴菲特每天喝5罐可乐","hot":4644000,"url":"https://www.baidu.com/s?wd=%E5%B7%B4%E8%8F%B2%E7%89%B9%E6%AF%8F%E5%A4%A9%E5%96%9D5%E7%BD%90%E5%8F%AF%E4%B9%90&tn=15007414_23_dg"},{"title":"巴菲特一生没有直接买入过A股","hot":4562000,"url":"https://www.baidu.com/s?wd=%E5%B7%B4%E8%8F%B2%E7%89%B9%E4%B8%80%E7%94%9F%E6%B2%A1%E6%9C%89%E7%9B%B4%E6%8E%A5%E4%B9%B0%E5%85%A5%E8%BF%87A%E8%82%A1&tn=15007414_23_dg"},{"title":"市监总局：严查链主企业“以大欺小”","hot":4475000,"url":"https://www.baidu.com/s?wd=%E5%B8%82%E7%9B%91%E6%80%BB%E5%B1%80%EF%BC%9A%E4%B8%A5%E6%9F%A5%E9%93%BE%E4%B8%BB%E4%BC%81%E4%B8%9A%E2%80%9C%E4%BB%A5%E5%A4%A7%E6%AC%BA%E5%B0%8F%E2%80%9D&tn=15007414_23_dg"},{"title":"运油-20“鲲”之大 一个屏幕装不下","hot":4357000,"url":"https://www.baidu.com/s?wd=%E8%BF%90%E6%B2%B9-20%E2%80%9C%E9%B2%B2%E2%80%9D%E4%B9%8B%E5%A4%A7+%E4%B8%80%E4%B8%AA%E5%B1%8F%E5%B9%95%E8%A3%85%E4%B8%8D%E4%B8%8B&tn=15007414_23_dg"},{"title":"重庆一山坡被丢弃大量垃圾压缩块","hot":4274000,"url":"https://www.baidu.com/s?wd=%E9%87%8D%E5%BA%86%E4%B8%80%E5%B1%B1%E5%9D%A1%E8%A2%AB%E4%B8%A2%E5%BC%83%E5%A4%A7%E9%87%8F%E5%9E%83%E5%9C%BE%E5%8E%8B%E7%BC%A9%E5%9D%97&tn=15007414_23_dg"},{"title":"巴菲特曾称不要等到50岁才开始养生","hot":4162000,"url":"https://www.baidu.com/s?wd=%E5%B7%B4%E8%8F%B2%E7%89%B9%E6%9B%BE%E7%A7%B0%E4%B8%8D%E8%A6%81%E7%AD%89%E5%88%B050%E5%B2%81%E6%89%8D%E5%BC%80%E5%A7%8B%E5%85%BB%E7%94%9F&tn=15007414_23_dg"},{"title":"20万人靠香菇致了富 咋种的","hot":4088000,"url":"https://www.baidu.com/s?wd=20%E4%B8%87%E4%BA%BA%E9%9D%A0%E9%A6%99%E8%8F%87%E8%87%B4%E4%BA%86%E5%AF%8C+%E5%92%8B%E7%A7%8D%E7%9A%84&tn=15007414_23_dg"},{"title":"人民日报：改装车如何驶出灰色地带","hot":3972000,"url":"https://www.baidu.com/s?wd=%E4%BA%BA%E6%B0%91%E6%97%A5%E6%8A%A5%EF%BC%9A%E6%94%B9%E8%A3%85%E8%BD%A6%E5%A6%82%E4%BD%95%E9%A9%B6%E5%87%BA%E7%81%B0%E8%89%B2%E5%9C%B0%E5%B8%A6&tn=15007414_23_dg"}]},"ithome":{"name":"IT之家","ok":true,"via":"rss","items":[{"title":"【IT之家开箱】影石 Ace Pro 3 经典街拍套装图赏：8K 徕卡可换镜头，秒变“复古微单”","hot":0,"url":"https://www.ithome.com/1/035/796.htm"},{"title":"股神巴菲特逝世，苹果美国官网首页全屏悼念","hot":0,"url":"https://www.ithome.com/1/035/795.htm"},{"title":"全新智己 LS9 更多信息公布，12 月 10 日亮相","hot":0,"url":"https://www.ithome.com/1/035/794.htm"},{"title":"AMD 预测 2027 年消费者业务下滑，正好优先保障服务器内存供应","hot":0,"url":"https://www.ithome.com/1/035/783.htm"},{"title":"比亚迪李云飞发文悼念巴菲特：我们痛失了一位良师益友，致敬长期主义","hot":0,"url":"https://www.ithome.com/1/035/782.htm"},{"title":"Keychron 推出游戏《KAZ》联名款 F6 Ultra SE 键盘，仅有 5 按键 1 旋钮","hot":0,"url":"https://www.ithome.com/1/035/781.htm"},{"title":"15999 元：PICO Space Pro 头显发布，头戴仅重 264g、双眼 8K 级 Micro-OLED 屏幕","hot":0,"url":"https://www.ithome.com/1/035/779.htm"},{"title":"Mate X8 新特性直接下放：华为 Pura X Max 阔折叠手机升级鸿蒙 7“130”版本，新增虚拟触控板功能","hot":0,"url":"https://www.ithome.com/1/035/778.htm"},{"title":"首款车型上市三年半，吉利银河品牌全球累计销量突破 300 万台","hot":0,"url":"https://www.ithome.com/1/035/777.htm"},{"title":"TrendForce 数据：五大上市 NAND 闪存制造商 2026Q3 相关营收环比增长 25.2%","hot":0,"url":"https://www.ithome.com/1/035/775.htm"},{"title":"9 部门：到 2030 年建成一批“AI + 城市治理”标志性创新工程","hot":0,"url":"https://www.ithome.com/1/035/774.htm"},{"title":"沃尔沃汽车 2026 年 9-11 月全球销量 150,919 辆，同比下降 17%","hot":0,"url":"https://www.ithome.com/1/035/768.htm"},{"title":"任天堂推出星之卡比主题 Joy-Con 2 手柄控制器：与游戏一同在 2027 年 3 月 4 日发售，售价 10980 日元","hot":0,"url":"https://www.ithome.com/1/035/767.htm"},{"title":"谷歌升级媒体工具，新增 AI 搜索流量分析功能","hot":0,"url":"https://www.ithome.com/1/035/766.htm"},{"title":"小屏 + LCD 党全满足：DOOGEE 官宣三款高刷阔直板新机，覆盖 5.26 / 6.18 / 6.38 三种英寸","hot":0,"url":"https://www.ithome.com/1/035/764.htm"},{"title":"Marvell 2027 财年前三财季营收同比增长 39.1%，达 83.12 亿美元","hot":0,"url":"https://www.ithome.com/1/035/382.htm"},{"title":"英伟达 CEO 黄仁勋出席美众议院闭门听证会，再度呼吁支持发展开源 AI 模型","hot":0,"url":"https://www.ithome.com/1/035/738.htm"},{"title":"微星确认现有处理器散热器已为英特尔 LGA 1954 平台做好准备，无需新安装套件","hot":0,"url":"https://www.ithome.com/1/035/728.htm"},{"title":"韩国“全民 AI”服务 12 月 15 日上线，性能号称达到海外付费 AI 的 90%","hot":0,"url":"https://www.ithome.com/1/035/722.htm"},{"title":"黄仁勋复任英伟达 CEO 后，婚外情当事人之一的金伯莉 · 鲍威尔被曝已休假","hot":0,"url":"https://www.ithome.com/1/035/719.htm"},{"title":"蔚来李斌：目标在 2028 年将全部电池包切换为大圆柱方案","hot":0,"url":"https://www.ithome.com/1/035/713.htm"},{"title":"魅族回应新机入网：为 AI 端侧产品“AI 小方块”，尚在系统测试阶段","hot":0,"url":"https://www.ithome.com/1/035/712.htm"},{"title":"剑桥大学研究：AI 辅导学生掌握难题表现不及人类教师","hot":0,"url":"https://www.ithome.com/1/035/709.htm"},{"title":"JSAUX 推出适用于 Steam Machine 的 M.2 SSD 存储扩充底座，35.99 美元","hot":0,"url":"https://www.ithome.com/1/035/688.htm"},{"title":"12680 元起五羊本田 NWS150 摩托车上市：149.7cc 水冷四气门发动机，标配双通道 ABS","hot":0,"url":"https://www.ithome.com/1/035/685.htm"},{"title":"中通快递回应“因 11 万元成被执行人”：事源网点非机动车事故，法院错列总部为被执行人","hot":0,"url":"https://www.ithome.com/1/035/681.htm"},{"title":"消息称苹果新款 13 英寸 iPad Air 的 OLED 屏幕将由三星显示独供","hot":0,"url":"https://www.ithome.com/1/035/673.htm"},{"title":"有记录以来最热的 1 个月：今年 11 月成史上首个超 2℃ 门槛月份","hot":0,"url":"https://www.ithome.com/1/035/672.htm"},{"title":"工信部：开展“智赋万企”人工智能赋能中小企业全国行活动","hot":0,"url":"https://www.ithome.com/1/035/671.htm"},{"title":"劳斯莱斯将中国千年手工纸“澄心堂纸”引入高定车型内饰，首批 5 台新车明年见","hot":0,"url":"https://www.ithome.com/1/035/670.htm"},{"title":"比亚迪张卓：海洋网成立五年累销超 800 万辆","hot":0,"url":"https://www.ithome.com/1/035/669.htm"},{"title":"AOC 上新 AG277QZDP 显示器：基于 26.5\" QHD 280Hz WOLED 面板","hot":0,"url":"https://www.ithome.com/1/035/668.htm"},{"title":"AIDA64 v8.50 新增机械硬盘寿命估算，初步支持英特尔 Coral Rapids、Razor Lake","hot":0,"url":"https://www.ithome.com/1/035/666.htm"},{"title":"消息称一加 Turbo 7 Pro 手机搭载骁龙 8 Gen5 处理器，有独门杀招性能直升一档","hot":0,"url":"https://www.ithome.com/1/035/665.htm"},{"title":"零图片、零脚本：谷歌 AI 调动 10 万个单元格，纯靠公式“捏”出 3D 光影","hot":0,"url":"https://www.ithome.com/1/035/663.htm"},{"title":"BNEF：2026 年全球电池价格多年来首次上涨，行业走向成熟","hot":0,"url":"https://www.ithome.com/1/035/662.htm"},{"title":"消息称小鹏机器人 IRON 不使用激光雷达，采取纯视觉方案","hot":0,"url":"https://www.ithome.com/1/035/661.htm"},{"title":"12306 新增“不分配静音车厢”选项，带娃、通话旅客不再被强制“静音”","hot":0,"url":"https://www.ithome.com/1/035/660.htm"},{"title":"Keychron 推出轻薄剪刀脚三模键盘 B1 Max：75+% 配列，集成旋钮","hot":0,"url":"https://www.ithome.com/1/035/659.htm"},{"title":"长城魏牌二代蓝山上市 48 小时大定突破 7580 台，26.98 万元起","hot":0,"url":"https://www.ithome.com/1/035/658.htm"}]},"36kr":{"name":"36氪","ok":true,"via":"direct","items":[{"title":"8点1氪丨沃伦·巴菲特去世，享年96岁；英伟达正考虑撤换现任董事；2026年十大流行语公布","hot":38630,"url":"https://36kr.com/p/4094325003567625"},{"title":"“宫斗”开始了， 黄仁勋连发两记大招","hot":29082,"url":"https://36kr.com/p/4093359233030022"},{"title":"巴菲特逝世，两万字长文深度回顾股神的传奇人生","hot":27766,"url":"https://36kr.com/p/4094321027351299"},{"title":"独家｜字节剪映系换帅：支颖出任负责人，张楠卸任","hot":17617,"url":"https://36kr.com/p/4094470921847554"},{"title":"“初级工程师才是现在最惨的！” 98% 代码已由AI代写，Simon Willison挑明残酷真相：程序员在新时代更累了，数学界更惨","hot":17232,"url":"https://36kr.com/p/4093614174503683"},{"title":"字节钻进ChatGPT","hot":16439,"url":"https://36kr.com/p/4093584365322756"},{"title":"三大新势力月销破5万，小鹏理想创全年新高，零跑有望实现百万年销","hot":16416,"url":"https://36kr.com/p/4093609789866502"},{"title":"亚马逊爆更智能体全家桶，新模型、新芯片都来了，五大中国模型上桌","hot":15530,"url":"https://36kr.com/p/4094282029515267"},{"title":"国模认领匿名HungerG，万亿参数内AA榜全球第一，Token用量爆砍53%","hot":9902,"url":"https://36kr.com/p/4093444399448840"},{"title":"刚刚，Claude登上Apple Watch，小扎的AI电子宠物刚开卖就尴尬了","hot":9324,"url":"https://36kr.com/p/4094510422278664"},{"title":"比黎曼猜想更轰动？OpenAI 86页论文神作炸场，AI首次跳出人类「凸包」","hot":8847,"url":"https://36kr.com/p/4094426831880965"},{"title":"豆瓣8.6，十年来最炸裂的诈骗电影谁看谁迷糊","hot":8847,"url":"https://36kr.com/p/4094357805728261"},{"title":"刚刚，OpenAI全新GPT-6.2登场","hot":8485,"url":"https://36kr.com/p/4094426618839554"},{"title":"AI办公，谁是第一？","hot":8046,"url":"https://36kr.com/p/4093459671766914"},{"title":"美国巨头“摔杯为号”，同意推迟模型训练，人类应该拿回AI的控制权了","hot":7561,"url":"https://36kr.com/p/4093472187979398"},{"title":"张楠退场，字节“换血”抗焦虑","hot":7391,"url":"https://36kr.com/p/4094560308740871"},{"title":"黄仁勋首次缺席GTC，英伟达照样放大招，旗舰开源模型更新，吞吐量最高达5倍","hot":7068,"url":"https://36kr.com/p/4094328329208321"},{"title":"车企为什么总要做些怪东西？","hot":7060,"url":"https://36kr.com/p/4094310193005317"},{"title":"梁文锋开始招聘具身","hot":7014,"url":"https://36kr.com/p/4093450943382281"},{"title":"小米再涨价，涨幅100元到1000元不等","hot":7006,"url":"https://36kr.com/p/4093438596743689"},{"title":"ChatGPT四岁，没人帮它庆生了","hot":6983,"url":"https://36kr.com/p/4093601944961538"},{"title":"踩缝纫机，过日子年轻人有了新欢","hot":6437,"url":"https://36kr.com/p/4094533414208004"},{"title":"刘强东不下牌桌","hot":6098,"url":"https://36kr.com/p/4094340089823750"},{"title":"一夜之间厉娜代言被冲，真人秀的“回合制口碑”耍了所有人","hot":5436,"url":"https://36kr.com/p/4093658271089159"},{"title":"“初级工程师才是现在最惨的！” 98% 代码已由 AI 代写，Simon Willison 挑明残酷真相：程序员在新时代更累了，数学界更惨","hot":5359,"url":"https://36kr.com/p/4094454943580681"},{"title":"刚刚，Meta爆改升级Scaling Law","hot":5320,"url":"https://36kr.com/p/4093601858536197"},{"title":"我与 ChatGPT 同窗的四年","hot":5235,"url":"https://36kr.com/p/4094403948347904"},{"title":"OmAI联汇再获资本青睐完成新一轮融资，加速领跑物理AI基础模型","hot":5228,"url":"https://36kr.com/p/4094495457395457"},{"title":"DeepSeek开源生产级代码，挑战英伟达基石","hot":5074,"url":"https://36kr.com/p/4094509067900544"},{"title":"大窑汽水背后的资本，75亿买下一家日本咖喱饭","hot":4974,"url":"https://36kr.com/p/4094331529085447"},{"title":"低价咖啡，还能撑多久？","hot":4904,"url":"https://36kr.com/p/4094381503464200"},{"title":"作业帮的海外“男友工厂”","hot":4596,"url":"https://36kr.com/p/4093521064646272"},{"title":"新势力11月销量：零跑破11万，理想反弹，鸿蒙止跌","hot":4542,"url":"https://36kr.com/p/4094404152853248"},{"title":"中餐申遗成功，为什么中国名菜这么多，申遗却不能报菜名？","hot":4496,"url":"https://36kr.com/p/4094459081474562"},{"title":"薄肌时代，小学生已经开始「卷腹肌」了","hot":4442,"url":"https://36kr.com/p/4094387610026757"},{"title":"爆款“熄火”，蔚来又往死里蹲？","hot":4388,"url":"https://36kr.com/p/4093719337108231"},{"title":"小红书领投、红杉中国押注，AI运动穿戴硬件公司拿下数亿元融资，模块化手表将上市｜硬氪首发","hot":4373,"url":"https://36kr.com/p/4091600353917572"},{"title":"ChatGPT发布4周年，世界“天翻地覆”","hot":4219,"url":"https://36kr.com/p/4094383002829319"},{"title":"巴菲特走了，从硅谷到华尔街，都想跟他说声谢谢","hot":4165,"url":"https://36kr.com/p/4094740587758341"},{"title":"蔚来李斌夫妇都不想下牌桌","hot":4134,"url":"https://36kr.com/p/4093670637295234"}]},"toutiao":{"name":"头条","ok":true,"via":"direct","items":[{"title":"“哈尔滨洗浴中心34人死亡”不实","hot":34953174,"url":"https://www.toutiao.com/trending/7714534354483659314/?category_name=topic_innerflow&event_type=hot_board&rank=&style_id=40132&topic_id=7714534354483659314"},{"title":"女正部王莉霞贪1.44亿被判无期","hot":31626939,"url":"https://www.toutiao.com/trending/7714627969855307827/?category_name=topic_innerflow&event_type=hot_board&rank=&style_id=40132&topic_id=7714627969855307827"},{"title":"中老铁路 “黄金大通道”效应持续显现","hot":28617238,"url":"https://www.toutiao.com/article/7714505376707805732"},{"title":"中国特种化工集团正式组建","hot":25893948,"url":"https://www.toutiao.com/trending/7714599948729191990/?category_name=topic_innerflow&event_type=hot_board&rank=&style_id=40132&topic_id=7714599948729191990"},{"title":"巴菲特退休后沉迷刷视频","hot":21200171,"url":"https://www.toutiao.com/trending/7714598698654649919/?category_name=topic_innerflow&event_type=hot_board&rank=&style_id=40132&topic_id=7714598698654649919"},{"title":"小伙血压200没感觉 医生开3克盐处方","hot":19182708,"url":"https://www.toutiao.com/trending/7714531546526450202/?category_name=topic_innerflow&event_type=hot_board&rank=&style_id=40132&topic_id=7714531546526450202"},{"title":"河北一SUV压在小车车顶","hot":17357232,"url":"https://www.toutiao.com/trending/7714540025400836659/?category_name=topic_innerflow&event_type=hot_board&rank=&style_id=40132&topic_id=7714540025400836659"},{"title":"A股这波行情持续多久","hot":15705473,"url":"https://www.toutiao.com/trending/7714612535323790886/?category_name=topic_innerflow&event_type=hot_board&rank=&style_id=40132&topic_id=7714612535323790886"},{"title":"警方通报广西一珠宝店被抢","hot":14210900,"url":"https://www.toutiao.com/trending/7714595493052960266/?category_name=topic_innerflow&event_type=hot_board&rank=&style_id=40132&topic_id=7714595493052960266"},{"title":"警惕“AI换脸”诈骗","hot":12858554,"url":"https://www.toutiao.com/trending/7713799383091675145/?category_name=topic_innerflow&event_type=hot_board&rank=&style_id=40132&topic_id=7713799383091675145"},{"title":"哈尔滨一初中2026级新生仅3人","hot":11634900,"url":"https://www.toutiao.com/trending/7714310086700728374/?category_name=topic_innerflow&event_type=hot_board&rank=&style_id=40132&topic_id=7714310086700728374"},{"title":"“股神”巴菲特去世","hot":10527693,"url":"https://www.toutiao.com/trending/7713789016864636970/?category_name=topic_innerflow&event_type=hot_board&rank=&style_id=40132&topic_id=7713789016864636970"},{"title":"王力宏子女近况惹人担忧","hot":9525851,"url":"https://www.toutiao.com/trending/7714370881792246298/?category_name=topic_innerflow&event_type=hot_board&rank=&style_id=40132&topic_id=7714370881792246298"},{"title":"国资委召开中央企业专业化整合推进会","hot":8619346,"url":"https://www.toutiao.com/trending/7713570673431707702/?category_name=topic_innerflow&event_type=hot_board&rank=&style_id=40132&topic_id=7713570673431707702"},{"title":"巴菲特曾说中国是彻底的经济奇迹","hot":7799107,"url":"https://www.toutiao.com/trending/7714126101647654975/?category_name=topic_innerflow&event_type=hot_board&rank=&style_id=40132&topic_id=7714126101647654975"},{"title":"中餐名菜这么多 申遗为何不能报菜名","hot":7056924,"url":"https://www.toutiao.com/trending/7714601778842439219/?category_name=topic_innerflow&event_type=hot_board&rank=&style_id=40132&topic_id=7714601778842439219"},{"title":"小米多款产品涨价","hot":6385369,"url":"https://www.toutiao.com/trending/7713771114807738431/?category_name=topic_innerflow&event_type=hot_board&rank=&style_id=40132&topic_id=7713771114807738431"},{"title":"巴菲特为何持有比亚迪17年","hot":5777720,"url":"https://www.toutiao.com/trending/7714612689594486291/?category_name=topic_innerflow&event_type=hot_board&rank=&style_id=40132&topic_id=7714612689594486291"},{"title":"国台办回应周杰伦转发中国台北帖文","hot":5227897,"url":"https://www.toutiao.com/trending/7714537104949051931/?category_name=topic_innerflow&event_type=hot_board&rank=&style_id=40132&topic_id=7714537104949051931"},{"title":"黄健翔建议足协留下浮嶋敏","hot":4730397,"url":"https://www.toutiao.com/trending/7714537493819392562/?category_name=topic_innerflow&event_type=hot_board&rank=&style_id=40132&topic_id=7714537493819392562"},{"title":"老兵一身勋章回归故乡","hot":4280240,"url":"https://www.toutiao.com/trending/7713520593408278579/?category_name=topic_innerflow&event_type=hot_board&rank=&style_id=40132&topic_id=7713520593408278579"},{"title":"76岁爷爷手写退货申请书恳请同意","hot":3872922,"url":"https://www.toutiao.com/trending/7714454552833081865/?category_name=topic_innerflow&event_type=hot_board&rank=&style_id=40132&topic_id=7714454552833081865"},{"title":"比尔盖茨称巴菲特如父亲般存在","hot":3504364,"url":"https://www.toutiao.com/trending/7714498797866520073/?category_name=topic_innerflow&event_type=hot_board&rank=&style_id=40132&topic_id=7714498797866520073"},{"title":"今日主力净流入前10股出炉","hot":3170880,"url":"https://www.toutiao.com/trending/7714524601099715098/?category_name=topic_innerflow&event_type=hot_board&rank=&style_id=40132&topic_id=7714524601099715098"},{"title":"比亚迪发文悼念巴菲特","hot":2596097,"url":"https://www.toutiao.com/trending/7714536002135736356/?category_name=topic_innerflow&event_type=hot_board&rank=&style_id=40132&topic_id=7714536002135736356"},{"title":"评论员：A股结构性反弹进行时","hot":2349045,"url":"https://www.toutiao.com/trending/7714611012099378724/?category_name=topic_innerflow&event_type=hot_board&rank=&style_id=40132&topic_id=7714611012099378724"},{"title":"波兰真能保护波罗的海国家吗","hot":1923236,"url":"https://www.toutiao.com/trending/7714618903191621183/?category_name=topic_innerflow&event_type=hot_board&rank=&style_id=40132&topic_id=7714618903191621183"},{"title":"王力宏悼念巴菲特","hot":1740216,"url":"https://www.toutiao.com/trending/7714579758554694195/?category_name=topic_innerflow&event_type=hot_board&rank=&style_id=40132&topic_id=7714579758554694195"},{"title":"研究：心梗脑梗发病前30年身体已报警","hot":1574612,"url":"https://www.toutiao.com/trending/7714204232244937226/?category_name=topic_innerflow&event_type=hot_board&rank=&style_id=40132&topic_id=7714204232244937226"},{"title":"董路评U17国足落败出局","hot":1424768,"url":"https://www.toutiao.com/trending/7714504575232590345/?category_name=topic_innerflow&event_type=hot_board&rank=&style_id=40132&topic_id=7714504575232590345"},{"title":"马斯克称没看到外星人存在证据","hot":1289183,"url":"https://www.toutiao.com/trending/7714595572104839706/?category_name=topic_innerflow&event_type=hot_board&rank=&style_id=40132&topic_id=7714595572104839706"},{"title":"比亚迪获时速120公里L3测试牌照","hot":1166501,"url":"https://www.toutiao.com/trending/7714294507831722522/?category_name=topic_innerflow&event_type=hot_board&rank=&style_id=40132&topic_id=7714294507831722522"},{"title":"千里香解除抹布擦狗屁股馄饨店授权","hot":1055494,"url":"https://www.toutiao.com/trending/7714578755562586662/?category_name=topic_innerflow&event_type=hot_board&rank=&style_id=40132&topic_id=7714578755562586662"},{"title":"女儿在郑大门口和张雪峰同款手势拍照","hot":955050,"url":"https://www.toutiao.com/trending/7714550410371367475/?category_name=topic_innerflow&event_type=hot_board&rank=&style_id=40132&topic_id=7714550410371367475"},{"title":"中国为何给机器狗上出口锁","hot":864165,"url":"https://www.toutiao.com/trending/7714561778771824166/?category_name=topic_innerflow&event_type=hot_board&rank=&style_id=40132&topic_id=7714561778771824166"},{"title":"路虎骑上两车车顶","hot":781929,"url":"https://www.toutiao.com/trending/7714565795056979507/?category_name=topic_innerflow&event_type=hot_board&rank=&style_id=40132&topic_id=7714565795056979507"},{"title":"国台办：沈伯洋是外部势力的棋子","hot":707519,"url":"https://www.toutiao.com/trending/7714528402117263899/?category_name=topic_innerflow&event_type=hot_board&rank=&style_id=40132&topic_id=7714528402117263899"},{"title":"金价回调下的冷柜台与热逻辑","hot":640189,"url":"https://www.toutiao.com/trending/7714592884896304667/?category_name=topic_innerflow&event_type=hot_board&rank=&style_id=40132&topic_id=7714592884896304667"},{"title":"美国人口为何濒临下降","hot":579267,"url":"https://www.toutiao.com/trending/7714566522303155750/?category_name=topic_innerflow&event_type=hot_board&rank=&style_id=40132&topic_id=7714566522303155750"},{"title":"媒体谈U17国少输球：输给了心魔","hot":524143,"url":"https://www.toutiao.com/trending/7713932198160465929/?category_name=topic_innerflow&event_type=hot_board&rank=&style_id=40132&topic_id=7713932198160465929"}]},"baidu":{"name":"百度","ok":true,"via":"direct","items":[{"title":"中国首次迈入“极高人类发展水平”","hot":7808542,"url":"https://www.baidu.com/s?wd=%E4%B8%AD%E5%9B%BD%E9%A6%96%E6%AC%A1%E8%BF%88%E5%85%A5%E2%80%9C%E6%9E%81%E9%AB%98%E4%BA%BA%E7%B1%BB%E5%8F%91%E5%B1%95%E6%B0%B4%E5%B9%B3%E2%80%9D&sa=fyb_news&rsv_dl=fyb_news"},{"title":"新央企来了","hot":7712047,"url":"https://www.baidu.com/s?wd=%E6%96%B0%E5%A4%AE%E4%BC%81%E6%9D%A5%E4%BA%86&sa=fyb_news&rsv_dl=fyb_news"},{"title":"遇到气温“过山车” 今冬如何田管","hot":7617666,"url":"https://www.baidu.com/s?wd=%E9%81%87%E5%88%B0%E6%B0%94%E6%B8%A9%E2%80%9C%E8%BF%87%E5%B1%B1%E8%BD%A6%E2%80%9D+%E4%BB%8A%E5%86%AC%E5%A6%82%E4%BD%95%E7%94%B0%E7%AE%A1&sa=fyb_news&rsv_dl=fyb_news"},{"title":"乡村小学的尽头是养老院吗","hot":7520286,"url":"https://www.baidu.com/s?wd=%E4%B9%A1%E6%9D%91%E5%B0%8F%E5%AD%A6%E7%9A%84%E5%B0%BD%E5%A4%B4%E6%98%AF%E5%85%BB%E8%80%81%E9%99%A2%E5%90%97&sa=fyb_news&rsv_dl=fyb_news"},{"title":"警方通报广西一珠宝店被抢","hot":7425890,"url":"https://www.baidu.com/s?wd=%E8%AD%A6%E6%96%B9%E9%80%9A%E6%8A%A5%E5%B9%BF%E8%A5%BF%E4%B8%80%E7%8F%A0%E5%AE%9D%E5%BA%97%E8%A2%AB%E6%8A%A2&sa=fyb_news&rsv_dl=fyb_news"},{"title":"“股神”巴菲特去世","hot":7332393,"url":"https://www.baidu.com/s?wd=%E2%80%9C%E8%82%A1%E7%A5%9E%E2%80%9D%E5%B7%B4%E8%8F%B2%E7%89%B9%E5%8E%BB%E4%B8%96&sa=fyb_news&rsv_dl=fyb_news"},{"title":"运-20B展示“旱地拔葱”","hot":7233958,"url":"https://www.baidu.com/s?wd=%E8%BF%90-20B%E5%B1%95%E7%A4%BA%E2%80%9C%E6%97%B1%E5%9C%B0%E6%8B%94%E8%91%B1%E2%80%9D&sa=fyb_news&rsv_dl=fyb_news"},{"title":"国台办回应周杰伦转发中国台北帖文","hot":7142941,"url":"https://www.baidu.com/s?wd=%E5%9B%BD%E5%8F%B0%E5%8A%9E%E5%9B%9E%E5%BA%94%E5%91%A8%E6%9D%B0%E4%BC%A6%E8%BD%AC%E5%8F%91%E4%B8%AD%E5%9B%BD%E5%8F%B0%E5%8C%97%E5%B8%96%E6%96%87&sa=fyb_news&rsv_dl=fyb_news"},{"title":"受贿1.44亿 王莉霞被判无期徒刑","hot":7047895,"url":"https://www.baidu.com/s?wd=%E5%8F%97%E8%B4%BF1.44%E4%BA%BF+%E7%8E%8B%E8%8E%89%E9%9C%9E%E8%A2%AB%E5%88%A4%E6%97%A0%E6%9C%9F%E5%BE%92%E5%88%91&sa=fyb_news&rsv_dl=fyb_news"},{"title":"“哈尔滨一洗浴中心34人死亡”系谣言","hot":6945380,"url":"https://www.baidu.com/s?wd=%E2%80%9C%E5%93%88%E5%B0%94%E6%BB%A8%E4%B8%80%E6%B4%97%E6%B5%B4%E4%B8%AD%E5%BF%8334%E4%BA%BA%E6%AD%BB%E4%BA%A1%E2%80%9D%E7%B3%BB%E8%B0%A3%E8%A8%80&sa=fyb_news&rsv_dl=fyb_news"},{"title":"警惕远程操控手机、“AI换脸”诈骗","hot":6851629,"url":"https://www.baidu.com/s?wd=%E8%AD%A6%E6%83%95%E8%BF%9C%E7%A8%8B%E6%93%8D%E6%8E%A7%E6%89%8B%E6%9C%BA%E3%80%81%E2%80%9CAI%E6%8D%A2%E8%84%B8%E2%80%9D%E8%AF%88%E9%AA%97&sa=fyb_news&rsv_dl=fyb_news"},{"title":"女子做乳腺彩超请求换女医生遭拒绝","hot":6758312,"url":"https://www.baidu.com/s?wd=%E5%A5%B3%E5%AD%90%E5%81%9A%E4%B9%B3%E8%85%BA%E5%BD%A9%E8%B6%85%E8%AF%B7%E6%B1%82%E6%8D%A2%E5%A5%B3%E5%8C%BB%E7%94%9F%E9%81%AD%E6%8B%92%E7%BB%9D&sa=fyb_news&rsv_dl=fyb_news"},{"title":"田曦薇满脑子都是画地为牢","hot":6663015,"url":"https://www.baidu.com/s?wd=%E7%94%B0%E6%9B%A6%E8%96%87%E6%BB%A1%E8%84%91%E5%AD%90%E9%83%BD%E6%98%AF%E7%94%BB%E5%9C%B0%E4%B8%BA%E7%89%A2&sa=fyb_news&rsv_dl=fyb_news"},{"title":"曝红果被约谈了","hot":6570730,"url":"https://www.baidu.com/s?wd=%E6%9B%9D%E7%BA%A2%E6%9E%9C%E8%A2%AB%E7%BA%A6%E8%B0%88%E4%BA%86&sa=fyb_news&rsv_dl=fyb_news"},{"title":"歼-16飞过头顶压迫感满满","hot":6465518,"url":"https://www.baidu.com/s?wd=%E6%AD%BC-16%E9%A3%9E%E8%BF%87%E5%A4%B4%E9%A1%B6%E5%8E%8B%E8%BF%AB%E6%84%9F%E6%BB%A1%E6%BB%A1&sa=fyb_news&rsv_dl=fyb_news"},{"title":"巴菲特为何一生只投两家中国企业","hot":6378765,"url":"https://www.baidu.com/s?wd=%E5%B7%B4%E8%8F%B2%E7%89%B9%E4%B8%BA%E4%BD%95%E4%B8%80%E7%94%9F%E5%8F%AA%E6%8A%95%E4%B8%A4%E5%AE%B6%E4%B8%AD%E5%9B%BD%E4%BC%81%E4%B8%9A&sa=fyb_news&rsv_dl=fyb_news"},{"title":"小米再涨价","hot":6281552,"url":"https://www.baidu.com/s?wd=%E5%B0%8F%E7%B1%B3%E5%86%8D%E6%B6%A8%E4%BB%B7&sa=fyb_news&rsv_dl=fyb_news"},{"title":"女子转卖亡夫剩余止痛药牟利获刑","hot":6184491,"url":"https://www.baidu.com/s?wd=%E5%A5%B3%E5%AD%90%E8%BD%AC%E5%8D%96%E4%BA%A1%E5%A4%AB%E5%89%A9%E4%BD%99%E6%AD%A2%E7%97%9B%E8%8D%AF%E7%89%9F%E5%88%A9%E8%8E%B7%E5%88%91&sa=fyb_news&rsv_dl=fyb_news"},{"title":"巴菲特遗产分配","hot":6086137,"url":"https://www.baidu.com/s?wd=%E5%B7%B4%E8%8F%B2%E7%89%B9%E9%81%97%E4%BA%A7%E5%88%86%E9%85%8D&sa=fyb_news&rsv_dl=fyb_news"},{"title":"王力宏悼念巴菲特","hot":5996785,"url":"https://www.baidu.com/s?wd=%E7%8E%8B%E5%8A%9B%E5%AE%8F%E6%82%BC%E5%BF%B5%E5%B7%B4%E8%8F%B2%E7%89%B9&sa=fyb_news&rsv_dl=fyb_news"},{"title":"河北一动物医院堪比“疯狂动物城”","hot":5888246,"url":"https://www.baidu.com/s?wd=%E6%B2%B3%E5%8C%97%E4%B8%80%E5%8A%A8%E7%89%A9%E5%8C%BB%E9%99%A2%E5%A0%AA%E6%AF%94%E2%80%9C%E7%96%AF%E7%8B%82%E5%8A%A8%E7%89%A9%E5%9F%8E%E2%80%9D&sa=fyb_news&rsv_dl=fyb_news"},{"title":"一商场厕所藏暗门 里面还有张“脸”","hot":5798208,"url":"https://www.baidu.com/s?wd=%E4%B8%80%E5%95%86%E5%9C%BA%E5%8E%95%E6%89%80%E8%97%8F%E6%9A%97%E9%97%A8+%E9%87%8C%E9%9D%A2%E8%BF%98%E6%9C%89%E5%BC%A0%E2%80%9C%E8%84%B8%E2%80%9D&sa=fyb_news&rsv_dl=fyb_news"},{"title":"王力宏每个月给李靓蕾21万生活费","hot":5699299,"url":"https://www.baidu.com/s?wd=%E7%8E%8B%E5%8A%9B%E5%AE%8F%E6%AF%8F%E4%B8%AA%E6%9C%88%E7%BB%99%E6%9D%8E%E9%9D%93%E8%95%BE21%E4%B8%87%E7%94%9F%E6%B4%BB%E8%B4%B9&sa=fyb_news&rsv_dl=fyb_news"},{"title":"巴菲特生前最后警告","hot":5616126,"url":"https://www.baidu.com/s?wd=%E5%B7%B4%E8%8F%B2%E7%89%B9%E7%94%9F%E5%89%8D%E6%9C%80%E5%90%8E%E8%AD%A6%E5%91%8A&sa=fyb_news&rsv_dl=fyb_news"},{"title":"双发双座的歼-11BS有啥不一样","hot":5519056,"url":"https://www.baidu.com/s?wd=%E5%8F%8C%E5%8F%91%E5%8F%8C%E5%BA%A7%E7%9A%84%E6%AD%BC-11BS%E6%9C%89%E5%95%A5%E4%B8%8D%E4%B8%80%E6%A0%B7&sa=fyb_news&rsv_dl=fyb_news"},{"title":"别人扛长枪短炮 他掏出叶子给娃遮阳","hot":5328796,"url":"https://www.baidu.com/s?wd=%E5%88%AB%E4%BA%BA%E6%89%9B%E9%95%BF%E6%9E%AA%E7%9F%AD%E7%82%AE+%E4%BB%96%E6%8E%8F%E5%87%BA%E5%8F%B6%E5%AD%90%E7%BB%99%E5%A8%83%E9%81%AE%E9%98%B3&sa=fyb_news&rsv_dl=fyb_news"},{"title":"A股收盘：全市场超3800股上涨","hot":5231404,"url":"https://www.baidu.com/s?wd=A%E8%82%A1%E6%94%B6%E7%9B%98%EF%BC%9A%E5%85%A8%E5%B8%82%E5%9C%BA%E8%B6%853800%E8%82%A1%E4%B8%8A%E6%B6%A8&sa=fyb_news&rsv_dl=fyb_news"},{"title":"中国大陆往返日本航班量大跌52.9%","hot":5121995,"url":"https://www.baidu.com/s?wd=%E4%B8%AD%E5%9B%BD%E5%A4%A7%E9%99%86%E5%BE%80%E8%BF%94%E6%97%A5%E6%9C%AC%E8%88%AA%E7%8F%AD%E9%87%8F%E5%A4%A7%E8%B7%8C52.9%25&sa=fyb_news&rsv_dl=fyb_news"},{"title":"如何评价巴菲特的一生","hot":5037139,"url":"https://www.baidu.com/s?wd=%E5%A6%82%E4%BD%95%E8%AF%84%E4%BB%B7%E5%B7%B4%E8%8F%B2%E7%89%B9%E7%9A%84%E4%B8%80%E7%94%9F&sa=fyb_news&rsv_dl=fyb_news"},{"title":"男子一口气吃好几个柿子肠子险被切掉","hot":4954014,"url":"https://www.baidu.com/s?wd=%E7%94%B7%E5%AD%90%E4%B8%80%E5%8F%A3%E6%B0%94%E5%90%83%E5%A5%BD%E5%87%A0%E4%B8%AA%E6%9F%BF%E5%AD%90%E8%82%A0%E5%AD%90%E9%99%A9%E8%A2%AB%E5%88%87%E6%8E%89&sa=fyb_news&rsv_dl=fyb_news"},{"title":"所有人都在给株洲文旅添乱","hot":4846458,"url":"https://www.baidu.com/s?wd=%E6%89%80%E6%9C%89%E4%BA%BA%E9%83%BD%E5%9C%A8%E7%BB%99%E6%A0%AA%E6%B4%B2%E6%96%87%E6%97%85%E6%B7%BB%E4%B9%B1&sa=fyb_news&rsv_dl=fyb_news"},{"title":"专家：艾滋病已进入“慢病化”时代","hot":4763802,"url":"https://www.baidu.com/s?wd=%E4%B8%93%E5%AE%B6%EF%BC%9A%E8%89%BE%E6%BB%8B%E7%97%85%E5%B7%B2%E8%BF%9B%E5%85%A5%E2%80%9C%E6%85%A2%E7%97%85%E5%8C%96%E2%80%9D%E6%97%B6%E4%BB%A3&sa=fyb_news&rsv_dl=fyb_news"},{"title":"巴菲特每天喝5罐可乐","hot":4644070,"url":"https://www.baidu.com/s?wd=%E5%B7%B4%E8%8F%B2%E7%89%B9%E6%AF%8F%E5%A4%A9%E5%96%9D5%E7%BD%90%E5%8F%AF%E4%B9%90&sa=fyb_news&rsv_dl=fyb_news"},{"title":"巴菲特一生没有直接买入过A股","hot":4562377,"url":"https://www.baidu.com/s?wd=%E5%B7%B4%E8%8F%B2%E7%89%B9%E4%B8%80%E7%94%9F%E6%B2%A1%E6%9C%89%E7%9B%B4%E6%8E%A5%E4%B9%B0%E5%85%A5%E8%BF%87A%E8%82%A1&sa=fyb_news&rsv_dl=fyb_news"},{"title":"市监总局：严查链主企业“以大欺小”","hot":4474612,"url":"https://www.baidu.com/s?wd=%E5%B8%82%E7%9B%91%E6%80%BB%E5%B1%80%EF%BC%9A%E4%B8%A5%E6%9F%A5%E9%93%BE%E4%B8%BB%E4%BC%81%E4%B8%9A%E2%80%9C%E4%BB%A5%E5%A4%A7%E6%AC%BA%E5%B0%8F%E2%80%9D&sa=fyb_news&rsv_dl=fyb_news"},{"title":"运油-20“鲲”之大 一个屏幕装不下","hot":4356638,"url":"https://www.baidu.com/s?wd=%E8%BF%90%E6%B2%B9-20%E2%80%9C%E9%B2%B2%E2%80%9D%E4%B9%8B%E5%A4%A7+%E4%B8%80%E4%B8%AA%E5%B1%8F%E5%B9%95%E8%A3%85%E4%B8%8D%E4%B8%8B&sa=fyb_news&rsv_dl=fyb_news"},{"title":"重庆一山坡被丢弃大量垃圾压缩块","hot":4274257,"url":"https://www.baidu.com/s?wd=%E9%87%8D%E5%BA%86%E4%B8%80%E5%B1%B1%E5%9D%A1%E8%A2%AB%E4%B8%A2%E5%BC%83%E5%A4%A7%E9%87%8F%E5%9E%83%E5%9C%BE%E5%8E%8B%E7%BC%A9%E5%9D%97&sa=fyb_news&rsv_dl=fyb_news"},{"title":"巴菲特曾称不要等到50岁才开始养生","hot":4161609,"url":"https://www.baidu.com/s?wd=%E5%B7%B4%E8%8F%B2%E7%89%B9%E6%9B%BE%E7%A7%B0%E4%B8%8D%E8%A6%81%E7%AD%89%E5%88%B050%E5%B2%81%E6%89%8D%E5%BC%80%E5%A7%8B%E5%85%BB%E7%94%9F&sa=fyb_news&rsv_dl=fyb_news"},{"title":"20万人靠香菇致了富 咋种的","hot":4087893,"url":"https://www.baidu.com/s?wd=20%E4%B8%87%E4%BA%BA%E9%9D%A0%E9%A6%99%E8%8F%87%E8%87%B4%E4%BA%86%E5%AF%8C+%E5%92%8B%E7%A7%8D%E7%9A%84&sa=fyb_news&rsv_dl=fyb_news"},{"title":"人民日报：改装车如何驶出灰色地带","hot":3972318,"url":"https://www.baidu.com/s?wd=%E4%BA%BA%E6%B0%91%E6%97%A5%E6%8A%A5%EF%BC%9A%E6%94%B9%E8%A3%85%E8%BD%A6%E5%A6%82%E4%BD%95%E9%A9%B6%E5%87%BA%E7%81%B0%E8%89%B2%E5%9C%B0%E5%B8%A6&sa=fyb_news&rsv_dl=fyb_news"}]},"sspai":{"name":"少数派","ok":true,"via":"rss","items":[{"title":"入门到精通：从今天开始成为感冒专家","hot":0,"url":"https://sspai.com/post/84574"},{"title":"久违的金属机身，重回 6 英寸的便携感受：Kindle 2026 体验","hot":0,"url":"https://sspai.com/post/119867"},{"title":"派早报：影石发布 Ace Pro 3、Google 调整 Antigravity 用户条款等","hot":0,"url":"https://sspai.com/post/119902"},{"title":"社区速递 168｜PITAKA 手机壳、苹果年度打分与双十一退烧","hot":0,"url":"https://sspai.com/post/119862"},{"title":"往返日本数次，这是我的东京购物地图","hot":0,"url":"https://sspai.com/post/119848"},{"title":"怀旧手记｜联想天玑 1000：一台试图「与世界同步」的国产 PDA","hot":0,"url":"https://sspai.com/post/119006"},{"title":"派评 | 近期值得关注的 App","hot":0,"url":"https://sspai.com/post/119811"},{"title":"秋冬的甜与糯：南瓜和栗子的 13 道食谱","hot":0,"url":"https://sspai.com/prime/story/pumpkin-chestnut-recipes-for-cold-days"},{"title":"从「存起来」到「跑起来」：如何用 AI 卡片工作台盘活你的旧笔记？","hot":0,"url":"https://sspai.com/post/119669"},{"title":"思维导图：要自己「画」，不要「读」别人的","hot":0,"url":"https://sspai.com/post/119533"}]},"geekpark":{"name":"极客公园","ok":true,"via":"rss","items":[{"title":"机器人开始求签了，年轻人还想让它干点什么？","hot":0,"url":"http://www.geekpark.net/news/374784"},{"title":"英伟达 SpaceX 联手开发太空计算平台；B 站推出 AI 开源先锋计划，亿级流量扶持；「股神」巴菲特去世｜极客早知道","hot":0,"url":"http://www.geekpark.net/news/374758"},{"title":"1 颗镜头+ 1 个配件，影石用两年时间，找到运动相机的新增长曲线","hot":0,"url":"http://www.geekpark.net/news/374753"},{"title":"互相猜忌的硅谷，又一起给 AI「自进化」喊刹车","hot":0,"url":"http://www.geekpark.net/news/374752"},{"title":"在手机上做 AI 视频，LibTV APP 真让我玩爽了","hot":0,"url":"http://www.geekpark.net/news/374751"},{"title":"Chatgpt 发布 4 周年：一次人类历史上最陡峭的技术加速","hot":0,"url":"http://www.geekpark.net/news/374731"},{"title":"与听证会撞期，黄仁勋或缺席 GTC 大会；苹果推出 5 款（RED）新品；Anthropic 推迟新模型预训练六周｜极客早知道","hot":0,"url":"http://www.geekpark.net/news/374705"},{"title":"腾讯想对豆包，再来一次「偷袭珍珠港」","hot":0,"url":"http://www.geekpark.net/news/374702"},{"title":"GLM-5.4 实测：Loop 给大模型带来了什么","hot":0,"url":"http://www.geekpark.net/news/374703"},{"title":"体验「小豆」一周：国内最好的 PA，依然不够「好用」｜AI 上新","hot":0,"url":"http://www.geekpark.net/news/374701"},{"title":"全世界的密码学专家，被 AI 吓「应激」了","hot":0,"url":"http://www.geekpark.net/news/374698"},{"title":"一家百年美妆公司的科技长期主义","hot":0,"url":"http://www.geekpark.net/news/374687"},{"title":"三十而立前夜, 广汽在广州车展交了一份怎样的答卷?","hot":0,"url":"http://www.geekpark.net/news/374676"},{"title":"A 社否认 Claude 破坏用户项目：只是谨慎；全球最大计算机博物馆开幕；「愤怒的小鸟」年底归来","hot":0,"url":"http://www.geekpark.net/news/374635"},{"title":"谷歌改版，取消标志性搜索按钮；马斯克：特斯拉FSD 将推出「点到即走」；《GTA 6》首周收入 47亿美元","hot":0,"url":"http://www.geekpark.net/news/374627"},{"title":"AI 硬件竞争白热化，OpenAI 反诉苹果窃密；iPhone 18 量产再度推迟；王兴回应美团与小微试点合作","hot":0,"url":"http://www.geekpark.net/news/374621"},{"title":"大厂的应届生名额，正在先让给 AI 预算","hot":0,"url":"http://www.geekpark.net/news/374601"},{"title":"B 站十几年的家底，在 AI 时代「升值」","hot":0,"url":"http://www.geekpark.net/news/374593"},{"title":"AI 创作，走过产能竞速之后","hot":0,"url":"http://www.geekpark.net/news/374584"},{"title":"智谱辟谣 GLM-5.5 延期；特斯拉和 SpaceX 冲刺年底合并；18 家平台完成算法协商，覆盖 2500 万新就业形态劳动者｜极客早知道","hot":0,"url":"http://www.geekpark.net/news/374546"},{"title":"好消息，AI 可以替你打客服电话了；坏消息，电话那头也是 AI","hot":0,"url":"http://www.geekpark.net/news/374536"},{"title":"成本低九成、开源权重：MAGI-2 带动视频模型进入大掀桌时代","hot":0,"url":"http://www.geekpark.net/news/374532"},{"title":"黄仁勋复职后首次主持全员大会：向员工道歉；iPhone Duo 零部件成本创历代 iPhone 新高；Anthropic 跌破发行价｜极客早知道","hot":0,"url":"http://www.geekpark.net/news/374500"},{"title":"Plaud、影石、小红书、Looki......我们发起了一场 AI 硬件圈的年度聚会","hot":0,"url":"http://www.geekpark.net/news/374487"},{"title":"从手腕到雪鞋，运动可穿戴探索下一个可能 | 对话 Heygo","hot":0,"url":"http://www.geekpark.net/news/374470"},{"title":"荣耀眼里的 AI 手机：前沿模型可以进来，但入口不能拿走","hot":0,"url":"http://www.geekpark.net/news/374462"},{"title":"豆包个人 AI 助理「小豆」开启公测；存储承压，小米三季度经调整净利润下滑近六成；红果短剧上线时间管理功能 | 极客早知道","hot":0,"url":"http://www.geekpark.net/news/374438"},{"title":"黄仁勋，离开英伟达的 11 天","hot":0,"url":"http://www.geekpark.net/news/374431"},{"title":"华为星芒O1 Pro，如何把手机 AI 再往前努一小步","hot":0,"url":"http://www.geekpark.net/news/374417"},{"title":"极客公园创新大会 2027 全议程公布！","hot":0,"url":"http://www.geekpark.net/news/374395"}]}}};</script>
+<script>window.__WJ_SNAP__ = {"updatedAt":"2026-12-03T03:55:38.829Z","okCount":9,"sources":{"toutiao":{"name":"头条","ok":true,"via":"direct","items":[{"title":"全面推行中小学教师交流轮岗","hot":28858898,"url":"https://www.toutiao.com/trending/7714671602336317482/?category_name=topic_innerflow&event_type=hot_board&rank=&style_id=40132&topic_id=7714671602336317482"},{"title":"张雪峰公司现状曝光","hot":26112611,"url":"https://www.toutiao.com/trending/7714338393135726655/?category_name=topic_innerflow&event_type=hot_board&rank=&style_id=40132&topic_id=7714338393135726655"},{"title":"“中国创新”出海记","hot":23627667,"url":"https://www.toutiao.com/article/7714695933857940031"},{"title":"金正恩在天津夜游海河","hot":21379197,"url":"https://www.toutiao.com/article/7714862184412480063"},{"title":"北京交通大学原校长余祖俊主动投案","hot":19344698,"url":"https://www.toutiao.com/trending/7714890397729931785/?category_name=topic_innerflow&event_type=hot_board&rank=&style_id=40132&topic_id=7714890397729931785"},{"title":"湖南首例艾滋病病毒感染者现状","hot":17503806,"url":"https://www.toutiao.com/trending/7714272137829450278/?category_name=topic_innerflow&event_type=hot_board&rank=&style_id=40132&topic_id=7714272137829450278"},{"title":"悉尼华人一家四口24小时内相继离世","hot":15838099,"url":"https://www.toutiao.com/trending/7714600565539356698/?category_name=topic_innerflow&event_type=hot_board&rank=&style_id=40132&topic_id=7714600565539356698"},{"title":"男子中千万大奖瞒妻12年 法院判了","hot":14330904,"url":"https://www.toutiao.com/trending/7714645420509528603/?category_name=topic_innerflow&event_type=hot_board&rank=&style_id=40132&topic_id=7714645420509528603"},{"title":"iOS输入法被指文字恐怖谷","hot":12967138,"url":"https://www.toutiao.com/trending/7714892242690932774/?category_name=topic_innerflow&event_type=hot_board&rank=&style_id=40132&topic_id=7714892242690932774"},{"title":"人形机器兵首次亮相中国航展","hot":11733152,"url":"https://www.toutiao.com/trending/7714634726908395583/?category_name=topic_innerflow&event_type=hot_board&rank=&style_id=40132&topic_id=7714634726908395583"},{"title":"“金沙江畔有人偷拆成昆铁路”不实","hot":10616595,"url":"https://www.toutiao.com/trending/7714648189894557750/?category_name=topic_innerflow&event_type=hot_board&rank=&style_id=40132&topic_id=7714648189894557750"},{"title":"湖南省委开会就沈晓明被查表态","hot":9606292,"url":"https://www.toutiao.com/trending/7714887220771209778/?category_name=topic_innerflow&event_type=hot_board&rank=&style_id=40132&topic_id=7714887220771209778"},{"title":"残阵76人以一场大胜登顶联盟第一","hot":8692133,"url":"https://www.toutiao.com/trending/7714897212597846578/?category_name=topic_innerflow&event_type=hot_board&rank=&style_id=40132&topic_id=7714897212597846578"},{"title":"谢娜被曝盗图 摄影师致歉","hot":7864967,"url":"https://www.toutiao.com/trending/7714661733951946806/?category_name=topic_innerflow&event_type=hot_board&rank=&style_id=40132&topic_id=7714661733951946806"},{"title":"王兴兴：人已经打不过机器人了","hot":7116516,"url":"https://www.toutiao.com/trending/7713937239805526059/?category_name=topic_innerflow&event_type=hot_board&rank=&style_id=40132&topic_id=7713937239805526059"},{"title":"76人有自己的文班亚马","hot":6439290,"url":"https://www.toutiao.com/trending/7714878953928983050/?category_name=topic_innerflow&event_type=hot_board&rank=&style_id=40132&topic_id=7714878953928983050"},{"title":"中国汽车出口量直逼日本三倍意味什么","hot":5826511,"url":"https://www.toutiao.com/trending/7714551720935689754/?category_name=topic_innerflow&event_type=hot_board&rank=&style_id=40132&topic_id=7714551720935689754"},{"title":"打工人为何都在接“大撒钱”老板","hot":5272045,"url":"https://www.toutiao.com/trending/7714898797834276415/?category_name=topic_innerflow&event_type=hot_board&rank=&style_id=40132&topic_id=7714898797834276415"},{"title":"篮协辟谣男篮某球员是教练干儿子","hot":4770343,"url":"https://www.toutiao.com/trending/7713594350059520009/?category_name=topic_innerflow&event_type=hot_board&rank=&style_id=40132&topic_id=7713594350059520009"},{"title":"21岁失联男子遗体被发现","hot":4316385,"url":"https://www.toutiao.com/trending/7714746407177519666/?category_name=topic_innerflow&event_type=hot_board&rank=&style_id=40132&topic_id=7714746407177519666"},{"title":"某合成旅一级军士长王宇光荣退休","hot":3905627,"url":"https://www.toutiao.com/trending/7714608431004582438/?category_name=topic_innerflow&event_type=hot_board&rank=&style_id=40132&topic_id=7714608431004582438"},{"title":"睡眠出现这些表现可能是血稠","hot":3533957,"url":"https://www.toutiao.com/trending/7714851579526135834/?category_name=topic_innerflow&event_type=hot_board&rank=&style_id=40132&topic_id=7714851579526135834"},{"title":"东契奇赛季首次三双 湖人逆转鹈鹕","hot":3197657,"url":"https://www.toutiao.com/trending/7714917561258741302/?category_name=topic_innerflow&event_type=hot_board&rank=&style_id=40132&topic_id=7714917561258741302"},{"title":"如何让老年人拥有更高品质晚年生活","hot":2618020,"url":"https://www.toutiao.com/trending/7714828867055780362/?category_name=topic_innerflow&event_type=hot_board&rank=&style_id=40132&topic_id=7714828867055780362"},{"title":"高市早苗社媒承认盗图","hot":2368882,"url":"https://www.toutiao.com/trending/7714633954887926299/?category_name=topic_innerflow&event_type=hot_board&rank=&style_id=40132&topic_id=7714633954887926299"},{"title":"女子骑电动车闯红灯被撞负全责","hot":2143453,"url":"https://www.toutiao.com/trending/7714621446412747291/?category_name=topic_innerflow&event_type=hot_board&rank=&style_id=40132&topic_id=7714621446412747291"},{"title":"DeepSeek交出国产芯片最需要的命脉","hot":1939477,"url":"https://www.toutiao.com/trending/7714661238466154038/?category_name=topic_innerflow&event_type=hot_board&rank=&style_id=40132&topic_id=7714661238466154038"},{"title":"专家：黄金有色面临抛售压力","hot":1754911,"url":"https://www.toutiao.com/trending/7714868479068753444/?category_name=topic_innerflow&event_type=hot_board&rank=&style_id=40132&topic_id=7714868479068753444"},{"title":"多家槟榔头部企业被曝暂停原料收购","hot":1587909,"url":"https://www.toutiao.com/trending/7714505381376901642/?category_name=topic_innerflow&event_type=hot_board&rank=&style_id=40132&topic_id=7714505381376901642"},{"title":"湖南省委原书记沈晓明被查","hot":1436799,"url":"https://www.toutiao.com/trending/7714674896651075603/?category_name=topic_innerflow&event_type=hot_board&rank=&style_id=40132&topic_id=7714674896651075603"},{"title":"艺考生考完24小时内吃了6顿","hot":1300070,"url":"https://www.toutiao.com/trending/7714612664291213833/?category_name=topic_innerflow&event_type=hot_board&rank=&style_id=40132&topic_id=7714612664291213833"},{"title":"槟榔困局：带着镣铐的灰色生意","hot":1176352,"url":"https://www.toutiao.com/trending/7714868572844985907/?category_name=topic_innerflow&event_type=hot_board&rank=&style_id=40132&topic_id=7714868572844985907"},{"title":"唐湘龙：沈伯洋背景特殊需警惕","hot":1064407,"url":"https://www.toutiao.com/trending/7714713167280472614/?category_name=topic_innerflow&event_type=hot_board&rank=&style_id=40132&topic_id=7714713167280472614"},{"title":"乌克兰首都基辅遭袭已致9死59伤","hot":963115,"url":"https://www.toutiao.com/trending/7714221550085652507/?category_name=topic_innerflow&event_type=hot_board&rank=&style_id=40132&topic_id=7714221550085652507"},{"title":"DeepSeek的AGI野心不止于大模型吗","hot":871463,"url":"https://www.toutiao.com/trending/7714661723428359730/?category_name=topic_innerflow&event_type=hot_board&rank=&style_id=40132&topic_id=7714661723428359730"},{"title":"退役军人向妻子汇报申请回家","hot":788532,"url":"https://www.toutiao.com/trending/7714659379493126665/?category_name=topic_innerflow&event_type=hot_board&rank=&style_id=40132&topic_id=7714659379493126665"},{"title":"乌称打击俄人员装备集结区","hot":713493,"url":"https://www.toutiao.com/trending/7714687230857626162/?category_name=topic_innerflow&event_type=hot_board&rank=&style_id=40132&topic_id=7714687230857626162"},{"title":"外军装备为何不怎么参与中国航展","hot":645595,"url":"https://www.toutiao.com/trending/7714884213492941362/?category_name=topic_innerflow&event_type=hot_board&rank=&style_id=40132&topic_id=7714884213492941362"},{"title":"国安部提醒警惕间谍变装秀","hot":584159,"url":"https://www.toutiao.com/trending/7714847804828434994/?category_name=topic_innerflow&event_type=hot_board&rank=&style_id=40132&topic_id=7714847804828434994"},{"title":"国内油价或迎上调","hot":528569,"url":"https://www.toutiao.com/trending/7714594136482791974/?category_name=topic_innerflow&event_type=hot_board&rank=&style_id=40132&topic_id=7714594136482791974"}]},"douyin":{"name":"抖音","ok":true,"via":"mirror","items":[{"title":"76人119:103战胜掘金","hot":11551494,"url":"https://www.douyin.com/search/76%E4%BA%BA119%3A103%E6%88%98%E8%83%9C%E6%8E%98%E9%87%91"},{"title":"东部战区就东海战备巡航发声","hot":11177875,"url":"https://www.douyin.com/search/%E4%B8%9C%E9%83%A8%E6%88%98%E5%8C%BA%E5%B0%B1%E4%B8%9C%E6%B5%B7%E6%88%98%E5%A4%87%E5%B7%A1%E8%88%AA%E5%8F%91%E5%A3%B0"},{"title":"我国成功发射空间试验器组合体","hot":11124899,"url":"https://www.douyin.com/search/%E6%88%91%E5%9B%BD%E6%88%90%E5%8A%9F%E5%8F%91%E5%B0%84%E7%A9%BA%E9%97%B4%E8%AF%95%E9%AA%8C%E5%99%A8%E7%BB%84%E5%90%88%E4%BD%93"},{"title":"4名中国人涉贩卖人口在菲被捕","hot":11110169,"url":"https://www.douyin.com/search/4%E5%90%8D%E4%B8%AD%E5%9B%BD%E4%BA%BA%E6%B6%89%E8%B4%A9%E5%8D%96%E4%BA%BA%E5%8F%A3%E5%9C%A8%E8%8F%B2%E8%A2%AB%E6%8D%95"},{"title":"秋冬高级感出片穿搭","hot":10533425,"url":"https://www.douyin.com/search/%E7%A7%8B%E5%86%AC%E9%AB%98%E7%BA%A7%E6%84%9F%E5%87%BA%E7%89%87%E7%A9%BF%E6%90%AD"},{"title":"巴萨2:1马竞","hot":10472682,"url":"https://www.douyin.com/search/%E5%B7%B4%E8%90%A82%3A1%E9%A9%AC%E7%AB%9E"},{"title":"阿森纳1:1布伦特福德","hot":9363197,"url":"https://www.douyin.com/search/%E9%98%BF%E6%A3%AE%E7%BA%B31%3A1%E5%B8%83%E4%BC%A6%E7%89%B9%E7%A6%8F%E5%BE%B7"},{"title":"黄河开河鱼堪称限时盲盒","hot":9317771,"url":"https://www.douyin.com/search/%E9%BB%84%E6%B2%B3%E5%BC%80%E6%B2%B3%E9%B1%BC%E5%A0%AA%E7%A7%B0%E9%99%90%E6%97%B6%E7%9B%B2%E7%9B%92"},{"title":"王莉霞一审被判无期","hot":9194882,"url":"https://www.douyin.com/search/%E7%8E%8B%E8%8E%89%E9%9C%9E%E4%B8%80%E5%AE%A1%E8%A2%AB%E5%88%A4%E6%97%A0%E6%9C%9F"},{"title":"最好吃的抖音非遗嘉年华来了","hot":9188953,"url":"https://www.douyin.com/search/%E6%9C%80%E5%A5%BD%E5%90%83%E7%9A%84%E6%8A%96%E9%9F%B3%E9%9D%9E%E9%81%97%E5%98%89%E5%B9%B4%E5%8D%8E%E6%9D%A5%E4%BA%86"},{"title":"湖南省委原书记沈晓明被查","hot":9160247,"url":"https://www.douyin.com/search/%E6%B9%96%E5%8D%97%E7%9C%81%E5%A7%94%E5%8E%9F%E4%B9%A6%E8%AE%B0%E6%B2%88%E6%99%93%E6%98%8E%E8%A2%AB%E6%9F%A5"},{"title":"纽卡斯尔联2:1击败曼联","hot":8935399,"url":"https://www.douyin.com/search/%E7%BA%BD%E5%8D%A1%E6%96%AF%E5%B0%94%E8%81%942%3A1%E5%87%BB%E8%B4%A5%E6%9B%BC%E8%81%94"},{"title":"火旺一口气官宣16首歌","hot":8841662,"url":"https://www.douyin.com/search/%E7%81%AB%E6%97%BA%E4%B8%80%E5%8F%A3%E6%B0%94%E5%AE%98%E5%AE%A316%E9%A6%96%E6%AD%8C"},{"title":"为这口中国味道打call","hot":8774651,"url":"https://www.douyin.com/search/%E4%B8%BA%E8%BF%99%E5%8F%A3%E4%B8%AD%E5%9B%BD%E5%91%B3%E9%81%93%E6%89%93call"},{"title":"蔡徐坤演唱会厚嗓含金量","hot":8475775,"url":"https://www.douyin.com/search/%E8%94%A1%E5%BE%90%E5%9D%A4%E6%BC%94%E5%94%B1%E4%BC%9A%E5%8E%9A%E5%97%93%E5%90%AB%E9%87%91%E9%87%8F"},{"title":"王楚钦2:1费利克斯勒布伦","hot":7956255,"url":"https://www.douyin.com/search/%E7%8E%8B%E6%A5%9A%E9%92%A62%3A1%E8%B4%B9%E5%88%A9%E5%85%8B%E6%96%AF%E5%8B%92%E5%B8%83%E4%BC%A6"},{"title":"当你是最终反派但你状况百出","hot":7832806,"url":"https://www.douyin.com/search/%E5%BD%93%E4%BD%A0%E6%98%AF%E6%9C%80%E7%BB%88%E5%8F%8D%E6%B4%BE%E4%BD%86%E4%BD%A0%E7%8A%B6%E5%86%B5%E7%99%BE%E5%87%BA"},{"title":"蓝战非的韩国旅行实话局","hot":7780970,"url":"https://www.douyin.com/search/%E8%93%9D%E6%88%98%E9%9D%9E%E7%9A%84%E9%9F%A9%E5%9B%BD%E6%97%85%E8%A1%8C%E5%AE%9E%E8%AF%9D%E5%B1%80"},{"title":"五月天大电影官宣定档跨年","hot":7759655,"url":"https://www.douyin.com/search/%E4%BA%94%E6%9C%88%E5%A4%A9%E5%A4%A7%E7%94%B5%E5%BD%B1%E5%AE%98%E5%AE%A3%E5%AE%9A%E6%A1%A3%E8%B7%A8%E5%B9%B4"},{"title":"我又懵懵懂懂过了一年","hot":7738019,"url":"https://www.douyin.com/search/%E6%88%91%E5%8F%88%E6%87%B5%E6%87%B5%E6%87%82%E6%87%82%E8%BF%87%E4%BA%86%E4%B8%80%E5%B9%B4"},{"title":"峨眉山女弟子拿下峨眉刺大结果","hot":7734959,"url":"https://www.douyin.com/search/%E5%B3%A8%E7%9C%89%E5%B1%B1%E5%A5%B3%E5%BC%9F%E5%AD%90%E6%8B%BF%E4%B8%8B%E5%B3%A8%E7%9C%89%E5%88%BA%E5%A4%A7%E7%BB%93%E6%9E%9C"},{"title":"鹅毛大雪在阿勒泰具象化了","hot":7730764,"url":"https://www.douyin.com/search/%E9%B9%85%E6%AF%9B%E5%A4%A7%E9%9B%AA%E5%9C%A8%E9%98%BF%E5%8B%92%E6%B3%B0%E5%85%B7%E8%B1%A1%E5%8C%96%E4%BA%86"},{"title":"长春动植物园来了位戏腔高手","hot":7728086,"url":"https://www.douyin.com/search/%E9%95%BF%E6%98%A5%E5%8A%A8%E6%A4%8D%E7%89%A9%E5%9B%AD%E6%9D%A5%E4%BA%86%E4%BD%8D%E6%88%8F%E8%85%94%E9%AB%98%E6%89%8B"},{"title":"长大系列迎来最权威的黄景瑜","hot":7726889,"url":"https://www.douyin.com/search/%E9%95%BF%E5%A4%A7%E7%B3%BB%E5%88%97%E8%BF%8E%E6%9D%A5%E6%9C%80%E6%9D%83%E5%A8%81%E7%9A%84%E9%BB%84%E6%99%AF%E7%91%9C"},{"title":"王者荣耀王维新皮肤翠染春山","hot":7716818,"url":"https://www.douyin.com/search/%E7%8E%8B%E8%80%85%E8%8D%A3%E8%80%80%E7%8E%8B%E7%BB%B4%E6%96%B0%E7%9A%AE%E8%82%A4%E7%BF%A0%E6%9F%93%E6%98%A5%E5%B1%B1"},{"title":"库洛新游不完全燃烧首曝","hot":7714990,"url":"https://www.douyin.com/search/%E5%BA%93%E6%B4%9B%E6%96%B0%E6%B8%B8%E4%B8%8D%E5%AE%8C%E5%85%A8%E7%87%83%E7%83%A7%E9%A6%96%E6%9B%9D"},{"title":"黄子韬徐艺洋双视角无间道","hot":7693803,"url":"https://www.douyin.com/search/%E9%BB%84%E5%AD%90%E9%9F%AC%E5%BE%90%E8%89%BA%E6%B4%8B%E5%8F%8C%E8%A7%86%E8%A7%92%E6%97%A0%E9%97%B4%E9%81%93"},{"title":"蛋仔联动干物妹小埋曝光","hot":7692370,"url":"https://www.douyin.com/search/%E8%9B%8B%E4%BB%94%E8%81%94%E5%8A%A8%E5%B9%B2%E7%89%A9%E5%A6%B9%E5%B0%8F%E5%9F%8B%E6%9B%9D%E5%85%89"},{"title":"曝华为将推微阔屏新机","hot":7685559,"url":"https://www.douyin.com/search/%E6%9B%9D%E5%8D%8E%E4%B8%BA%E5%B0%86%E6%8E%A8%E5%BE%AE%E9%98%94%E5%B1%8F%E6%96%B0%E6%9C%BA"},{"title":"神厨小福贵庆祝中餐申遗成功","hot":7683834,"url":"https://www.douyin.com/search/%E7%A5%9E%E5%8E%A8%E5%B0%8F%E7%A6%8F%E8%B4%B5%E5%BA%86%E7%A5%9D%E4%B8%AD%E9%A4%90%E7%94%B3%E9%81%97%E6%88%90%E5%8A%9F"},{"title":"父子手搓机甲机器人太酷了","hot":7672192,"url":"https://www.douyin.com/search/%E7%88%B6%E5%AD%90%E6%89%8B%E6%90%93%E6%9C%BA%E7%94%B2%E6%9C%BA%E5%99%A8%E4%BA%BA%E5%A4%AA%E9%85%B7%E4%BA%86"},{"title":"祝贺“中餐”申遗成功","hot":7664210,"url":"https://www.douyin.com/search/%E7%A5%9D%E8%B4%BA%E2%80%9C%E4%B8%AD%E9%A4%90%E2%80%9D%E7%94%B3%E9%81%97%E6%88%90%E5%8A%9F"},{"title":"挑战叠加磁悬浮妆特效","hot":7663191,"url":"https://www.douyin.com/search/%E6%8C%91%E6%88%98%E5%8F%A0%E5%8A%A0%E7%A3%81%E6%82%AC%E6%B5%AE%E5%A6%86%E7%89%B9%E6%95%88"},{"title":"众星现身潮汕体验民俗扛标旗","hot":7658594,"url":"https://www.douyin.com/search/%E4%BC%97%E6%98%9F%E7%8E%B0%E8%BA%AB%E6%BD%AE%E6%B1%95%E4%BD%93%E9%AA%8C%E6%B0%91%E4%BF%97%E6%89%9B%E6%A0%87%E6%97%97"},{"title":"新声代合唱我乘着风飞过来","hot":7657617,"url":"https://www.douyin.com/search/%E6%96%B0%E5%A3%B0%E4%BB%A3%E5%90%88%E5%94%B1%E6%88%91%E4%B9%98%E7%9D%80%E9%A3%8E%E9%A3%9E%E8%BF%87%E6%9D%A5"},{"title":"明日方舟莫菲丝新神已至","hot":7654947,"url":"https://www.douyin.com/search/%E6%98%8E%E6%97%A5%E6%96%B9%E8%88%9F%E8%8E%AB%E8%8F%B2%E4%B8%9D%E6%96%B0%E7%A5%9E%E5%B7%B2%E8%87%B3"},{"title":"王婆说媒现场太热闹了","hot":7653805,"url":"https://www.douyin.com/search/%E7%8E%8B%E5%A9%86%E8%AF%B4%E5%AA%92%E7%8E%B0%E5%9C%BA%E5%A4%AA%E7%83%AD%E9%97%B9%E4%BA%86"},{"title":"宋亚轩花式说我爱你","hot":7652165,"url":"https://www.douyin.com/search/%E5%AE%8B%E4%BA%9A%E8%BD%A9%E8%8A%B1%E5%BC%8F%E8%AF%B4%E6%88%91%E7%88%B1%E4%BD%A0"},{"title":"秋冬暖男简约穿搭","hot":7651834,"url":"https://www.douyin.com/search/%E7%A7%8B%E5%86%AC%E6%9A%96%E7%94%B7%E7%AE%80%E7%BA%A6%E7%A9%BF%E6%90%AD"},{"title":"株洲文旅评论区已经乱成一锅粥","hot":7651218,"url":"https://www.douyin.com/search/%E6%A0%AA%E6%B4%B2%E6%96%87%E6%97%85%E8%AF%84%E8%AE%BA%E5%8C%BA%E5%B7%B2%E7%BB%8F%E4%B9%B1%E6%88%90%E4%B8%80%E9%94%85%E7%B2%A5"}]},"ithome":{"name":"IT之家","ok":true,"via":"rss","items":[{"title":"NZXT 准备英特尔 900 系主板新品，4 款型号已备案注册","hot":0,"url":"https://www.ithome.com/1/036/216.htm"},{"title":"苹果 iOS 输入法“文字恐怖谷”引热议，打出“学校”自动联想“贵阳市”","hot":0,"url":"https://www.ithome.com/1/036/215.htm"},{"title":"首发 4 天人均游玩 17.4 小时：《GTA 6》分流 PS5 玩家，《使命召唤》同期日活下降 56%","hot":0,"url":"https://www.ithome.com/1/036/214.htm"},{"title":"护士扎针手抖不用愁：韩国研发 AI 辅助采血机器人技术，静脉识别准确率超九成","hot":0,"url":"https://www.ithome.com/1/036/204.htm"},{"title":"小米 Xiaomi 智能音箱 2 Pro 上架：球形设计搭配全新陪伴屏，内置超级小爱专家模式","hot":0,"url":"https://www.ithome.com/1/036/194.htm"},{"title":"Club 3D 推出 Ultra96 认证 HDMI 2.2 数据线，可选 1~3m","hot":0,"url":"https://www.ithome.com/1/036/193.htm"},{"title":"R 星称《GTA 6》游戏曾探索三位主角，最后灵光乍现选择“亡命鸳鸯”","hot":0,"url":"https://www.ithome.com/1/036/174.htm"},{"title":"3.0T 双涡轮 V6 混动 820 马力加持，迈凯伦 750S 继任者 McL 820 明年面世","hot":0,"url":"https://www.ithome.com/1/036/166.htm"},{"title":"裕太微中国大陆首款 2.5G 集成 PC 网卡芯片 YT6802 进入头部客户测试阶段","hot":0,"url":"https://www.ithome.com/1/036/162.htm"},{"title":"借助 Claude AI，超频玩家发现 RTX 3050 显卡 VBIOS 隐藏功耗墙并成功解锁","hot":0,"url":"https://www.ithome.com/1/036/160.htm"},{"title":"中国人形机器兵首次亮相，还有背着炸药包冲向敌人的机器狼","hot":0,"url":"https://www.ithome.com/1/036/144.htm"},{"title":"《GTA 6》主线超 50 小时，Alinea 预估全球通关 PS5 玩家数逼近 150 万","hot":0,"url":"https://www.ithome.com/1/036/139.htm"},{"title":"EPOMAKER 格斗控制器 HIT 亮相：无摇杆手台，搭载静音矮磁轴","hot":0,"url":"https://www.ithome.com/1/036/138.htm"},{"title":"G 胖脑洞有多大？曾想在 Steam 卖真 CS 主题真刀，被员工及时劝住","hot":0,"url":"https://www.ithome.com/1/036/137.htm"},{"title":"违法违规收集使用个人信息，40 款移动应用被通报","hot":0,"url":"https://www.ithome.com/1/036/136.htm"},{"title":"致态 ×《影之刃零》礼盒上市：内含 TiPlus9100 固态硬盘与联名配件","hot":0,"url":"https://www.ithome.com/1/036/135.htm"},{"title":"《时代》评选 2026 十大最佳游戏，《GTA 6》登顶","hot":0,"url":"https://www.ithome.com/1/036/133.htm"},{"title":"宝马阿尔宾纳官宣 2027 年汽车阵容：BMW ALPINA B7 和 XB7 首发亮相","hot":0,"url":"https://www.ithome.com/1/036/132.htm"},{"title":"前 OpenAI 研究员阿申布伦纳预警“人工超级智能”：明年或是“还算正常”的最后一年","hot":0,"url":"https://www.ithome.com/1/036/130.htm"},{"title":"微软仍计划年底前为 Win11 任务栏搜索集成 Copilot，采用自愿开启模式","hot":0,"url":"https://www.ithome.com/1/036/129.htm"},{"title":"OpenAI 盯上 AI 智能体商店，Cowboy Labs 成潜在收购目标","hot":0,"url":"https://www.ithome.com/1/036/128.htm"},{"title":"小米 18 标准版真机外观首发：简洁白色机身，小米史上最强标准版影像系统","hot":0,"url":"https://www.ithome.com/1/036/126.htm"},{"title":"《GTA 6》曾考虑三主角设定，最终调整为情侣双主角","hot":0,"url":"https://www.ithome.com/1/036/125.htm"},{"title":"《GTA 6》游戏地图疑藏伏笔，未来任务有望扩展到基韦斯特","hot":0,"url":"https://www.ithome.com/1/036/124.htm"},{"title":"传音 TECNO 又“整活”，最新概念设计让手机三颗镜头共用一枚传感器","hot":0,"url":"https://www.ithome.com/1/036/122.htm"},{"title":"Keychron 预热 G24 HE Haptic：旗下首款可调触觉反馈鼠标","hot":0,"url":"https://www.ithome.com/1/036/121.htm"},{"title":"哈苏 XCD 65E f/1.7 和 135mm f/2.5V 镜头曝 12 月 28 日发布","hot":0,"url":"https://www.ithome.com/1/036/119.htm"},{"title":"三星电子 DX 部门 CES 前瞻活动 The First Look 回归，2027 年 1 月 4 日启动","hot":0,"url":"https://www.ithome.com/1/036/118.htm"},{"title":"比亚迪匈牙利塞格德电动汽车工厂计划明年投产，目标 30 万辆年产能","hot":0,"url":"https://www.ithome.com/1/036/117.htm"},{"title":"机器人也会转笔：银河通用发布 RoboPSer 技术，宣称攻克世界级难题","hot":0,"url":"https://www.ithome.com/1/036/116.htm"},{"title":"单首最高 4 万美元，《GTA6》音乐授权规模刷新游戏历史纪录","hot":0,"url":"https://www.ithome.com/1/036/115.htm"},{"title":"首次下放标准版，小米 18 手机支持“传奇一瞬”功能","hot":0,"url":"https://www.ithome.com/1/036/114.htm"},{"title":"绿联 P8 液冷磁吸自带线充电宝首销：10000mAh、45W 有线、15W 无线，459 元","hot":0,"url":"https://www.ithome.com/1/036/112.htm"},{"title":"韩国政府宣称自研 AI 达海外付费服务九成性能，实测却与前沿模型最高差 58 分","hot":0,"url":"https://www.ithome.com/1/036/111.htm"},{"title":"消息称 Rapidus 高性能版本 2nm PDK 延后，相应芯片无法第一时间全面量产","hot":0,"url":"https://www.ithome.com/1/036/110.htm"},{"title":"像素最高、连拍速度最强的 APS‑C 相机：尼康 Z70 实物图曝光","hot":0,"url":"https://www.ithome.com/1/036/109.htm"},{"title":"不只有徕卡生动 / 经典，小米 18 手机也支持“原色”摄影风格","hot":0,"url":"https://www.ithome.com/1/036/108.htm"},{"title":"CHERRY XTRFY M42V2 PRO 鼠标 799 元上市：PAW3955 + UWB 无线","hot":0,"url":"https://www.ithome.com/1/036/107.htm"},{"title":"Ayar Labs 与联发科技合作，在台积电 COUPE 平台完成多款光学引擎定案","hot":0,"url":"https://www.ithome.com/1/036/106.htm"},{"title":"小米 18 标准版手机搭载双两亿徕卡影像，Deco 微凸起","hot":0,"url":"https://www.ithome.com/1/036/105.htm"}]},"zhihu":{"name":"知乎","ok":true,"via":"mirror","items":[{"title":"颜宁团队《Nature》论文遭 PubPeer 质疑，380 个数值完全一致，有可能涉及学术不端吗？","hot":0,"url":"https://www.zhihu.com/question/2111578255526466833"},{"title":"张雪称公司年盈利约 2 亿，拿 2800 万发年终奖，这个奖励力度怎么样？在行业里属于啥水平？","hot":0,"url":"https://www.zhihu.com/question/2111460486332137552"},{"title":"如何看待两支华人社区队伍通过AI和公众协作尝试证明哥德巴赫猜想，几乎同时攻克了全体偶数「1+2」?","hot":0,"url":"https://www.zhihu.com/question/2111218798225253899"},{"title":"微短剧推行「凡播必审」「全量人审」审核制度，落地执行会遇到哪些实际问题？","hot":0,"url":"https://www.zhihu.com/question/2111411576192475846"},{"title":"AI打破了教授的知识垄断，让大学教授丧失了大部分价值，大学教授这个职业会不会没落？","hot":0,"url":"https://www.zhihu.com/question/2072279665423673173"},{"title":"如何评价21.68万起售的方程豹鲨鱼皮卡，比亚迪入局，国内皮卡市场会变天吗？","hot":0,"url":"https://www.zhihu.com/question/2111549160994377811"},{"title":"如何看待中办、国办发文，探索延长义务教育年限，技工纳入高中教育，每天一节体育课，严禁下达升学指标？","hot":0,"url":"https://www.zhihu.com/question/2111523250886930591"},{"title":"同样是经过风吹雨打，为什么大白菜里面特别干净，甚至不用清洗？","hot":0,"url":"https://www.zhihu.com/question/1925650238330353435"},{"title":"《三少爷的剑》里谢晓峰剑法天下第一，为什么诈死逃世，去做一个人人叫作「无用的阿吉」的人？","hot":0,"url":"https://www.zhihu.com/question/2099443402349852144"},{"title":"为什么巴菲特自己擅长选股，却建议普通人购买指数基金？他有什么方面最值得现在投资者学习？","hot":0,"url":"https://www.zhihu.com/question/2111360556959536013"},{"title":"如果所有漫威英雄的超能力突然消失，谁最能靠自己的本事活下去？","hot":0,"url":"https://www.zhihu.com/question/2111186115604346375"},{"title":"多名国乒球员相继赴海外联赛效力，背后有哪些原因？这一现象反映了中国乒乓球怎样的变化？","hot":0,"url":"https://www.zhihu.com/question/2110706850761009134"},{"title":"巴菲特三个孩子都没有继承父亲的投资事业，而是选择了完全不同的人生道路，如何看待巴菲特的教育观？","hot":0,"url":"https://www.zhihu.com/question/2111422927577036551"},{"title":"如何看待赛力斯集团11月销量27017辆，同比下降53.51%？","hot":0,"url":"https://www.zhihu.com/question/2111151721590285753"},{"title":"孩子想买一双一千多元的鞋，说「同学都有」，家长应该拒绝、满足，还是借这个机会教他理解消费？","hot":0,"url":"https://www.zhihu.com/question/2092030443394802064"},{"title":"白月光烂掉是什么感觉？","hot":0,"url":"https://www.zhihu.com/question/1897126780223067616"},{"title":"韩国不是人均GDP和人均薪资超越日本了吗？为什么还有几十万韩国人在日打工，忍受日本老登的论资欺压？","hot":0,"url":"https://www.zhihu.com/question/2109063763005657915"},{"title":"别人家小孩穿过的衣服能给自己孩子穿吗？","hot":0,"url":"https://www.zhihu.com/question/2099284409962836001"},{"title":"太空中只能用铅笔，是真的吗？对此你有何了解？","hot":0,"url":"https://www.zhihu.com/question/536253091"},{"title":"魏建军称长城销量从第一跌至第九但内心坦然，这一表态该如何解读？","hot":0,"url":"https://www.zhihu.com/question/2109946516832109996"},{"title":"《后会友期》剧情崩坏热度下滑，还有人想文吉儿回归，是要高开低走了吗？看到现在你觉得节目出现了哪些问题？","hot":0,"url":"https://www.zhihu.com/question/2111429033254769585"},{"title":"2627赛季英超联赛第13轮纽卡斯尔 2:1 曼联，如何评价这场比赛？","hot":0,"url":"https://www.zhihu.com/question/2111675474531374284"},{"title":"2627赛季NBA常规赛掘金 103:119 76 人，如何评价这场比赛？","hot":0,"url":"https://www.zhihu.com/question/2111734915129684309"},{"title":"网上丘成桐褒贬不一，口碑差别极大，究竟真相事实如何？","hot":0,"url":"https://www.zhihu.com/question/9462398288"},{"title":"后会友期，厉娜和许飞谁的问题更大？","hot":0,"url":"https://www.zhihu.com/question/2110901957967733765"},{"title":"怎么看 JetBrains 宣布产品涨价，提高传统 IDE 的订阅价格？","hot":0,"url":"https://www.zhihu.com/question/2111054743862768909"},{"title":"比亚迪 11 月各品牌销量公布，合计共售出 500170 辆汽车，这是什么水平？","hot":0,"url":"https://www.zhihu.com/question/2111204635960501276"},{"title":"Switch2 新作《星之卡比：跃然世界》实体版采用钥匙卡形式，你能接受全价购买这类实体游戏吗？","hot":0,"url":"https://www.zhihu.com/question/2111253785586751427"}]},"bilibili":{"name":"B站","ok":true,"via":"mirror","items":[{"title":"全面推行中小学教师交流轮岗","hot":7808000,"url":"https://www.baidu.com/s?wd=%E5%85%A8%E9%9D%A2%E6%8E%A8%E8%A1%8C%E4%B8%AD%E5%B0%8F%E5%AD%A6%E6%95%99%E5%B8%88%E4%BA%A4%E6%B5%81%E8%BD%AE%E5%B2%97&tn=15007414_23_dg"},{"title":"男子中千万大奖瞒妻12年 法院判了","hot":7714000,"url":"https://www.baidu.com/s?wd=%E7%94%B7%E5%AD%90%E4%B8%AD%E5%8D%83%E4%B8%87%E5%A4%A7%E5%A5%96%E7%9E%92%E5%A6%BB12%E5%B9%B4+%E6%B3%95%E9%99%A2%E5%88%A4%E4%BA%86&tn=15007414_23_dg"},{"title":"我国残疾人文化体育生活日益丰富","hot":7619000,"url":"https://www.baidu.com/s?wd=%E6%88%91%E5%9B%BD%E6%AE%8B%E7%96%BE%E4%BA%BA%E6%96%87%E5%8C%96%E4%BD%93%E8%82%B2%E7%94%9F%E6%B4%BB%E6%97%A5%E7%9B%8A%E4%B8%B0%E5%AF%8C&tn=15007414_23_dg"},{"title":"尼泊尔泥石流灾害失踪3915人全部遇难","hot":7521000,"url":"https://www.baidu.com/s?wd=%E5%B0%BC%E6%B3%8A%E5%B0%94%E6%B3%A5%E7%9F%B3%E6%B5%81%E7%81%BE%E5%AE%B3%E5%A4%B1%E8%B8%AA3915%E4%BA%BA%E5%85%A8%E9%83%A8%E9%81%87%E9%9A%BE&tn=15007414_23_dg"},{"title":"高铁买2元水需厚脸皮","hot":7428000,"url":"https://www.baidu.com/s?wd=%E9%AB%98%E9%93%81%E4%B9%B02%E5%85%83%E6%B0%B4%E9%9C%80%E5%8E%9A%E8%84%B8%E7%9A%AE&tn=15007414_23_dg"},{"title":"悉尼华人一家四口24小时内相继离世","hot":7332000,"url":"https://www.baidu.com/s?wd=%E6%82%89%E5%B0%BC%E5%8D%8E%E4%BA%BA%E4%B8%80%E5%AE%B6%E5%9B%9B%E5%8F%A324%E5%B0%8F%E6%97%B6%E5%86%85%E7%9B%B8%E7%BB%A7%E7%A6%BB%E4%B8%96&tn=15007414_23_dg"},{"title":"“鹅毛大雪”原来是真的","hot":7235000,"url":"https://www.baidu.com/s?wd=%E2%80%9C%E9%B9%85%E6%AF%9B%E5%A4%A7%E9%9B%AA%E2%80%9D%E5%8E%9F%E6%9D%A5%E6%98%AF%E7%9C%9F%E7%9A%84&tn=15007414_23_dg"},{"title":"谢娜全平台删除争议AI图","hot":7139000,"url":"https://www.baidu.com/s?wd=%E8%B0%A2%E5%A8%9C%E5%85%A8%E5%B9%B3%E5%8F%B0%E5%88%A0%E9%99%A4%E4%BA%89%E8%AE%AEAI%E5%9B%BE&tn=15007414_23_dg"},{"title":"厉娜口碑反转 品牌“画地为牢”","hot":7045000,"url":"https://www.baidu.com/s?wd=%E5%8E%89%E5%A8%9C%E5%8F%A3%E7%A2%91%E5%8F%8D%E8%BD%AC+%E5%93%81%E7%89%8C%E2%80%9C%E7%94%BB%E5%9C%B0%E4%B8%BA%E7%89%A2%E2%80%9D&tn=15007414_23_dg"},{"title":"2026尖叫之夜全阵容名单","hot":6950000,"url":"https://www.baidu.com/s?wd=2026%E5%B0%96%E5%8F%AB%E4%B9%8B%E5%A4%9C%E5%85%A8%E9%98%B5%E5%AE%B9%E5%90%8D%E5%8D%95&tn=15007414_23_dg"},{"title":"北京网络辟谣优秀作品：按键伤人","hot":6851000,"url":"https://www.baidu.com/s?wd=%E5%8C%97%E4%BA%AC%E7%BD%91%E7%BB%9C%E8%BE%9F%E8%B0%A3%E4%BC%98%E7%A7%80%E4%BD%9C%E5%93%81%EF%BC%9A%E6%8C%89%E9%94%AE%E4%BC%A4%E4%BA%BA&tn=15007414_23_dg"},{"title":"“请不要为我分配静音车厢”","hot":6756000,"url":"https://www.baidu.com/s?wd=%E2%80%9C%E8%AF%B7%E4%B8%8D%E8%A6%81%E4%B8%BA%E6%88%91%E5%88%86%E9%85%8D%E9%9D%99%E9%9F%B3%E8%BD%A6%E5%8E%A2%E2%80%9D&tn=15007414_23_dg"},{"title":"张雪峰公司现状曝光","hot":6662000,"url":"https://www.baidu.com/s?wd=%E5%BC%A0%E9%9B%AA%E5%B3%B0%E5%85%AC%E5%8F%B8%E7%8E%B0%E7%8A%B6%E6%9B%9D%E5%85%89&tn=15007414_23_dg"},{"title":"巩俐张艺谋被指忘了初心","hot":6567000,"url":"https://www.baidu.com/s?wd=%E5%B7%A9%E4%BF%90%E5%BC%A0%E8%89%BA%E8%B0%8B%E8%A2%AB%E6%8C%87%E5%BF%98%E4%BA%86%E5%88%9D%E5%BF%83&tn=15007414_23_dg"},{"title":"俄罗斯勇士飞行表演队用中文打招呼","hot":6472000,"url":"https://www.baidu.com/s?wd=%E4%BF%84%E7%BD%97%E6%96%AF%E5%8B%87%E5%A3%AB%E9%A3%9E%E8%A1%8C%E8%A1%A8%E6%BC%94%E9%98%9F%E7%94%A8%E4%B8%AD%E6%96%87%E6%89%93%E6%8B%9B%E5%91%BC&tn=15007414_23_dg"},{"title":"iPhone 20外观设计曝光 网友不买账","hot":6371000,"url":"https://www.baidu.com/s?wd=iPhone+20%E5%A4%96%E8%A7%82%E8%AE%BE%E8%AE%A1%E6%9B%9D%E5%85%89+%E7%BD%91%E5%8F%8B%E4%B8%8D%E4%B9%B0%E8%B4%A6&tn=15007414_23_dg"},{"title":"油价金价银价都涨了","hot":6275000,"url":"https://www.baidu.com/s?wd=%E6%B2%B9%E4%BB%B7%E9%87%91%E4%BB%B7%E9%93%B6%E4%BB%B7%E9%83%BD%E6%B6%A8%E4%BA%86&tn=15007414_23_dg"},{"title":"冷暖将大逆转","hot":6177000,"url":"https://www.baidu.com/s?wd=%E5%86%B7%E6%9A%96%E5%B0%86%E5%A4%A7%E9%80%86%E8%BD%AC&tn=15007414_23_dg"},{"title":"秦始皇陵有新发现","hot":6096000,"url":"https://www.baidu.com/s?wd=%E7%A7%A6%E5%A7%8B%E7%9A%87%E9%99%B5%E6%9C%89%E6%96%B0%E5%8F%91%E7%8E%B0&tn=15007414_23_dg"},{"title":"谢娜另一组图已标明AI生成","hot":6000000,"url":"https://www.baidu.com/s?wd=%E8%B0%A2%E5%A8%9C%E5%8F%A6%E4%B8%80%E7%BB%84%E5%9B%BE%E5%B7%B2%E6%A0%87%E6%98%8EAI%E7%94%9F%E6%88%90&tn=15007414_23_dg"},{"title":"金正恩访问天津 夜游海河","hot":5890000,"url":"https://www.baidu.com/s?wd=%E9%87%91%E6%AD%A3%E6%81%A9%E8%AE%BF%E9%97%AE%E5%A4%A9%E6%B4%A5+%E5%A4%9C%E6%B8%B8%E6%B5%B7%E6%B2%B3&tn=15007414_23_dg"},{"title":"这轮稳市行情与924有何不同","hot":5796000,"url":"https://www.baidu.com/s?wd=%E8%BF%99%E8%BD%AE%E7%A8%B3%E5%B8%82%E8%A1%8C%E6%83%85%E4%B8%8E924%E6%9C%89%E4%BD%95%E4%B8%8D%E5%90%8C&tn=15007414_23_dg"},{"title":"《五月天5525大电影》官宣定档跨年","hot":5697000,"url":"https://www.baidu.com/s?wd=%E3%80%8A%E4%BA%94%E6%9C%88%E5%A4%A95525%E5%A4%A7%E7%94%B5%E5%BD%B1%E3%80%8B%E5%AE%98%E5%AE%A3%E5%AE%9A%E6%A1%A3%E8%B7%A8%E5%B9%B4&tn=15007414_23_dg"},{"title":"猛升温后又狠降温","hot":5616000,"url":"https://www.baidu.com/s?wd=%E7%8C%9B%E5%8D%87%E6%B8%A9%E5%90%8E%E5%8F%88%E7%8B%A0%E9%99%8D%E6%B8%A9&tn=15007414_23_dg"},{"title":"王兴兴：人已经打不过机器人了","hot":5524000,"url":"https://www.baidu.com/s?wd=%E7%8E%8B%E5%85%B4%E5%85%B4%EF%BC%9A%E4%BA%BA%E5%B7%B2%E7%BB%8F%E6%89%93%E4%B8%8D%E8%BF%87%E6%9C%BA%E5%99%A8%E4%BA%BA%E4%BA%86&tn=15007414_23_dg"},{"title":"王一博新歌被指尺度大合理吗","hot":5311000,"url":"https://www.baidu.com/s?wd=%E7%8E%8B%E4%B8%80%E5%8D%9A%E6%96%B0%E6%AD%8C%E8%A2%AB%E6%8C%87%E5%B0%BA%E5%BA%A6%E5%A4%A7%E5%90%88%E7%90%86%E5%90%97&tn=15007414_23_dg"},{"title":"月起薪达1.8万元！这类人才急缺","hot":5217000,"url":"https://www.baidu.com/s?wd=%E6%9C%88%E8%B5%B7%E8%96%AA%E8%BE%BE1.8%E4%B8%87%E5%85%83%EF%BC%81%E8%BF%99%E7%B1%BB%E4%BA%BA%E6%89%8D%E6%80%A5%E7%BC%BA&tn=15007414_23_dg"},{"title":"深圳卫健委提醒减少接触购物小票","hot":5135000,"url":"https://www.baidu.com/s?wd=%E6%B7%B1%E5%9C%B3%E5%8D%AB%E5%81%A5%E5%A7%94%E6%8F%90%E9%86%92%E5%87%8F%E5%B0%91%E6%8E%A5%E8%A7%A6%E8%B4%AD%E7%89%A9%E5%B0%8F%E7%A5%A8&tn=15007414_23_dg"},{"title":"一代神车雷克萨斯都要落幕了吗","hot":5050000,"url":"https://www.baidu.com/s?wd=%E4%B8%80%E4%BB%A3%E7%A5%9E%E8%BD%A6%E9%9B%B7%E5%85%8B%E8%90%A8%E6%96%AF%E9%83%BD%E8%A6%81%E8%90%BD%E5%B9%95%E4%BA%86%E5%90%97&tn=15007414_23_dg"},{"title":"黄仁勋首次“过堂”的5个细节","hot":4937000,"url":"https://www.baidu.com/s?wd=%E9%BB%84%E4%BB%81%E5%8B%8B%E9%A6%96%E6%AC%A1%E2%80%9C%E8%BF%87%E5%A0%82%E2%80%9D%E7%9A%845%E4%B8%AA%E7%BB%86%E8%8A%82&tn=15007414_23_dg"},{"title":"沈晓明被查 湖南省委表态","hot":4861000,"url":"https://www.baidu.com/s?wd=%E6%B2%88%E6%99%93%E6%98%8E%E8%A2%AB%E6%9F%A5+%E6%B9%96%E5%8D%97%E7%9C%81%E5%A7%94%E8%A1%A8%E6%80%81&tn=15007414_23_dg"},{"title":"人形机器兵首次亮相","hot":4750000,"url":"https://www.baidu.com/s?wd=%E4%BA%BA%E5%BD%A2%E6%9C%BA%E5%99%A8%E5%85%B5%E9%A6%96%E6%AC%A1%E4%BA%AE%E7%9B%B8&tn=15007414_23_dg"},{"title":"混团世界杯：法国vs瑞典","hot":4661000,"url":"https://www.baidu.com/s?wd=%E6%B7%B7%E5%9B%A2%E4%B8%96%E7%95%8C%E6%9D%AF%EF%BC%9A%E6%B3%95%E5%9B%BDvs%E7%91%9E%E5%85%B8&tn=15007414_23_dg"},{"title":"花5年种出菊花丛被路人指像花圈","hot":4451000,"url":"https://www.baidu.com/s?wd=%E8%8A%B15%E5%B9%B4%E7%A7%8D%E5%87%BA%E8%8F%8A%E8%8A%B1%E4%B8%9B%E8%A2%AB%E8%B7%AF%E4%BA%BA%E6%8C%87%E5%83%8F%E8%8A%B1%E5%9C%88&tn=15007414_23_dg"},{"title":"上海市原副市长刘振元同志逝世","hot":4365000,"url":"https://www.baidu.com/s?wd=%E4%B8%8A%E6%B5%B7%E5%B8%82%E5%8E%9F%E5%89%AF%E5%B8%82%E9%95%BF%E5%88%98%E6%8C%AF%E5%85%83%E5%90%8C%E5%BF%97%E9%80%9D%E4%B8%96&tn=15007414_23_dg"},{"title":"过日子人把399元“北大lulu”买断货","hot":4255000,"url":"https://www.baidu.com/s?wd=%E8%BF%87%E6%97%A5%E5%AD%90%E4%BA%BA%E6%8A%8A399%E5%85%83%E2%80%9C%E5%8C%97%E5%A4%A7lulu%E2%80%9D%E4%B9%B0%E6%96%AD%E8%B4%A7&tn=15007414_23_dg"},{"title":"中国新款飞机亮相 美媒破防","hot":4165000,"url":"https://www.baidu.com/s?wd=%E4%B8%AD%E5%9B%BD%E6%96%B0%E6%AC%BE%E9%A3%9E%E6%9C%BA%E4%BA%AE%E7%9B%B8+%E7%BE%8E%E5%AA%92%E7%A0%B4%E9%98%B2&tn=15007414_23_dg"},{"title":"零下五度早教机构让婴儿做冷空气浴","hot":4064000,"url":"https://www.baidu.com/s?wd=%E9%9B%B6%E4%B8%8B%E4%BA%94%E5%BA%A6%E6%97%A9%E6%95%99%E6%9C%BA%E6%9E%84%E8%AE%A9%E5%A9%B4%E5%84%BF%E5%81%9A%E5%86%B7%E7%A9%BA%E6%B0%94%E6%B5%B4&tn=15007414_23_dg"},{"title":"下周迎来大降温","hot":3992000,"url":"https://www.baidu.com/s?wd=%E4%B8%8B%E5%91%A8%E8%BF%8E%E6%9D%A5%E5%A4%A7%E9%99%8D%E6%B8%A9&tn=15007414_23_dg"},{"title":"俩儿子拒绝支付母亲赡养费 法院判了","hot":3893000,"url":"https://www.baidu.com/s?wd=%E4%BF%A9%E5%84%BF%E5%AD%90%E6%8B%92%E7%BB%9D%E6%94%AF%E4%BB%98%E6%AF%8D%E4%BA%B2%E8%B5%A1%E5%85%BB%E8%B4%B9+%E6%B3%95%E9%99%A2%E5%88%A4%E4%BA%86&tn=15007414_23_dg"}]},"36kr":{"name":"36氪","ok":true,"via":"direct","items":[{"title":"首位破解iPhone的那个黑客：梁文锋这样的人，会是这个时代的英雄","hot":27696,"url":"https://36kr.com/p/4094580094468614"},{"title":"8点1氪丨可口可乐发文悼念巴菲特，股神曾自曝每天喝5听可乐；2027年电脑数码国补将取消？多平台客服回应；字节剪映系换帅：支颖任负责人","hot":22630,"url":"https://36kr.com/p/4095726358807297"},{"title":"张楠退场，字节“换血”抗焦虑","hot":15276,"url":"https://36kr.com/p/4094560308740871"},{"title":"踩缝纫机，过日子年轻人有了新欢","hot":14175,"url":"https://36kr.com/p/4094533414208004"},{"title":"短剧八项新规落地，最爱拍“重生”的短剧，这次真要重生了？","hot":11888,"url":"https://36kr.com/p/4095021997196040"},{"title":"马斯克又拆汽车祖传配置：彻底取消液压系统","hot":10841,"url":"https://36kr.com/p/4094606249099780"},{"title":"2027 IEEE Fellow放榜：华人占比41%创历史新高","hot":9694,"url":"https://36kr.com/p/4095029167047170"},{"title":"AI短剧出海，巴西人先“上头了”","hot":8870,"url":"https://36kr.com/p/4095029144453893"},{"title":"299美元，Meta发布Muse Charm：这小玩意是AI硬件的第二条命？","hot":7946,"url":"https://36kr.com/p/4095215006750341"},{"title":"把全人类做成卡牌，AI抽卡游戏爆火，脑洞全面起飞了？","hot":7738,"url":"https://36kr.com/p/4095140744042118"},{"title":"“初级工程师才是现在最惨的！” 98% 代码已由 AI 代写，Simon Willison 挑明残酷真相：程序员在新时代更累了，数学界更惨","hot":7738,"url":"https://36kr.com/p/4094454943580681"},{"title":"巴菲特最赚钱的12笔投资：单笔净赚1万亿","hot":7122,"url":"https://36kr.com/p/4094561529987584"},{"title":"巴菲特走了，从硅谷到华尔街，都想跟他说声谢谢","hot":6976,"url":"https://36kr.com/p/4094740587758341"},{"title":"为什么越来越多的年轻人开始“备战奥运”？","hot":6829,"url":"https://36kr.com/p/4094757108154887"},{"title":"「NOWWA挪瓦咖啡」完成近亿元新一轮融资，现磨咖啡卖到3.9元｜独家","hot":6714,"url":"https://36kr.com/p/4094970390545160"},{"title":"千问办公，超过WorkBuddy了？","hot":6675,"url":"https://36kr.com/p/4095809976910600"},{"title":"A社员工脱粉回踩：不再相信Anthropic能让世界更美好","hot":6637,"url":"https://36kr.com/p/4095776260456969"},{"title":"AI办公下半场无人领跑","hot":6082,"url":"https://36kr.com/p/4094808446343042"},{"title":"沉寂两年后再发新品，字节PICO等来“第二春”","hot":6036,"url":"https://36kr.com/p/4095251622757128"},{"title":"那个狂了一辈子的美国天才黑客，向AI认输后，转头把梁文锋夸上了天","hot":5875,"url":"https://36kr.com/p/4094943708922624"},{"title":"亚马逊憋了四个月，突然放大招","hot":5413,"url":"https://36kr.com/p/4094697333282692"},{"title":"大厂狂卷AI办公，基模公司闷声数钱","hot":5282,"url":"https://36kr.com/p/4094999607362054"},{"title":"刚刚，马斯克AI拿“FSD”直播打《暗黑4》，自动驾驶变自动代打","hot":5105,"url":"https://36kr.com/p/4094737098293766"},{"title":"从一只「肥啾」看海昌：需求转译力与供给确定性","hot":4927,"url":"https://36kr.com/p/4094949824528897"},{"title":"中国新能源车企，正在分成两种公司","hot":4835,"url":"https://36kr.com/p/4094451944757129"},{"title":"AI PC曾经超前？未来恐怕也没它的位置","hot":4743,"url":"https://36kr.com/p/4094990915928578"},{"title":"“逐行手搓代码的时代已经过去！”微软高管：学习编程语法可能不再那么重要","hot":4735,"url":"https://36kr.com/p/4095029450293763"},{"title":"AI“魔法对轰”下，越来越难毕业的大学生","hot":4635,"url":"https://36kr.com/p/4094958979924487"},{"title":"研究者离职后公开信爆火：Anthropic又当又立，并不能让世界变得更好","hot":4481,"url":"https://36kr.com/p/4094865205461510"},{"title":"听证会后，黄仁勋5分钟公开演讲：“英伟达生在硅谷，是时候走出去了”","hot":4419,"url":"https://36kr.com/p/4095718367331078"},{"title":"车企现金流被“频繁上新”掏空 借新规落地暂缓新车投放节奏","hot":4412,"url":"https://36kr.com/p/4095029212693254"},{"title":"空间智能-让机器人看懂物理世界 | 36氪 2026WISE商业之王大会","hot":4396,"url":"https://36kr.com/p/4094578154341125"},{"title":"IPO暴富之后，ANT员工居然不花钱？","hot":4165,"url":"https://36kr.com/p/4094983536793472"},{"title":"AI改写数学史，Claude再破世纪难题，证伪不变子空间问题","hot":4142,"url":"https://36kr.com/p/4095684059431424"},{"title":"用友与金蝶：传统SaaS龙头的AI转型进度到哪了？","hot":4034,"url":"https://36kr.com/p/4094520189998720"},{"title":"Jeff Dean创业种子轮被塞80亿，Hinton李飞飞LeCun都投了","hot":4003,"url":"https://36kr.com/p/4095775805817350"},{"title":"刚刚，Claude 又解决了一个世纪数学难题，发现希尔伯特空间不变子空间问题反例","hot":3919,"url":"https://36kr.com/p/4095633587290886"},{"title":"阿里把AI做成了美少女？这里面其实有大学问","hot":3903,"url":"https://36kr.com/p/4094990953005572"},{"title":"19.9元一斤的大桶白酒月销10万单，这就是中老年版的“喝大水”？","hot":3903,"url":"https://36kr.com/p/4094958911750664"},{"title":"“重生”的雅鹿羽绒服，正在猛攻小县城","hot":3888,"url":"https://36kr.com/p/4094765992346116"}]},"sspai":{"name":"少数派","ok":true,"via":"rss","items":[{"title":"派早报：PICO 发布旗舰 MR 头显 Space Pro、富士推出 X-T6 相机等","hot":0,"url":"https://sspai.com/post/119930"},{"title":"一日一技｜在 Windows 11 上手动启用新版搜索和运行对话框","hot":0,"url":"https://sspai.com/post/119918"},{"title":"入门到精通：从今天开始成为感冒专家","hot":0,"url":"https://sspai.com/post/84574"},{"title":"久违的金属机身，重回 6 英寸的便携感受：Kindle 2026 体验","hot":0,"url":"https://sspai.com/post/119867"},{"title":"派早报：影石发布 Ace Pro 3、Google 调整 Antigravity 用户条款等","hot":0,"url":"https://sspai.com/post/119902"},{"title":"社区速递 168｜PITAKA 手机壳、苹果年度打分与双十一退烧","hot":0,"url":"https://sspai.com/post/119862"},{"title":"往返日本数次，这是我的东京购物地图","hot":0,"url":"https://sspai.com/post/119848"},{"title":"怀旧手记｜联想天玑 1000：一台试图「与世界同步」的国产 PDA","hot":0,"url":"https://sspai.com/post/119006"},{"title":"派评 | 近期值得关注的 App","hot":0,"url":"https://sspai.com/post/119811"},{"title":"秋冬的甜与糯：南瓜和栗子的 13 道食谱","hot":0,"url":"https://sspai.com/prime/story/pumpkin-chestnut-recipes-for-cold-days"}]},"weibo":{"name":"微博","ok":true,"via":"mirror","items":[{"title":"男子买彩票中千万大奖瞒妻子12年","hot":1933491,"url":"https://s.weibo.com/weibo?q=%E7%94%B7%E5%AD%90%E4%B9%B0%E5%BD%A9%E7%A5%A8%E4%B8%AD%E5%8D%83%E4%B8%87%E5%A4%A7%E5%A5%96%E7%9E%92%E5%A6%BB%E5%AD%9012%E5%B9%B4"},{"title":"iOS输入法 文字恐怖谷","hot":923669,"url":"https://s.weibo.com/weibo?q=iOS%E8%BE%93%E5%85%A5%E6%B3%95+%E6%96%87%E5%AD%97%E6%81%90%E6%80%96%E8%B0%B7"},{"title":"我国成功发射空间试验器组合体","hot":731133,"url":"https://s.weibo.com/weibo?q=%E6%88%91%E5%9B%BD%E6%88%90%E5%8A%9F%E5%8F%91%E5%B0%84%E7%A9%BA%E9%97%B4%E8%AF%95%E9%AA%8C%E5%99%A8%E7%BB%84%E5%90%88%E4%BD%93"},{"title":"曝王子璇写序和三万块隔了一年","hot":729790,"url":"https://s.weibo.com/weibo?q=%E6%9B%9D%E7%8E%8B%E5%AD%90%E7%92%87%E5%86%99%E5%BA%8F%E5%92%8C%E4%B8%89%E4%B8%87%E5%9D%97%E9%9A%94%E4%BA%86%E4%B8%80%E5%B9%B4"},{"title":"尼泊尔泥石流3915人遇难","hot":726870,"url":"https://s.weibo.com/weibo?q=%E5%B0%BC%E6%B3%8A%E5%B0%94%E6%B3%A5%E7%9F%B3%E6%B5%813915%E4%BA%BA%E9%81%87%E9%9A%BE"},{"title":"小伙给女友送排骨花6万配送费","hot":632894,"url":"https://s.weibo.com/weibo?q=%E5%B0%8F%E4%BC%99%E7%BB%99%E5%A5%B3%E5%8F%8B%E9%80%81%E6%8E%92%E9%AA%A8%E8%8A%B16%E4%B8%87%E9%85%8D%E9%80%81%E8%B4%B9"},{"title":"许飞厉娜告密门时间线","hot":373694,"url":"https://s.weibo.com/weibo?q=%E8%AE%B8%E9%A3%9E%E5%8E%89%E5%A8%9C%E5%91%8A%E5%AF%86%E9%97%A8%E6%97%B6%E9%97%B4%E7%BA%BF"},{"title":"中国篮球协会声明","hot":340687,"url":"https://s.weibo.com/weibo?q=%E4%B8%AD%E5%9B%BD%E7%AF%AE%E7%90%83%E5%8D%8F%E4%BC%9A%E5%A3%B0%E6%98%8E"},{"title":"黄仁勋拿辞职开玩笑","hot":311750,"url":"https://s.weibo.com/weibo?q=%E9%BB%84%E4%BB%81%E5%8B%8B%E6%8B%BF%E8%BE%9E%E8%81%8C%E5%BC%80%E7%8E%A9%E7%AC%91"},{"title":"一句前夫哥玩笑被罚500","hot":308822,"url":"https://s.weibo.com/weibo?q=%E4%B8%80%E5%8F%A5%E5%89%8D%E5%A4%AB%E5%93%A5%E7%8E%A9%E7%AC%91%E8%A2%AB%E7%BD%9A500"},{"title":"谢娜全平台删除争议AI图","hot":306334,"url":"https://s.weibo.com/weibo?q=%E8%B0%A2%E5%A8%9C%E5%85%A8%E5%B9%B3%E5%8F%B0%E5%88%A0%E9%99%A4%E4%BA%89%E8%AE%AEAI%E5%9B%BE"},{"title":"伊能静说东北人是真疼孩子","hot":304452,"url":"https://s.weibo.com/weibo?q=%E4%BC%8A%E8%83%BD%E9%9D%99%E8%AF%B4%E4%B8%9C%E5%8C%97%E4%BA%BA%E6%98%AF%E7%9C%9F%E7%96%BC%E5%AD%A9%E5%AD%90"},{"title":"王力宏李靓蕾五年生了三个孩子","hot":303275,"url":"https://s.weibo.com/weibo?q=%E7%8E%8B%E5%8A%9B%E5%AE%8F%E6%9D%8E%E9%9D%93%E8%95%BE%E4%BA%94%E5%B9%B4%E7%94%9F%E4%BA%86%E4%B8%89%E4%B8%AA%E5%AD%A9%E5%AD%90"},{"title":"王安宇影视剧综艺双宣","hot":300476,"url":"https://s.weibo.com/weibo?q=%E7%8E%8B%E5%AE%89%E5%AE%87%E5%BD%B1%E8%A7%86%E5%89%A7%E7%BB%BC%E8%89%BA%E5%8F%8C%E5%AE%A3"},{"title":"建议不要一直穿同一双鞋","hot":298309,"url":"https://s.weibo.com/weibo?q=%E5%BB%BA%E8%AE%AE%E4%B8%8D%E8%A6%81%E4%B8%80%E7%9B%B4%E7%A9%BF%E5%90%8C%E4%B8%80%E5%8F%8C%E9%9E%8B"},{"title":"谢娜AI图当事博主回应","hot":295769,"url":"https://s.weibo.com/weibo?q=%E8%B0%A2%E5%A8%9CAI%E5%9B%BE%E5%BD%93%E4%BA%8B%E5%8D%9A%E4%B8%BB%E5%9B%9E%E5%BA%94"},{"title":"郑渊洁视频证许飞分文未取","hot":295305,"url":"https://s.weibo.com/weibo?q=%E9%83%91%E6%B8%8A%E6%B4%81%E8%A7%86%E9%A2%91%E8%AF%81%E8%AE%B8%E9%A3%9E%E5%88%86%E6%96%87%E6%9C%AA%E5%8F%96"},{"title":"五月天大电影","hot":206406,"url":"https://s.weibo.com/weibo?q=%E4%BA%94%E6%9C%88%E5%A4%A9%E5%A4%A7%E7%94%B5%E5%BD%B1"},{"title":"DeepSeek交出国产芯片最需要的命脉","hot":205313,"url":"https://s.weibo.com/weibo?q=DeepSeek%E4%BA%A4%E5%87%BA%E5%9B%BD%E4%BA%A7%E8%8A%AF%E7%89%87%E6%9C%80%E9%9C%80%E8%A6%81%E7%9A%84%E5%91%BD%E8%84%89"},{"title":"山西管牛奶叫法把东北人整不会了","hot":204670,"url":"https://s.weibo.com/weibo?q=%E5%B1%B1%E8%A5%BF%E7%AE%A1%E7%89%9B%E5%A5%B6%E5%8F%AB%E6%B3%95%E6%8A%8A%E4%B8%9C%E5%8C%97%E4%BA%BA%E6%95%B4%E4%B8%8D%E4%BC%9A%E4%BA%86"},{"title":"于正晒白鹿朝玉阶定妆照","hot":204060,"url":"https://s.weibo.com/weibo?q=%E4%BA%8E%E6%AD%A3%E6%99%92%E7%99%BD%E9%B9%BF%E6%9C%9D%E7%8E%89%E9%98%B6%E5%AE%9A%E5%A6%86%E7%85%A7"},{"title":"胡先煦王安宇观众不代表","hot":202864,"url":"https://s.weibo.com/weibo?q=%E8%83%A1%E5%85%88%E7%85%A6%E7%8E%8B%E5%AE%89%E5%AE%87%E8%A7%82%E4%BC%97%E4%B8%8D%E4%BB%A3%E8%A1%A8"},{"title":"iPhone20外观设计爆料","hot":202231,"url":"https://s.weibo.com/weibo?q=iPhone20%E5%A4%96%E8%A7%82%E8%AE%BE%E8%AE%A1%E7%88%86%E6%96%99"},{"title":"郭晶晶晚宴名牌写霍郭晶晶","hot":201501,"url":"https://s.weibo.com/weibo?q=%E9%83%AD%E6%99%B6%E6%99%B6%E6%99%9A%E5%AE%B4%E5%90%8D%E7%89%8C%E5%86%99%E9%9C%8D%E9%83%AD%E6%99%B6%E6%99%B6"},{"title":"Suk说早上6点都有人来接机了","hot":200280,"url":"https://s.weibo.com/weibo?q=Suk%E8%AF%B4%E6%97%A9%E4%B8%8A6%E7%82%B9%E9%83%BD%E6%9C%89%E4%BA%BA%E6%9D%A5%E6%8E%A5%E6%9C%BA%E4%BA%86"},{"title":"巴菲特最后一课","hot":199545,"url":"https://s.weibo.com/weibo?q=%E5%B7%B4%E8%8F%B2%E7%89%B9%E6%9C%80%E5%90%8E%E4%B8%80%E8%AF%BE"},{"title":"医生回应李一桐想去掉口角囊袋","hot":199222,"url":"https://s.weibo.com/weibo?q=%E5%8C%BB%E7%94%9F%E5%9B%9E%E5%BA%94%E6%9D%8E%E4%B8%80%E6%A1%90%E6%83%B3%E5%8E%BB%E6%8E%89%E5%8F%A3%E8%A7%92%E5%9B%8A%E8%A2%8B"},{"title":"朝中社发布金正恩夜游海河现场画面","hot":198566,"url":"https://s.weibo.com/weibo?q=%E6%9C%9D%E4%B8%AD%E7%A4%BE%E5%8F%91%E5%B8%83%E9%87%91%E6%AD%A3%E6%81%A9%E5%A4%9C%E6%B8%B8%E6%B5%B7%E6%B2%B3%E7%8E%B0%E5%9C%BA%E7%94%BB%E9%9D%A2"},{"title":"残阵76人打花掘金","hot":198446,"url":"https://s.weibo.com/weibo?q=%E6%AE%8B%E9%98%B576%E4%BA%BA%E6%89%93%E8%8A%B1%E6%8E%98%E9%87%91"},{"title":"老外吃回锅肉后人生都不一样了","hot":197436,"url":"https://s.weibo.com/weibo?q=%E8%80%81%E5%A4%96%E5%90%83%E5%9B%9E%E9%94%85%E8%82%89%E5%90%8E%E4%BA%BA%E7%94%9F%E9%83%BD%E4%B8%8D%E4%B8%80%E6%A0%B7%E4%BA%86"},{"title":"赵丽颖新刊开售反响","hot":197119,"url":"https://s.weibo.com/weibo?q=%E8%B5%B5%E4%B8%BD%E9%A2%96%E6%96%B0%E5%88%8A%E5%BC%80%E5%94%AE%E5%8F%8D%E5%93%8D"},{"title":"suk是不是在高级串","hot":179147,"url":"https://s.weibo.com/weibo?q=suk%E6%98%AF%E4%B8%8D%E6%98%AF%E5%9C%A8%E9%AB%98%E7%BA%A7%E4%B8%B2"},{"title":"李一桐口角囊袋引讨论","hot":155722,"url":"https://s.weibo.com/weibo?q=%E6%9D%8E%E4%B8%80%E6%A1%90%E5%8F%A3%E8%A7%92%E5%9B%8A%E8%A2%8B%E5%BC%95%E8%AE%A8%E8%AE%BA"},{"title":"后会友期","hot":154838,"url":"https://s.weibo.com/weibo?q=%E5%90%8E%E4%BC%9A%E5%8F%8B%E6%9C%9F"},{"title":"任正非 华为","hot":151785,"url":"https://s.weibo.com/weibo?q=%E4%BB%BB%E6%AD%A3%E9%9D%9E+%E5%8D%8E%E4%B8%BA"},{"title":"1米9艺考生考完24小时吃了6顿","hot":142338,"url":"https://s.weibo.com/weibo?q=1%E7%B1%B39%E8%89%BA%E8%80%83%E7%94%9F%E8%80%83%E5%AE%8C24%E5%B0%8F%E6%97%B6%E5%90%83%E4%BA%866%E9%A1%BF"},{"title":"其实厉娜被雪藏是08年的事","hot":142170,"url":"https://s.weibo.com/weibo?q=%E5%85%B6%E5%AE%9E%E5%8E%89%E5%A8%9C%E8%A2%AB%E9%9B%AA%E8%97%8F%E6%98%AF08%E5%B9%B4%E7%9A%84%E4%BA%8B"},{"title":"B费 曼联","hot":140786,"url":"https://s.weibo.com/weibo?q=B%E8%B4%B9+%E6%9B%BC%E8%81%94"},{"title":"刘冲优衣库叠穿被嘲像行李超重","hot":136217,"url":"https://s.weibo.com/weibo?q=%E5%88%98%E5%86%B2%E4%BC%98%E8%A1%A3%E5%BA%93%E5%8F%A0%E7%A9%BF%E8%A2%AB%E5%98%B2%E5%83%8F%E8%A1%8C%E6%9D%8E%E8%B6%85%E9%87%8D"},{"title":"LPL老牌AD复出救火BLG选谁","hot":135357,"url":"https://s.weibo.com/weibo?q=LPL%E8%80%81%E7%89%8CAD%E5%A4%8D%E5%87%BA%E6%95%91%E7%81%ABBLG%E9%80%89%E8%B0%81"}]},"baidu":{"name":"百度","ok":true,"via":"direct","items":[{"title":"全面推行中小学教师交流轮岗","hot":7807848,"url":"https://www.baidu.com/s?wd=%E5%85%A8%E9%9D%A2%E6%8E%A8%E8%A1%8C%E4%B8%AD%E5%B0%8F%E5%AD%A6%E6%95%99%E5%B8%88%E4%BA%A4%E6%B5%81%E8%BD%AE%E5%B2%97&sa=fyb_news&rsv_dl=fyb_news"},{"title":"男子中千万大奖瞒妻12年 法院判了","hot":7713591,"url":"https://www.baidu.com/s?wd=%E7%94%B7%E5%AD%90%E4%B8%AD%E5%8D%83%E4%B8%87%E5%A4%A7%E5%A5%96%E7%9E%92%E5%A6%BB12%E5%B9%B4+%E6%B3%95%E9%99%A2%E5%88%A4%E4%BA%86&sa=fyb_news&rsv_dl=fyb_news"},{"title":"我国残疾人文化体育生活日益丰富","hot":7619439,"url":"https://www.baidu.com/s?wd=%E6%88%91%E5%9B%BD%E6%AE%8B%E7%96%BE%E4%BA%BA%E6%96%87%E5%8C%96%E4%BD%93%E8%82%B2%E7%94%9F%E6%B4%BB%E6%97%A5%E7%9B%8A%E4%B8%B0%E5%AF%8C&sa=fyb_news&rsv_dl=fyb_news"},{"title":"尼泊尔泥石流灾害失踪3915人全部遇难","hot":7521150,"url":"https://www.baidu.com/s?wd=%E5%B0%BC%E6%B3%8A%E5%B0%94%E6%B3%A5%E7%9F%B3%E6%B5%81%E7%81%BE%E5%AE%B3%E5%A4%B1%E8%B8%AA3915%E4%BA%BA%E5%85%A8%E9%83%A8%E9%81%87%E9%9A%BE&sa=fyb_news&rsv_dl=fyb_news"},{"title":"高铁买2元水需厚脸皮","hot":7428128,"url":"https://www.baidu.com/s?wd=%E9%AB%98%E9%93%81%E4%B9%B02%E5%85%83%E6%B0%B4%E9%9C%80%E5%8E%9A%E8%84%B8%E7%9A%AE&sa=fyb_news&rsv_dl=fyb_news"},{"title":"悉尼华人一家四口24小时内相继离世","hot":7332023,"url":"https://www.baidu.com/s?wd=%E6%82%89%E5%B0%BC%E5%8D%8E%E4%BA%BA%E4%B8%80%E5%AE%B6%E5%9B%9B%E5%8F%A324%E5%B0%8F%E6%97%B6%E5%86%85%E7%9B%B8%E7%BB%A7%E7%A6%BB%E4%B8%96&sa=fyb_news&rsv_dl=fyb_news"},{"title":"“鹅毛大雪”原来是真的","hot":7235355,"url":"https://www.baidu.com/s?wd=%E2%80%9C%E9%B9%85%E6%AF%9B%E5%A4%A7%E9%9B%AA%E2%80%9D%E5%8E%9F%E6%9D%A5%E6%98%AF%E7%9C%9F%E7%9A%84&sa=fyb_news&rsv_dl=fyb_news"},{"title":"谢娜全平台删除争议AI图","hot":7138673,"url":"https://www.baidu.com/s?wd=%E8%B0%A2%E5%A8%9C%E5%85%A8%E5%B9%B3%E5%8F%B0%E5%88%A0%E9%99%A4%E4%BA%89%E8%AE%AEAI%E5%9B%BE&sa=fyb_news&rsv_dl=fyb_news"},{"title":"厉娜口碑反转 品牌“画地为牢”","hot":7045072,"url":"https://www.baidu.com/s?wd=%E5%8E%89%E5%A8%9C%E5%8F%A3%E7%A2%91%E5%8F%8D%E8%BD%AC+%E5%93%81%E7%89%8C%E2%80%9C%E7%94%BB%E5%9C%B0%E4%B8%BA%E7%89%A2%E2%80%9D&sa=fyb_news&rsv_dl=fyb_news"},{"title":"2026尖叫之夜全阵容名单","hot":6949657,"url":"https://www.baidu.com/s?wd=2026%E5%B0%96%E5%8F%AB%E4%B9%8B%E5%A4%9C%E5%85%A8%E9%98%B5%E5%AE%B9%E5%90%8D%E5%8D%95&sa=fyb_news&rsv_dl=fyb_news"},{"title":"北京网络辟谣优秀作品：按键伤人","hot":6850701,"url":"https://www.baidu.com/s?wd=%E5%8C%97%E4%BA%AC%E7%BD%91%E7%BB%9C%E8%BE%9F%E8%B0%A3%E4%BC%98%E7%A7%80%E4%BD%9C%E5%93%81%EF%BC%9A%E6%8C%89%E9%94%AE%E4%BC%A4%E4%BA%BA&sa=fyb_news&rsv_dl=fyb_news"},{"title":"“请不要为我分配静音车厢”","hot":6755643,"url":"https://www.baidu.com/s?wd=%E2%80%9C%E8%AF%B7%E4%B8%8D%E8%A6%81%E4%B8%BA%E6%88%91%E5%88%86%E9%85%8D%E9%9D%99%E9%9F%B3%E8%BD%A6%E5%8E%A2%E2%80%9D&sa=fyb_news&rsv_dl=fyb_news"},{"title":"张雪峰公司现状曝光","hot":6662154,"url":"https://www.baidu.com/s?wd=%E5%BC%A0%E9%9B%AA%E5%B3%B0%E5%85%AC%E5%8F%B8%E7%8E%B0%E7%8A%B6%E6%9B%9D%E5%85%89&sa=fyb_news&rsv_dl=fyb_news"},{"title":"巩俐张艺谋被指忘了初心","hot":6566798,"url":"https://www.baidu.com/s?wd=%E5%B7%A9%E4%BF%90%E5%BC%A0%E8%89%BA%E8%B0%8B%E8%A2%AB%E6%8C%87%E5%BF%98%E4%BA%86%E5%88%9D%E5%BF%83&sa=fyb_news&rsv_dl=fyb_news"},{"title":"俄罗斯勇士飞行表演队用中文打招呼","hot":6471998,"url":"https://www.baidu.com/s?wd=%E4%BF%84%E7%BD%97%E6%96%AF%E5%8B%87%E5%A3%AB%E9%A3%9E%E8%A1%8C%E8%A1%A8%E6%BC%94%E9%98%9F%E7%94%A8%E4%B8%AD%E6%96%87%E6%89%93%E6%8B%9B%E5%91%BC&sa=fyb_news&rsv_dl=fyb_news"},{"title":"iPhone 20外观设计曝光 网友不买账","hot":6371387,"url":"https://www.baidu.com/s?wd=iPhone+20%E5%A4%96%E8%A7%82%E8%AE%BE%E8%AE%A1%E6%9B%9D%E5%85%89+%E7%BD%91%E5%8F%8B%E4%B8%8D%E4%B9%B0%E8%B4%A6&sa=fyb_news&rsv_dl=fyb_news"},{"title":"油价金价银价都涨了","hot":6274792,"url":"https://www.baidu.com/s?wd=%E6%B2%B9%E4%BB%B7%E9%87%91%E4%BB%B7%E9%93%B6%E4%BB%B7%E9%83%BD%E6%B6%A8%E4%BA%86&sa=fyb_news&rsv_dl=fyb_news"},{"title":"冷暖将大逆转","hot":6176933,"url":"https://www.baidu.com/s?wd=%E5%86%B7%E6%9A%96%E5%B0%86%E5%A4%A7%E9%80%86%E8%BD%AC&sa=fyb_news&rsv_dl=fyb_news"},{"title":"秦始皇陵有新发现","hot":6096175,"url":"https://www.baidu.com/s?wd=%E7%A7%A6%E5%A7%8B%E7%9A%87%E9%99%B5%E6%9C%89%E6%96%B0%E5%8F%91%E7%8E%B0&sa=fyb_news&rsv_dl=fyb_news"},{"title":"谢娜另一组图已标明AI生成","hot":6000073,"url":"https://www.baidu.com/s?wd=%E8%B0%A2%E5%A8%9C%E5%8F%A6%E4%B8%80%E7%BB%84%E5%9B%BE%E5%B7%B2%E6%A0%87%E6%98%8EAI%E7%94%9F%E6%88%90&sa=fyb_news&rsv_dl=fyb_news"},{"title":"金正恩访问天津 夜游海河","hot":5890161,"url":"https://www.baidu.com/s?wd=%E9%87%91%E6%AD%A3%E6%81%A9%E8%AE%BF%E9%97%AE%E5%A4%A9%E6%B4%A5+%E5%A4%9C%E6%B8%B8%E6%B5%B7%E6%B2%B3&sa=fyb_news&rsv_dl=fyb_news"},{"title":"这轮稳市行情与924有何不同","hot":5795984,"url":"https://www.baidu.com/s?wd=%E8%BF%99%E8%BD%AE%E7%A8%B3%E5%B8%82%E8%A1%8C%E6%83%85%E4%B8%8E924%E6%9C%89%E4%BD%95%E4%B8%8D%E5%90%8C&sa=fyb_news&rsv_dl=fyb_news"},{"title":"《五月天5525大电影》官宣定档跨年","hot":5697377,"url":"https://www.baidu.com/s?wd=%E3%80%8A%E4%BA%94%E6%9C%88%E5%A4%A95525%E5%A4%A7%E7%94%B5%E5%BD%B1%E3%80%8B%E5%AE%98%E5%AE%A3%E5%AE%9A%E6%A1%A3%E8%B7%A8%E5%B9%B4&sa=fyb_news&rsv_dl=fyb_news"},{"title":"猛升温后又狠降温","hot":5616252,"url":"https://www.baidu.com/s?wd=%E7%8C%9B%E5%8D%87%E6%B8%A9%E5%90%8E%E5%8F%88%E7%8B%A0%E9%99%8D%E6%B8%A9&sa=fyb_news&rsv_dl=fyb_news"},{"title":"王兴兴：人已经打不过机器人了","hot":5523763,"url":"https://www.baidu.com/s?wd=%E7%8E%8B%E5%85%B4%E5%85%B4%EF%BC%9A%E4%BA%BA%E5%B7%B2%E7%BB%8F%E6%89%93%E4%B8%8D%E8%BF%87%E6%9C%BA%E5%99%A8%E4%BA%BA%E4%BA%86&sa=fyb_news&rsv_dl=fyb_news"},{"title":"王一博新歌被指尺度大合理吗","hot":5310614,"url":"https://www.baidu.com/s?wd=%E7%8E%8B%E4%B8%80%E5%8D%9A%E6%96%B0%E6%AD%8C%E8%A2%AB%E6%8C%87%E5%B0%BA%E5%BA%A6%E5%A4%A7%E5%90%88%E7%90%86%E5%90%97&sa=fyb_news&rsv_dl=fyb_news"},{"title":"月起薪达1.8万元！这类人才急缺","hot":5217080,"url":"https://www.baidu.com/s?wd=%E6%9C%88%E8%B5%B7%E8%96%AA%E8%BE%BE1.8%E4%B8%87%E5%85%83%EF%BC%81%E8%BF%99%E7%B1%BB%E4%BA%BA%E6%89%8D%E6%80%A5%E7%BC%BA&sa=fyb_news&rsv_dl=fyb_news"},{"title":"深圳卫健委提醒减少接触购物小票","hot":5135062,"url":"https://www.baidu.com/s?wd=%E6%B7%B1%E5%9C%B3%E5%8D%AB%E5%81%A5%E5%A7%94%E6%8F%90%E9%86%92%E5%87%8F%E5%B0%91%E6%8E%A5%E8%A7%A6%E8%B4%AD%E7%89%A9%E5%B0%8F%E7%A5%A8&sa=fyb_news&rsv_dl=fyb_news"},{"title":"一代神车雷克萨斯都要落幕了吗","hot":5050463,"url":"https://www.baidu.com/s?wd=%E4%B8%80%E4%BB%A3%E7%A5%9E%E8%BD%A6%E9%9B%B7%E5%85%8B%E8%90%A8%E6%96%AF%E9%83%BD%E8%A6%81%E8%90%BD%E5%B9%95%E4%BA%86%E5%90%97&sa=fyb_news&rsv_dl=fyb_news"},{"title":"黄仁勋首次“过堂”的5个细节","hot":4936742,"url":"https://www.baidu.com/s?wd=%E9%BB%84%E4%BB%81%E5%8B%8B%E9%A6%96%E6%AC%A1%E2%80%9C%E8%BF%87%E5%A0%82%E2%80%9D%E7%9A%845%E4%B8%AA%E7%BB%86%E8%8A%82&sa=fyb_news&rsv_dl=fyb_news"},{"title":"沈晓明被查 湖南省委表态","hot":4861086,"url":"https://www.baidu.com/s?wd=%E6%B2%88%E6%99%93%E6%98%8E%E8%A2%AB%E6%9F%A5+%E6%B9%96%E5%8D%97%E7%9C%81%E5%A7%94%E8%A1%A8%E6%80%81&sa=fyb_news&rsv_dl=fyb_news"},{"title":"人形机器兵首次亮相","hot":4750052,"url":"https://www.baidu.com/s?wd=%E4%BA%BA%E5%BD%A2%E6%9C%BA%E5%99%A8%E5%85%B5%E9%A6%96%E6%AC%A1%E4%BA%AE%E7%9B%B8&sa=fyb_news&rsv_dl=fyb_news"},{"title":"混团世界杯：法国vs瑞典","hot":4660785,"url":"https://www.baidu.com/s?wd=%E6%B7%B7%E5%9B%A2%E4%B8%96%E7%95%8C%E6%9D%AF%EF%BC%9A%E6%B3%95%E5%9B%BDvs%E7%91%9E%E5%85%B8&sa=fyb_news&rsv_dl=fyb_news"},{"title":"花5年种出菊花丛被路人指像花圈","hot":4451386,"url":"https://www.baidu.com/s?wd=%E8%8A%B15%E5%B9%B4%E7%A7%8D%E5%87%BA%E8%8F%8A%E8%8A%B1%E4%B8%9B%E8%A2%AB%E8%B7%AF%E4%BA%BA%E6%8C%87%E5%83%8F%E8%8A%B1%E5%9C%88&sa=fyb_news&rsv_dl=fyb_news"},{"title":"上海市原副市长刘振元同志逝世","hot":4365069,"url":"https://www.baidu.com/s?wd=%E4%B8%8A%E6%B5%B7%E5%B8%82%E5%8E%9F%E5%89%AF%E5%B8%82%E9%95%BF%E5%88%98%E6%8C%AF%E5%85%83%E5%90%8C%E5%BF%97%E9%80%9D%E4%B8%96&sa=fyb_news&rsv_dl=fyb_news"},{"title":"过日子人把399元“北大lulu”买断货","hot":4255312,"url":"https://www.baidu.com/s?wd=%E8%BF%87%E6%97%A5%E5%AD%90%E4%BA%BA%E6%8A%8A399%E5%85%83%E2%80%9C%E5%8C%97%E5%A4%A7lulu%E2%80%9D%E4%B9%B0%E6%96%AD%E8%B4%A7&sa=fyb_news&rsv_dl=fyb_news"},{"title":"中国新款飞机亮相 美媒破防","hot":4164872,"url":"https://www.baidu.com/s?wd=%E4%B8%AD%E5%9B%BD%E6%96%B0%E6%AC%BE%E9%A3%9E%E6%9C%BA%E4%BA%AE%E7%9B%B8+%E7%BE%8E%E5%AA%92%E7%A0%B4%E9%98%B2&sa=fyb_news&rsv_dl=fyb_news"},{"title":"零下五度早教机构让婴儿做冷空气浴","hot":4064384,"url":"https://www.baidu.com/s?wd=%E9%9B%B6%E4%B8%8B%E4%BA%94%E5%BA%A6%E6%97%A9%E6%95%99%E6%9C%BA%E6%9E%84%E8%AE%A9%E5%A9%B4%E5%84%BF%E5%81%9A%E5%86%B7%E7%A9%BA%E6%B0%94%E6%B5%B4&sa=fyb_news&rsv_dl=fyb_news"},{"title":"下周迎来大降温","hot":3991893,"url":"https://www.baidu.com/s?wd=%E4%B8%8B%E5%91%A8%E8%BF%8E%E6%9D%A5%E5%A4%A7%E9%99%8D%E6%B8%A9&sa=fyb_news&rsv_dl=fyb_news"},{"title":"俩儿子拒绝支付母亲赡养费 法院判了","hot":3893020,"url":"https://www.baidu.com/s?wd=%E4%BF%A9%E5%84%BF%E5%AD%90%E6%8B%92%E7%BB%9D%E6%94%AF%E4%BB%98%E6%AF%8D%E4%BA%B2%E8%B5%A1%E5%85%BB%E8%B4%B9+%E6%B3%95%E9%99%A2%E5%88%A4%E4%BA%86&sa=fyb_news&rsv_dl=fyb_news"}]},"geekpark":{"name":"极客公园","ok":false,"error":"所有通道失败"}}};</script>
 <script>
 /* assets/js/human-corpus.js */
 /* 文匠 AI — 人类写法库 v1
@@ -18564,7 +18704,6 @@ window.WJUI = (function () {
     h += '<div class="hero-copy">';
     h += '<div class="hero-row"><i class="dot pulse"></i><span class="eyebrow">本地运行 · 无需登录</span></div>';
     h += '<h1>把一条链接<br>写成<em>你的</em>稿</h1>';
-    h += '<p class="lead">粘一条链接，选一种语气，拿到能直接发布的成稿。原文、观点、原帖配图，一次给全。</p>';
     h += '</div>';
 
     h += '<aside class="hero-panel" aria-label="今日状态">';
@@ -18577,30 +18716,29 @@ window.WJUI = (function () {
     h += '<button class="btn btn-primary btn-block" data-act="start" data-mode="link">' + ic('link', 16) + ' 粘贴链接开始</button>';
     h += '<button class="mini-btn" style="width:100%;justify-content:center" data-act="tab" data-tab="rank">' +
       ic('fire', 13) + ' 看实时热榜</button>';
-    h += '<p class="hp-note">解析失败也可以直接粘全文，改写效果一样。所有内容只存在这台设备。</p>';
     h += '</aside>';
     h += '</section>';
 
     h += '<div class="entries">';
     h += '<button class="entry primary" data-act="tab" data-tab="create">' +
       '<span class="ico">' + ic('wand', 18) + '</span>' +
-      '<span class="etxt"><b>接任务原创</b><span>贴活动帖，拆任务、联网查证，写出自己的稿</span></span>' +
+      '<span class="etxt"><b>接任务原创</b></span>' +
       '<span class="arrow">' + ic('right', 16) + '</span></button>';
     h += '<button class="entry" data-act="start" data-mode="link">' +
       '<div class="ico">' + ic('link', 16) + '</div>' +
-      '<div class="etxt"><b>链接二创</b><span>公众号、头条、新闻链接，抓正文改写</span></div></button>';
+      '<div class="etxt"><b>链接二创</b></div></button>';
     h += '<button class="entry" data-act="start" data-mode="text">' +
       '<div class="ico">' + ic('text', 16) + '</div>' +
-      '<div class="etxt"><b>文案改写</b><span>已有稿子，换风格换平台</span></div></button>';
+      '<div class="etxt"><b>文案改写</b></div></button>';
     h += '<button class="entry" data-act="start" data-mode="merge">' +
       '<div class="ico">' + ic('layers', 16) + '</div>' +
-      '<div class="etxt"><b>双素材融合</b><span>两篇合一，做出信息增量</span></div></button>';
+      '<div class="etxt"><b>双素材融合</b></div></button>';
     h += '<button class="entry" data-act="comment-start">' +
       '<div class="ico">' + ic('message', 16) + '</div>' +
-      '<div class="etxt"><b>写条评论</b><span>贴链接或正文，只出评论，挑一条就发</span></div></button>';
+      '<div class="etxt"><b>写条评论</b></div></button>';
     h += '</div>';
 
-    h += '<div class="ver">文匠 ' + (state.version || 'v3.0') + '<br>本地优先，解析与模型都能自己配</div>';
+    h += '<div class="ver">文匠 ' + (state.version || 'v3.0') + '</div>';
     return '<div class="screen">' + h + '</div>';
   }
 
@@ -18668,11 +18806,9 @@ window.WJUI = (function () {
 
     h += '<div class="panel" style="padding:16px">' +
       '<div style="font-size:14px;font-weight:600;color:var(--ink)">公众号没有公开热榜</div>' +
-      '<div class="sec-sub" style="margin-top:6px;line-height:1.65">微信不对外提供公众号热文榜。要看某篇公众号文章，把链接贴进来就能取正文。</div>' +
+
       '<button class="btn btn-soft btn-block mt-m" data-act="wx-parse">' + ic('link', 15) + ' 粘贴链接解析</button></div>';
 
-    h += '<div class="note">' + ic('globe', 14) +
-      '<div>数据来自微博、知乎、头条、百度、抖音、B 站等公开接口，只保留标题与热度。抓取失败会明确显示，不用假数据填充。</div></div>';
     h += '</aside></div>';
 
     h += '</div>';
@@ -18695,14 +18831,13 @@ window.WJUI = (function () {
     h += '<div class="cm-grid"><div class="cm-left">';
 
     if (c.mode === 'link') {
-      h += '<div class="field mt-m"><div class="field-head"><span class="lbl">链接地址</span>' +
-        '<span class="cnt">' + (c.link1 ? '已粘贴' : '公众号 / 头条 / 新闻站') + '</span></div>' +
+      h += '<div class="field mt-m"><div class="field-head"><span class="lbl">链接地址</span></div>' +
         '<textarea class="url" data-field="link1" placeholder="https://mp.weixin.qq.com/s/...">' + esc(c.link1) + '</textarea>' +
         '<div class="foot"><button class="mini-btn" data-act="paste">' + ic('copy', 12) + ' 从剪贴板</button>' +
         (c.link1 ? '<button class="mini-btn" data-act="clear-compose">' + ic('close', 12) + ' 清空</button>' : '') +
         '<button class="mini-btn" data-act="preview-link">' + ic('search', 12) + ' 先解析看看</button>' +
         '<button class="mini-btn" data-act="start" data-mode="text">' + ic('text', 12) + ' 直接粘全文</button>' +
-        '<div class="spacer"></div><span class="sec-sub">解析不通就直接粘全文，改写效果一样</span></div></div>';
+        '</div></div>';
     if (c.preview) {
       h += '<div class="pv">' +
         '<div class="pv-h"><b>' + esc(c.preview.title || '已取到正文') + '</b>' +
@@ -18720,7 +18855,7 @@ window.WJUI = (function () {
         '<div class="foot"><button class="mini-btn" data-act="paste-clip">' + ic('copy', 12) + ' 读剪贴板</button>' +
         '<button class="mini-btn" data-act="example">' + ic('sparkle', 12) + ' 用示例素材</button>' +
         (c.text1 ? '<button class="mini-btn" data-act="clear-compose">' + ic('close', 12) + ' 清空</button>' : '') +
-        '<div class="spacer"></div><span class="sec-sub">不会上传到任何服务器</span></div></div>';
+        '</div></div>';
     if (c.sourceImages && c.sourceImages.length) {
       h += '<div class="pv"><div class="pv-h"><b>原文配图</b>' +
         '<span class="pv-m">' + c.sourceImages.length + ' 张，已带进成稿</span></div>' +
@@ -18738,41 +18873,34 @@ window.WJUI = (function () {
       h += '<div class="field mt-s"><div class="field-head"><span class="lbl">素材 B</span>' +
         '<span class="cnt"><span data-cnt="text2">0</span> 字</span></div>' +
         '<textarea data-field="text2" placeholder="第二篇素材：不同角度、补充案例">' + esc(c.text2) + '</textarea></div>';
-      h += '<div class="note mt-s">' + ic('layers', 13) +
-        '<div>融合两篇的主旨与新事实，输出第三篇。这是产生<b>信息增量</b>的做法，不是换词洗稿。</div></div>';
+      h += '';
     }
 
     h += '</div><div class="cm-right">';
 
     /* 风格 */
-    h += '<div class="sec"><div class="sec-head"><div class="h2" style="font-size:15px">风格</div>' +
-      '<span class="sec-sub" data-style-tip>' + esc(styleDesc(c.style)) + '</span></div>';
+    h += '<div class="sec"><div class="sec-head"><div class="h2" style="font-size:15px">风格</div></div>';
     h += '<div class="hscroll" style="padding-bottom:2px">' + D.STYLES.map(function (s) {
       return '<button class="stylecard' + (c.style === s.key ? ' on' : '') + '" data-act="style" data-style="' + s.key + '">' +
-        '<i>' + ic(s.icon, 15) + '</i><b>' + esc(s.short) + '</b><span>' + esc(s.tone) + '</span></button>';
+        '<i>' + ic(s.icon, 15) + '</i><b>' + esc(s.short) + '</b></button>';
     }).join('') + '</div></div>';
 
     /* 强度 */
-    h += '<div class="sec"><div class="sec-head"><div class="h2" style="font-size:15px">改写强度</div>' +
-      '<span class="sec-sub">' + esc(strengthDesc(c.strength)) + '</span></div>';
+    h += '<div class="sec"><div class="sec-head"><div class="h2" style="font-size:15px">改写强度</div></div>';
     h += '<div class="seg" data-seg="strength"><span class="thumb"></span>' +
       D.STRENGTHS.map(function (s) {
         return '<button data-act="strength" data-strength="' + s.key + '" class="' + (c.strength === s.key ? 'on' : '') + '">' + esc(s.name) + '</button>';
       }).join('') + '</div></div>';
 
     /* 平台 */
-    h += '<div class="sec"><div class="sec-head"><div class="h2" style="font-size:15px">发布平台</div>' +
-      '<span class="sec-sub">决定结构、句长与语气</span></div>';
+    h += '<div class="sec"><div class="sec-head"><div class="h2" style="font-size:15px">发布平台</div></div>';
     h += '<div class="hscroll">' + D.PLATFORMS.map(function (p) {
       return '<button class="chip' + (c.platform === p.key ? ' on' : '') + '" data-act="platform" data-platform="' + p.key + '">' + esc(p.name) + '</button>';
     }).join('') + '</div>';
-    h += '<div class="sec-sub" data-platform-hint style="margin-top:8px;line-height:1.6">' +
-      esc(window.WJEngine.platformHint(c.platform)) + '</div></div>';
+    h += '</div>';
 
     /* 目标字数：用户定，不让平台替他决定 */
-    var lenTipText = window.WJEngine.lenTip(c.text1, c.words);
-    h += '<div class="sec"><div class="sec-head"><div class="h2" style="font-size:15px">目标字数</div>' +
-      '<span class="sec-sub" data-lentip>' + esc(lenTipText) + '</span></div>';
+    h += '<div class="sec"><div class="sec-head"><div class="h2" style="font-size:15px">目标字数</div></div>';
     h += '<div class="hscroll">' + D.LENGTHS.map(function (l) {
       return '<button class="chip' + (Number(c.words) === l.key ? ' on' : '') + '" data-act="words" data-words="' + l.key + '">' + esc(l.name) + '</button>';
     }).join('') + '</div></div>';
@@ -18780,7 +18908,7 @@ window.WJUI = (function () {
     /* 高级 */
     h += '<div class="sec"><button class="row row-card" data-act="toggle-adv">' +
       '<span class="ri">' + ic('settings', 15) + '</span>' +
-      '<span class="rt"><b>更多控制</b><small>' + (c.adv ? '已展开' : '自定义要求 · 去 AI 味 · 保真') + '</small></span>' +
+      '<span class="rt"><b>更多控制</b></span>' +
       '<span class="chev' + (c.adv ? ' is-open' : '') + '">' + ic('right', 15) + '</span></button>';
 
     if (c.adv) {
@@ -18788,8 +18916,8 @@ window.WJUI = (function () {
         '<textarea style="min-height:64px" data-field="extra" placeholder="例如：结尾加一句提问；不要出现「赋能」「闭环」这类词">' + esc(c.extra) + '</textarea></div>';
 
       h += '<div class="rows mt-s">' +
-        rowSwitch('sparkle', '去 AI 味', '删掉模板腔与排比句', c.deai, 'deai') +
-        rowSwitch('shield', '事实保真', '数字、人名、引语不改', c.faithful, 'faithful') +
+        rowSwitch('sparkle', '去 AI 味', '', c.deai, 'deai') +
+        rowSwitch('shield', '事实保真', '', c.faithful, 'faithful') +
         '</div>';
     }
     h += '</div></div></div></div>';
@@ -18798,8 +18926,7 @@ window.WJUI = (function () {
     var left = Math.max(0, state.quota.total - state.quota.used);
     h += '<div class="dock"><div class="dock-row" style="margin-bottom:8px;align-items:center">' +
       quotaPill(state) +
-      '<div class="spacer"></div>' +
-      '<span class="sec-sub">' + esc(styleName(c.style)) + ' · ' + esc(strengthName(c.strength)) + '</span></div>' +
+      '</div>' +
       '<button class="btn btn-primary btn-lg btn-block" data-act="generate"' + (left <= 0 ? ' disabled' : '') + '>' +
       ic('sparkle', 17) + (left <= 0 ? '今日额度已用完' : '开始改写') + '</button></div>';
 
@@ -18808,7 +18935,7 @@ window.WJUI = (function () {
 
   function rowSwitch(icon, title, desc, on, act) {
     return '<div class="row"><span class="ri">' + ic(icon, 14) + '</span>' +
-      '<span class="rt"><b>' + title + '</b><small>' + desc + '</small></span>' +
+      '<span class="rt"><b>' + title + '</b>' + (desc ? '<small>' + desc + '</small>' : '') + '</span>' +
       '<button class="sw' + (on ? ' on' : '') + '" data-act="toggle" data-key="' + act + '"></button></div>';
   }
 
@@ -18834,7 +18961,6 @@ window.WJUI = (function () {
   function commentView(state) {
     var c = state.comment;
     var h = '<div class="screen tight">';
-    h += '<p class="sec-sub" style="line-height:1.7">只出评论，不改写。粘一条链接或一段正文，按普通读者的口气写几条，挑一条复制就能发。</p>';
 
     h += '<div class="seg mt-m" data-seg="cmode"><span class="thumb"></span>' +
       ['link|链接', 'text|正文'].map(function (x) {
@@ -18843,27 +18969,24 @@ window.WJUI = (function () {
       }).join('') + '</div>';
 
     if (c.mode === 'link') {
-      h += '<div class="field mt-m"><div class="field-head"><span class="lbl">链接地址</span>' +
-        '<span class="cnt">' + (c.link ? '已粘贴' : '微博 / 小红书 / 公众号 / 抖音') + '</span></div>' +
+      h += '<div class="field mt-m"><div class="field-head"><span class="lbl">链接地址</span></div>' +
         '<textarea class="tall" style="min-height:84px;height:84px" data-field="clink" placeholder="https://...">' + esc(c.link) + '</textarea>' +
         '<div class="foot"><button class="mini-btn" data-act="cpaste">' + ic('copy', 12) + ' 从剪贴板</button>' +
         (c.link ? '<button class="mini-btn" data-act="cclear">' + ic('close', 12) + ' 清空</button>' : '') +
-        '<div class="spacer"></div><span class="sec-sub">解析后只用来写评论</span></div></div>';
+        '</div></div>';
     } else {
       h += '<div class="field mt-m"><div class="field-head"><span class="lbl">原文</span>' +
         '<span class="cnt">' + ((c.text || '').trim().length || '') + (c.text ? ' 字' : '') + '</span></div>' +
         '<textarea class="tall" style="min-height:140px" data-field="ctext" placeholder="把要评论的帖子正文粘进来，至少 30 字。">' + esc(c.text) + '</textarea></div>';
     }
 
-    h += '<div class="sec"><div class="sec-head"><div class="h2" style="font-size:15px">要几条</div>' +
-      '<span class="sec-sub">够挑就行，不用刷屏</span></div>' +
+    h += '<div class="sec"><div class="sec-head"><div class="h2" style="font-size:15px">要几条</div></div>' +
       '<div class="seg" data-seg="cnum"><span class="thumb"></span>' +
       [2, 4, 6].map(function (n) {
         return '<button data-act="cnum" data-n="' + n + '" class="' + (c.n === n ? 'on' : '') + '">' + n + ' 条</button>';
       }).join('') + '</div></div>';
 
-    h += '<div class="sec"><div class="sec-head"><div class="h2" style="font-size:15px">口气</div>' +
-      '<span class="sec-sub">' + esc(c.tone === 'sharp' ? '不客气，但讲道理' : c.tone === 'info' ? '补充信息，像内行' : '有共鸣，不肉麻') + '</span></div>' +
+    h += '<div class="sec"><div class="sec-head"><div class="h2" style="font-size:15px">口气</div></div>' +
       '<div class="hscroll">' +
       [['warm', '真诚共鸣'], ['sharp', '犀利一点'], ['info', '补充内情']].map(function (x) {
         return '<button class="chip' + (c.tone === x[0] ? ' on' : '') + '" data-act="ctone" data-tone="' + x[0] + '">' + x[1] + '</button>';
@@ -18872,8 +18995,7 @@ window.WJUI = (function () {
     if (c.err) h += '<div class="note warn mt-m">' + ic('alert', 14) + '<div>' + esc(c.err) + '</div></div>';
 
     if (c.list && c.list.length) {
-      h += '<div class="sec-head mt-m"><div class="h2" style="font-size:15px">可以这么评</div>' +
-        '<span class="sec-sub">' + c.list.length + ' 条 · 点整条复制</span></div>';
+      h += '<div class="sec-head mt-m"><div class="h2" style="font-size:15px">可以这么评</div></div>';
       h += c.list.map(function (x) {
         return '<button class="cm" data-act="copy" data-text="' + esc(x) + '">' +
           '<span class="cm-t">' + esc(x) + '</span>' +
@@ -18886,7 +19008,7 @@ window.WJUI = (function () {
     h += '<div style="height:104px"></div></div>';
 
     h += '<div class="dock"><div class="dock-row" style="margin-bottom:8px;align-items:center">' +
-      quotaPill(state) + '<div class="spacer"></div><span class="sec-sub">' + c.n + ' 条 · 真人语气</span></div>' +
+      quotaPill(state) + '</div>' +
       '<button class="btn btn-primary btn-lg btn-block" data-act="cmake"' + (c.busy ? ' disabled' : '') + '>' +
       ic('sparkle', 17) + (c.busy ? '正在写…' : '生成评论') + '</button></div>';
     return h;
@@ -18958,7 +19080,7 @@ window.WJUI = (function () {
       h += '<div class="note mt-m">' + ic('shield', 14) +
         '<div>发布时建议勾选平台的「AI 辅助创作」声明。<b>复制全文会自动附带声明</b>（可在「我的」关闭）。</div></div>';
     } else if (tab === 'titles') {
-      h += '<div class="sec-head mt-m"><div class="h2" style="font-size:15px">标题候选</div><span class="sec-sub">点一下替换</span></div>';
+      h += '<div class="sec-head mt-m"><div class="h2" style="font-size:15px">标题候选</div></div>';
       h += '<div class="panel" style="padding:2px 16px">' + r.titles.map(function (t, i) {
         return '<button class="ttl' + (t === r.title ? ' on' : '') + '" data-act="pick-title" data-t="' + i + '">' +
           '<span class="idx">' + (i + 1) + '</span><span class="txt">' + esc(t) + '</span>' +
@@ -19006,7 +19128,7 @@ window.WJUI = (function () {
     });
     imgs = imgs.slice(0, 8);
     var h = '<div class="sec-head mt-m"><div class="h2" style="font-size:15px">原文配图</div>' +
-      '<span class="sec-sub">' + (imgs.length ? imgs.length + ' 张 · 取自原文' : '取自原文页面，真实可考') + '</span></div>';
+      '<span class="sec-sub">' + (imgs.length ? imgs.length + ' 张' : '') + '</span></div>';
 
     /* 封面：沿用原文里选定的一张 */
     if (r.cover) {
@@ -19085,7 +19207,7 @@ window.WJUI = (function () {
       '<span class="mono" style="font-size:12px"><b>' + left + '</b> <span class="muted">/ ' + state.quota.total + '</span></span></div>' +
       '<div class="bar"><i style="width:' + Math.round((left / state.quota.total) * 100) + '%"></i></div>' +
       '<div style="display:flex;align-items:center;gap:8px;margin-top:11px">' +
-      '<span class="sec-sub">每日 0 点重置</span><div class="spacer"></div>' +
+      '<div class="spacer"></div>' +
       '<button class="mini-btn" data-act="open-quota">' + ic('zap', 12) + ' 补充额度</button></div></div>';
 
     /* 模型：读多服务商列表，别再读 migrate 后已经清空的老字段 */
@@ -19095,12 +19217,11 @@ window.WJUI = (function () {
     if (!act) act = ps[0] || null;
     var chatOn = null;
     for (var ci = 0; ci < ps.length; ci++) { if (ps[ci].model) { chatOn = ps[ci]; break; } }
-    var chatName = chatOn ? (chatOn.model + (chatOn.name ? ' · ' + chatOn.name : '')) : '';
-    h += '<div class="sec"><div class="sec-head"><div class="h2" style="font-size:15px">生成引擎</div>' +
-      '<span class="sec-sub">' + (chatOn ? '已接入 ' + ps.length + ' 家 · 走你的额度' : '未配置自有模型') + '</span></div>';
+    h += '<div class="sec"><div class="sec-head"><div class="h2" style="font-size:15px">生成引擎</div></div>';
     h += '<div class="rows">';
     h += '<button class="row" data-act="open-model"><span class="ri">' + ic('cpu', 15) + '</span>' +
-      '<span class="rt"><b>大模型配置</b><small>' + esc(chatName || '未选择模型，使用本机规则引擎') + '</small></span>' +
+      '<span class="rt"><b>大模型配置</b></span>' +
+      '<span class="rv">' + (chatOn ? '已接入' : '未配置') + '</span>' +
       '<span class="chev">' + ic('right', 15) + '</span></button>';
     h += '</div></div>';
 
@@ -19113,14 +19234,14 @@ window.WJUI = (function () {
       '<span class="chev">' + ic('right', 15) + '</span></button>';
     h += rowLike('shield', '复制时附带 AI 声明', s.declare ? '已开启' : '已关闭', 'toggle', 'declare', true, s.declare);
     h += '<button class="row" data-act="install-app"><span class="ri">' + ic('download', 15) + '</span>' +
-      '<span class="rt"><b>装到主屏幕</b><small>全屏打开、断网可用</small></span>' +
+      '<span class="rt"><b>装到主屏幕</b></span>' +
       '<span class="chev">' + ic('right', 15) + '</span></button>';
     var themeName = state.theme === 'light' ? '浅色' : state.theme === 'dark' ? '深色' : '跟随系统';
     var skinName = ({ glass: '玻璃', ink: '铅字', night: '夜作' })[state.skin] || '玻璃';
     /* 夜作强制深色，写「跟随系统」会骗人 */
     if (state.skin === 'night') themeName = '深色';
     h += '<button class="row" data-act="theme"><span class="ri">' + ic('layers', 15) + '</span>' +
-      '<span class="rt"><b>界面风格</b><small>三套皮肤 · 玻璃 / 铅字 / 夜作</small></span>' +
+      '<span class="rt"><b>界面风格</b></span>' +
       '<span class="rv">' + skinName + ' · ' + themeName + '</span>' +
       '<span class="chev">' + ic('right', 15) + '</span></button>';
     h += '</div></div>';
@@ -19129,25 +19250,26 @@ window.WJUI = (function () {
     h += '<div class="sec"><div class="sec-head"><div class="h2" style="font-size:15px">关于</div></div>';
     h += '<div class="rows">';
     h += '<button class="row" data-act="open-data"><span class="ri">' + ic('globe', 15) + '</span>' +
-      '<span class="rt"><b>数据来源与标注规则</b><small>哪些是实时数据，哪些是示例</small></span>' +
+      '<span class="rt"><b>数据来源与标注规则</b></span>' +
       '<span class="chev">' + ic('right', 15) + '</span></button>';
     var _pbs = window.WJLive.parseBases ? window.WJLive.parseBases() : [window.WJLive.parseBase()].filter(Boolean);
     var _pbName = !_pbs.length ? '未配置'
       : (_pbs.length === 1 && _pbs[0] === window.WJLive.CLOUD_DEFAULT ? '默认节点'
         : _pbs.length + ' 条通道');
     h += '<button class="row" data-act="parse-service"><span class="ri">' + ic('wand', 15) + '</span>' +
-      '<span class="rt"><b>解析服务</b><small>' + (_pbs.length ? '内置节点 · 粘贴链接即可抓正文' : '未配置') + '</small></span>' +
+      '<span class="rt"><b>解析服务</b></span>' +
       '<span class="rv"' + (_pbs.length ? '' : ' style="color:var(--warn)"') + '>' + _pbName + '</span>' +
       '<span class="chev">' + ic('right', 15) + '</span></button>';
 
     h += '<button class="row" data-act="open-compliance"><span class="ri">' + ic('shield', 15) + '</span>' +
-      '<span class="rt"><b>合规说明</b><small>AI 标识、原创声明、平台规则</small></span>' +
+      '<span class="rt"><b>合规说明</b></span>' +
       '<span class="chev">' + ic('right', 15) + '</span></button>';
     h += '<button class="row" data-act="open-about"><span class="ri">' + ic('help', 15) + '</span>' +
-      '<span class="rt"><b>关于文匠</b><small>版本 ' + (state.version || 'v2.0') + '</small></span>' +
+      '<span class="rt"><b>关于文匠</b></span>' +
+      '<span class="rv">' + (state.version || 'v2.0') + '</span>' +
       '<span class="chev">' + ic('right', 15) + '</span></button>';
     h += '<button class="row" data-act="clear-all"><span class="ri" style="color:var(--danger)">' + ic('trash', 15) + '</span>' +
-      '<span class="rt"><b style="color:var(--danger)">清除本机数据</b><small>作品、额度、配置全部重置</small></span></button>';
+      '<span class="rt"><b style="color:var(--danger)">清除本机数据</b></span></button>';
     h += '</div></div>';
 
     h += '<div class="ver">WENJIANG ' + (state.version || 'v3.0') + ' · 本地优先</div>';
@@ -20361,22 +20483,19 @@ window.WJCreate = (function () {
     var h = '<div class="screen tight cr-page cr-work cr-task">';
     h += '<div class="cr-hero">' +
       '<h1>接一条任务<br>写一篇<em>自己的</em></h1>' +
-      '<p class="lead">贴活动帖 → 拆任务 → 联网查证 → 成稿。不洗别人的稿，不编数字，每条事实都能点回出处。</p>' +
       '</div>';
     h += '<div class="cr-toolbar">' + boardSwitch(c) + stepBar(0, false) + '</div>';
 
     /* 桌面双栏：左边贴链接拆任务，右边放说明与历史，PC 一屏看完 */
     h += '<div class="cr-grid"><div class="cr-left">';
 
-    h += '<div class="sec cr-task-source"><div class="sec-head"><div class="h2">活动帖</div>' +
-      '<span class="sec-sub">贴链接，或粘正文</span></div>';
-    h += '<div class="field"><div class="field-head"><span class="lbl">活动帖链接</span>' +
-      '<span class="cnt">小蜜蜂 / 抖音 / 小红书 / 头条</span></div>' +
+    h += '<div class="sec cr-task-source"><div class="sec-head"><div class="h2">活动帖</div></div>';
+    h += '<div class="field"><div class="field-head"><span class="lbl">活动帖链接</span></div>' +
       '<textarea style="min-height:84px" data-cr-field="url" placeholder="粘贴活动帖链接，例如 mifengs.com/reader/...">' + esc(c.url) + '</textarea>' +
       '<div class="foot">' +
       '<button class="mini-btn" data-act="cr-paste">' + U.ic('copy', 12) + ' 从剪贴板</button>' +
       '<button class="mini-btn" data-act="cr-example">' + U.ic('sparkle', 12) + ' 用示例任务</button>' +
-      '<div class="spacer"></div><span class="sec-sub">只读公开页面</span></div></div>';
+      '</div></div>';
 
     h += '<button class="btn btn-primary btn-lg btn-block mt-s" data-act="cr-parse">' +
       U.ic('search', 17) + (c.busy ? '正在解析…' : '解析这条任务') + '</button>';
@@ -20385,7 +20504,7 @@ window.WJCreate = (function () {
       (c.showRaw ? ' 收起手动粘贴' : ' 没有链接？直接粘活动正文') + '</button>';
 
     if (c.showRaw) {
-      h += '<div class="field mt-s"><div class="field-head"><span class="lbl">活动正文</span><span class="cnt">手动粘贴活动正文</span></div>' +
+      h += '<div class="field mt-s"><div class="field-head"><span class="lbl">活动正文</span></div>' +
         '<textarea data-cr-field="raw" placeholder="把活动帖正文整段粘进来，我按同样规则拆任务（至少 40 字）">' + esc(c.raw || '') + '</textarea>' +
         '<div class="foot"><button class="mini-btn" data-act="cr-parse-text">' + U.ic('wand', 12) + ' 用这段文字拆任务</button></div></div>';
     }
@@ -20398,18 +20517,10 @@ window.WJCreate = (function () {
     h += '</div>'; /* /sec 活动帖卡片 */
     h += '</div><div class="cr-right">';
 
-    h += '<div class="sec"><div class="sec-head"><div class="h2" style="font-size:15px">支持的平台</div>' +
-      '<span class="sec-sub">活动页 / 任务帖</span></div>' +
+    h += '<div class="sec"><div class="sec-head"><div class="h2" style="font-size:15px">支持的平台</div></div>' +
       '<div class="hscroll">' + ['网易小蜜蜂', '抖音', '小红书', '今日头条', '微博', '公众号'].map(function (x) {
         return '<span class="tag">' + x + '</span>';
       }).join('') + '</div></div>';
-
-    h += '<div class="sec"><div class="sec-head"><div class="h2" style="font-size:15px">为什么不是"伪原创"</div></div>' +
-      '<div class="rows">' +
-      row('search', '先查再写', '每条数字、日期都要能对上一个来源；查不到就换写法') +
-      row('edit', '自己的角度', '同一件事，从"我看到的"切入，而不是把官方通稿换词') +
-      row('shield', '编不出来', '成稿页逐条列事实与出处，对不上的直接标红') +
-      '</div></div>';
 
     if ((c.history || []).length) {
       h += '<div class="sec"><div class="sec-head"><div class="h2" style="font-size:15px">最近创作</div>' +
@@ -20422,9 +20533,6 @@ window.WJCreate = (function () {
         }).join('') + '</div></div>';
     }
 
-    h += '<div class="note mt-l">' + U.ic('info', 14) +
-      '<div>原创不是"不参考"。这里是先找公开资料、再自己组织：资料用来确证事实，观点和写法由你定。' +
-      '活动方允许 AI 辅助时也要标明。</div></div>';
     h += '</div></div>';
     h += '<div class="ver">WENJIANG · ' + (state.version || '') + '</div>';
     return h + '</div>';
@@ -20726,11 +20834,11 @@ window.WJCreate = (function () {
     if (c.edit) {
       h += '<div class="field mt-s"><div class="field-head"><span class="lbl">标题</span></div>' +
         '<input data-cr-field="tTitle" value="' + esc(t.title) + '"></div>';
-      h += '<div class="field mt-s"><div class="field-head"><span class="lbl">截止时间</span><span class="cnt">原文写法</span></div>' +
+      h += '<div class="field mt-s"><div class="field-head"><span class="lbl">截止时间</span></div>' +
         '<input data-cr-field="tDeadline" value="' + esc(t.deadline) + '" placeholder="2026年11月20日—11月30日"></div>';
-      h += '<div class="field mt-s"><div class="field-head"><span class="lbl">Hashtags</span><span class="cnt">空格分隔</span></div>' +
+      h += '<div class="field mt-s"><div class="field-head"><span class="lbl">Hashtags</span></div>' +
         '<input data-cr-field="tTags" value="' + esc(t.hashtags.join(' ')) + '" placeholder="我和小蜜蜂的两周年"></div>';
-      h += '<div class="field mt-s"><div class="field-head"><span class="lbl">Rules</span><span class="cnt">每行一条</span></div>' +
+      h += '<div class="field mt-s"><div class="field-head"><span class="lbl">Rules</span></div>' +
         '<textarea data-cr-field="tRules">' + esc((t.rules || []).join('\n')) + '</textarea></div>';
       h += '<div class="note mt-s">' + U.ic('info', 13) + '<div>改完立即生效，不用重新解析。' + (t.by === 'ai' ? 'AI 提取也可能看错，尤其是名额和日期。' : '这是规则提取，日期和名额务必对着原帖核一遍。') + '</div></div>';
     }
@@ -20799,7 +20907,7 @@ window.WJCreate = (function () {
       }
     }
 
-    h += '<div class="field mt-s"><div class="field-head"><span class="lbl">Add source</span><span class="cnt">贴一篇你找到的报道/官方说明</span></div>' +
+    h += '<div class="field mt-s"><div class="field-head"><span class="lbl">Add source</span></div>' +
       '<div style="display:flex;gap:8px;padding:0 14px 12px">' +
       '<input data-cr-field="linkInput" value="' + esc(c.linkInput) + '" placeholder="https://..." style="flex:1;padding:8px 0">' +
       '<button class="mini-btn" data-act="cr-addlink">' + U.ic('plus', 12) + ' 加入</button></div></div>';
@@ -20831,10 +20939,10 @@ window.WJCreate = (function () {
       h += '<button class="mini-btn mt-s" data-act="cr-add-video">' + U.ic('play', 12) + ' 加一段视频（我会抽帧读画面）</button>';
     }
 
-    h += '<div class="field mt-s"><div class="field-head"><span class="lbl">My idea</span><span class="cnt">你的经历、观点、必须写进去的细节</span></div>' +
+    h += '<div class="field mt-s"><div class="field-head"><span class="lbl">My idea</span></div>' +
       '<textarea data-cr-field="notes" placeholder="例如：我去年生日也是在小蜜蜂发的笔记，那时候只有 3 个赞……">' + esc(c.material.notes) + '</textarea></div>';
 
-    h += '<div class="field mt-s"><div class="field-head"><span class="lbl">My draft</span><span class="cnt">已有文案可直接贴</span></div>' +
+    h += '<div class="field mt-s"><div class="field-head"><span class="lbl">My draft</span></div>' +
       '<textarea data-cr-field="draft" placeholder="我自己写的一段，帮我接着写/改顺">' + esc(c.material.text) + '</textarea></div>';
     h += '</div>';
 
@@ -21024,7 +21132,7 @@ window.WJCreate = (function () {
 
   var D = window.WJData, E = window.WJEngine, L = window.WJLive, U = window.WJUI, C = window.WJCreate;
 
-  var VERSION = 'v3.12.0';
+  var VERSION = 'v3.12.1';
   var DAILY = 20;
   var KEY = 'wj.v2';
 
@@ -22758,29 +22866,15 @@ window.WJCreate = (function () {
 
   var draft = null;   /* 正在编辑的服务商草稿（含模型列表），保存前不落盘 */
 
-  function provSummary(p) {
-    var bits = [];
-    if (p.model) bits.push('文案 ' + p.model);
-    var ms = (p.models || []).filter(function (m) { return m.kind !== 'other'; });
-    var ok = ms.filter(function (m) { return m.status === 'ok'; }).length;
-    if (ms.length) bits.push('已验证 ' + ok + '/' + ms.length);
-    return bits.join(' · ') || '还没选模型';
-  }
-
   function providerCard(p) {
     var isActive = p.id === state.settings.activeId;
-    var blocked = L.corsBlockedName ? L.corsBlockedName(p.base) : '';
-    var direct = blocked ? ('浏览器直连：不可（' + blocked + ' 不发跨域头，要中转）')
-      : (L.CORS_FRIENDLY && L.CORS_FRIENDLY.test(hostName(p.base) || '') ? '浏览器直连：可用（实测允许跨域）' : '');
     return '<div class="prov' + (isActive ? ' on' : '') + '">' +
       '<div class="pv-top">' +
       '<div class="pv-name">' + esc(p.name || hostName(p.base) || '未命名') +
       (isActive ? '<span class="pv-badge">默认</span>' : '') + '</div>' +
       '<div class="pv-host">' + esc(hostName(p.base) || '未填地址') + '</div>' +
       '</div>' +
-      '<div class="pv-meta">' + esc(provSummary(p)) + '</div>' +
-      (direct ? '<div class="pv-note" style="color:' + (blocked ? 'var(--warn)' : 'var(--acc)') + '">' + esc(direct) + '</div>' : '') +
-      (p.imgNote ? '<div class="pv-note">' + esc(p.imgNote) + '</div>' : '') +
+      '<div class="pv-meta">' + esc(p.model || '未选择模型') + '</div>' +
       '<div class="pv-acts">' +
       (isActive ? '' : '<button data-act="provider-default" data-id="' + p.id + '">设为默认</button>') +
       '<button data-act="provider-edit" data-id="' + p.id + '">编辑</button>' +
@@ -22790,25 +22884,17 @@ window.WJCreate = (function () {
 
   function openModelSheet() {
     var ps = providers();
-    var act = activeProvider();
-    var html = '<p style="color:var(--ink-2)">可以同时接好几家服务商。生成时<b>只用你设为默认的那一个</b>，等它写完为止——推理模型思考久也不会被中途换掉。只有它明确报错时才会提示你，要不要换模型由你决定。</p>';
+    var html = '';
 
     if (ps.length) {
-      html += '<div class="provs mt-m">' + ps.map(providerCard).join('') + '</div>';
+      html += '<div class="provs">' + ps.map(providerCard).join('') + '</div>';
     } else {
-      html += '<div class="note mt-m">' + U.ic('cpu', 14) +
-        '<div>还没有可用模型。添加服务商、填 Key、选一个文案模型后才能调用大模型；' +
-        '不配置时只运行本机改写引擎。</div></div>';
+      html += '<div class="prov-empty">' + U.ic('cpu', 18) + '<span>还没有服务商</span></div>';
     }
 
     html += '<button class="btn btn-soft btn-block mt-m" data-act="provider-add">' +
       U.ic('plus', 15) + ' 添加服务商</button>';
-
-    html += '<div class="note mt-s">' + U.ic('key', 14) +
-      '<div>Key 只存在这台设备的浏览器里，不会上传。请求直接发给你填的服务商；' +
-      '遇到不给浏览器跨域的厂商（NVIDIA 等），自动经解析服务中转一次，Key 不落库。' +
-      (act ? '<br>当前默认：<b>' + esc(act.name || hostName(act.base)) + '</b>' : '') + '</div></div>' +
-      '<button class="btn btn-block mt-s" data-act="relay-set">' + U.ic('link', 15) + ' 跨域中转设置</button>';
+    html += '<button class="m-link" data-act="relay-set">' + U.ic('link', 14) + ' 跨域中转设置</button>';
 
     openSheet(html, { title: '模型服务商' });
   }
@@ -22868,32 +22954,22 @@ window.WJCreate = (function () {
     html += '<div class="presets">' + L.presets.map(function (x) {
       return '<button class="preset" data-act="use-preset" data-key="' + esc(x.key) + '">' + esc(x.name) + '</button>';
     }).join('') + '</div>';
-    html += '<div class="sec-sub" style="margin:-2px 0 10px">点一个填好地址，再粘贴 Key 就行</div>';
 
-    html += '<div class="field"><div class="field-head"><span class="lbl">名字</span>' +
-      '<span class="cnt">随手起，方便认</span></div>' +
-      '<input data-mfield="name" value="' + esc(draft.name) + '" placeholder="OpenAI / 智谱 / 硅基流动"></div>';
-    html += '<div class="field mt-s"><div class="field-head"><span class="lbl">Base URL</span>' +
-      '<span class="cnt">OpenAI 兼容</span></div>' +
-      '<input data-mfield="base" value="' + esc(draft.base) + '" placeholder="https://api.openai.com/v1" autocapitalize="off" autocorrect="off" spellcheck="false"></div>';
-    html += '<div class="field mt-s"><div class="field-head"><span class="lbl">API Key</span>' +
-      '<span class="cnt">只存本机</span></div>' +
-      '<input data-mfield="key" type="password" value="' + esc(draft.key) + '" placeholder="sk-..." autocapitalize="off" spellcheck="false"></div>';
+    html += '<div class="mfield"><label>名称</label>' +
+      '<input data-mfield="name" value="' + esc(draft.name) + '" placeholder="例如 DeepSeek" autocomplete="off"></div>';
+    html += '<div class="mfield"><label>Base URL</label>' +
+      '<input data-mfield="base" value="' + esc(draft.base) + '" placeholder="https://api.example.com/v1" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></div>';
+    html += '<div class="mfield"><label>API Key</label>' +
+      '<div class="mfield-row"><input data-mfield="key" type="password" value="' + esc(draft.key) + '" placeholder="sk-..." autocomplete="off" autocapitalize="off" spellcheck="false">' +
+      '<button type="button" class="mfield-eye" data-act="toggle-key">显示</button></div></div>';
     html += '<button class="btn btn-primary btn-block mt-s" data-act="fetch-models">' +
       U.ic('refresh', 16) + ' 连接并获取模型</button>';
     html += '<div id="modelStatus" class="mstat">' + modelStatHtml() + '</div>';
-    html += '<div class="sec-sub" style="margin:-4px 0 10px;line-height:1.65">' +
-      '允许浏览器直连的（<b>DeepSeek / 硅基流动 / 阿里百炼 / Kimi</b>）填完就能用；' +
-      '<b>智谱 GLM、OpenAI、NVIDIA</b> 这几家不发跨域头，必须经中转——要么配解析服务，要么换上面那几家。' +
-      '卡片上会直接标出这一家能不能直连。</div>';
     html += '<div id="modelToolbar">' + modelToolbarHtml() + '</div>';
     html += '<div id="modelList">' + modelListHtml() + '</div>';
     html += '<div id="modelSel" class="msel">' + modelSelHtml() + '</div>';
-    html += '<div class="madd"><input data-madd placeholder="列表里没有？手动填模型名" autocapitalize="off" spellcheck="false">' +
+    html += '<div class="madd"><input data-madd placeholder="模型名称" autocomplete="off" autocapitalize="off" spellcheck="false">' +
       '<button data-act="add-model">添加并测试</button></div>';
-    html += '<div class="note mt-s">' + U.ic('info', 14) +
-      '<div>「可用」不是看名字猜的：每次都会让模型真的写一句 20 字左右的中文，写不成句、要充值、没权限、无此模型的一律剔除。' +
-      '所以标了可用，拿去生成就一定出得来内容。</div></div>';
 
     openSheet(html, {
       title: draft.isNew ? '添加服务商' : '编辑服务商',
@@ -22910,7 +22986,7 @@ window.WJCreate = (function () {
         ' · 已确认可用 <b style="color:var(--ok)">' + s.ok + '</b>' +
         '<button class="mlink" data-act="probe-stop">停</button>';
     }
-    if (!s.all) return '还没拉取过模型列表';
+    if (!s.all) return '';
     var chatOk = s.ok - (s.imgOk || 0);
     return '文案 <b>' + s.chat + '</b> · 可用 <b style="color:var(--ok)">' + chatOk + '</b>' +
       ' · 待测 <b>' + Math.max(0, s.chat - s.chatOk - s.chatBad) + '</b>' +
@@ -22990,14 +23066,10 @@ window.WJCreate = (function () {
 
   function modelListHtml() {
     var all = (draft && draft.models) || [];
-    if (!all.length) {
-      return '<div class="note">' + U.ic('cpu', 14) +
-        '<div>点上面的按钮读 <b>/models</b>，把这家能用的模型全列出来。多数服务商有几百个，' +
-        '里面一半是向量、语音、审核模型，还有一半要额外充值，所以拉完会自动试一批、把不能用的标出来。</div></div>';
-    }
+    if (!all.length) return '';
     var list = modelVisible();
     if (!list.length) {
-      return '<div class="note">' + U.ic('alert', 14) + '<div>这个筛选下没有模型。换个词，或点「只看可用」取消筛选。</div></div>';
+      return '<div class="m-empty">没有匹配的模型</div>';
     }
     var show = draft.show || 40;
     var h = list.slice(0, show).map(modelRow).join('');
@@ -23008,10 +23080,9 @@ window.WJCreate = (function () {
   }
 
   function modelSelHtml() {
-    if (!draft) return '';
-    var c = draft.model ? esc(draft.model) : '未选';
-    return '当前文案：<b>' + c + '</b>' +
-      (draft.model ? '<button class="mlink" data-act="test-model" style="margin-top:6px">测一下当前文案模型</button>' : '');
+    if (!draft || !draft.model) return '';
+    return '当前文案：<b>' + esc(draft.model) + '</b>' +
+      '<button class="mlink" data-act="test-model" style="margin-top:6px">测一下当前文案模型</button>';
   }
 
   function renderModelArea(keepSearch) {
@@ -23245,14 +23316,8 @@ window.WJCreate = (function () {
     var cur = L.relayOverride() || '';
     var auto = L.parseBases();
     openSheet(
-      '<p style="color:var(--ink-2)">NVIDIA 这类厂商不返回跨域头，浏览器直连一定失败；' +
-      '智谱、百炼的地址规则也不一样。App 会先直连，失败后自动改用下面的通道代发一次，Key 只在这次请求里带上，不写进服务器。</p>' +
-      '<div class="field mt-m"><div class="field-head"><span class="lbl">中转地址</span>' +
-      '<span class="cnt">留空 = 自动</span></div>' +
-      '<input data-relay value="' + esc(cur) + '" placeholder="https://你的-worker.workers.dev" autocapitalize="off" spellcheck="false"></div>' +
-      '<div class="note mt-s">' + U.ic('globe', 14) +
-      '<div>自动使用解析服务：<b>' + esc(auto.length ? auto.join(' · ') : '未配置') + '</b><br>' +
-      '中转只放行 /models、/chat/completions 这几个路径。</div></div>',
+      '<div class="field"><div class="field-head"><span class="lbl">中转地址</span></div>' +
+      '<input data-relay value="' + esc(cur) + '" placeholder="https://你的-worker.workers.dev" autocapitalize="off" spellcheck="false"></div>',
       {
         title: '跨域中转',
         foot: '<button class="btn btn-primary btn-block" data-act="save-relay">保存</button>' +
@@ -23267,24 +23332,12 @@ window.WJCreate = (function () {
     var list = L.parseBases();
     var key = L.parseKey ? L.parseKey() : '';
     var html =
-      '<p style="color:var(--ink-2);line-height:1.6">浏览器读不了别人的网页（跨域限制），抓正文要有个接口代抓。' +
-      'App 已内置一个公共解析节点，粘贴链接即可自动抓正文，无需配置。' +
-      '想用更稳的自家服务，可在下面填自己的地址，填了就优先用你的。</p>' +
-
-      (list.length
-        ? '<div class="note mt-s" style="border-color:rgba(217,255,75,.28)">' + U.ic('check', 13) +
-          '<div>已配置 <b>' + list.length + '</b> 条服务地址，解析时优先用它们。</div></div>'
-        : '') +
-      '<div class="field mt-m"><div class="field-head"><span class="lbl">服务地址</span>' +
-      '<span class="sec-sub">一行一个，留空 = 用内置通道</span></div>' +
+      '<div class="field"><div class="field-head"><span class="lbl">服务地址</span></div>' +
       '<textarea data-field="parsebases" rows="2" spellcheck="false" placeholder="https://你的解析接口（可留空）">' +
       esc(list.join('\n')) + '</textarea></div>' +
-      '<div class="field mt-s"><div class="field-head"><span class="lbl">访问口令</span>' +
-      '<span class="sec-sub">接口设了口令才填，可留空</span></div>' +
+      '<div class="field mt-s"><div class="field-head"><span class="lbl">访问口令</span></div>' +
       '<input data-field="parsekey" value="' + esc(key) + '" spellcheck="false" placeholder="可留空"></div>' +
-      '<div id="parse-test" class="note mt-s">' + U.ic('info', 14) +
-      '<div>接口格式：<b>GET /api/health</b>（返回 {ok:true}）和 <b>GET /api/parse?url=</b>（返回 {ok,title,text}）。' +
-      '详细文档看仓库说明。</div></div>';
+      '<div id="parse-test" class="mstat"></div>';
     openSheet(html, {
       title: '解析服务',
       foot: '<button class="btn btn-primary btn-block" data-act="save-parse">保存并检测</button>' +
@@ -25040,6 +25093,16 @@ window.WJCreate = (function () {
         fetchModels();
         break;
 
+      case 'toggle-key': {
+        var keyInput = document.querySelector("[data-mfield='key']");
+        if (keyInput) {
+          var showing = keyInput.type === 'password';
+          keyInput.type = showing ? 'text' : 'password';
+          t.textContent = showing ? '隐藏' : '显示';
+        }
+        break;
+      }
+
       case 'use-preset': {
         if (!draft) break;
         var pr = L.presets.filter(function (x) { return x.key === t.dataset.key; })[0];
@@ -25515,24 +25578,21 @@ window.WJCreate = (function () {
     }).join('');
 
     var opts = [
-      { v: 'auto', name: '跟随系统', desc: '白天浅色、夜里深色' },
-      { v: 'dark', name: '深色', desc: '低亮度环境更省眼' },
-      { v: 'light', name: '浅色', desc: '强光下更清楚' }
+      { v: 'auto', name: '跟随系统', desc: '' },
+      { v: 'dark', name: '深色', desc: '' },
+      { v: 'light', name: '浅色', desc: '' }
     ];
-    var themeRows = state.skin === 'night' ? '<div class="note mt-m">' + U.ic('moon', 14) +
-      '<div>夜作本身是深色工作台，明暗切换对它是关闭的。</div></div>'
-      : '<div class="sec-head mt-m"><div class="h2" style="font-size:15px">明暗</div>' +
-        '<span class="sec-sub">当前：' + THEME_LABEL[state.theme] + '</span></div>' +
+    var themeRows = state.skin === 'night' ? ''
+      : '<div class="sec-head mt-m"><div class="h2" style="font-size:15px">明暗</div></div>' +
         '<div class="rows">' + opts.map(function (o) {
           return '<button class="row" data-act="set-theme" data-v="' + o.v + '">' +
             '<span class="ri">' + U.ic(o.v === 'light' ? 'sun' : o.v === 'dark' ? 'moon' : 'settings', 15) + '</span>' +
-            '<span class="rt"><b>' + o.name + '</b><small>' + o.desc + '</small></span>' +
+            '<span class="rt"><b>' + o.name + '</b></span>' +
             (state.theme === o.v ? '<span style="color:var(--acc)">' + U.ic('check', 15) + '</span>' : '') +
             '</button>';
         }).join('') + '</div>';
 
-    openSheet('<div class="sec-head"><div class="h2" style="font-size:15px">风格</div>' +
-      '<span class="sec-sub">三套随时切换</span></div><div class="skin-grid">' + cards + '</div>' + themeRows,
+    openSheet('<div class="sec-head"><div class="h2" style="font-size:15px">风格</div></div><div class="skin-grid">' + cards + '</div>' + themeRows,
       { title: '外观' });
   }
 

@@ -182,7 +182,6 @@ window.WJUI = (function () {
     h += '<div class="hero-copy">';
     h += '<div class="hero-row"><i class="dot pulse"></i><span class="eyebrow">本地运行 · 无需登录</span></div>';
     h += '<h1>把一条链接<br>写成<em>你的</em>稿</h1>';
-    h += '<p class="lead">粘一条链接，选一种语气，拿到能直接发布的成稿。原文、观点、原帖配图，一次给全。</p>';
     h += '</div>';
 
     h += '<aside class="hero-panel" aria-label="今日状态">';
@@ -195,30 +194,29 @@ window.WJUI = (function () {
     h += '<button class="btn btn-primary btn-block" data-act="start" data-mode="link">' + ic('link', 16) + ' 粘贴链接开始</button>';
     h += '<button class="mini-btn" style="width:100%;justify-content:center" data-act="tab" data-tab="rank">' +
       ic('fire', 13) + ' 看实时热榜</button>';
-    h += '<p class="hp-note">解析失败也可以直接粘全文，改写效果一样。所有内容只存在这台设备。</p>';
     h += '</aside>';
     h += '</section>';
 
     h += '<div class="entries">';
     h += '<button class="entry primary" data-act="tab" data-tab="create">' +
       '<span class="ico">' + ic('wand', 18) + '</span>' +
-      '<span class="etxt"><b>接任务原创</b><span>贴活动帖，拆任务、联网查证，写出自己的稿</span></span>' +
+      '<span class="etxt"><b>接任务原创</b></span>' +
       '<span class="arrow">' + ic('right', 16) + '</span></button>';
     h += '<button class="entry" data-act="start" data-mode="link">' +
       '<div class="ico">' + ic('link', 16) + '</div>' +
-      '<div class="etxt"><b>链接二创</b><span>公众号、头条、新闻链接，抓正文改写</span></div></button>';
+      '<div class="etxt"><b>链接二创</b></div></button>';
     h += '<button class="entry" data-act="start" data-mode="text">' +
       '<div class="ico">' + ic('text', 16) + '</div>' +
-      '<div class="etxt"><b>文案改写</b><span>已有稿子，换风格换平台</span></div></button>';
+      '<div class="etxt"><b>文案改写</b></div></button>';
     h += '<button class="entry" data-act="start" data-mode="merge">' +
       '<div class="ico">' + ic('layers', 16) + '</div>' +
-      '<div class="etxt"><b>双素材融合</b><span>两篇合一，做出信息增量</span></div></button>';
+      '<div class="etxt"><b>双素材融合</b></div></button>';
     h += '<button class="entry" data-act="comment-start">' +
       '<div class="ico">' + ic('message', 16) + '</div>' +
-      '<div class="etxt"><b>写条评论</b><span>贴链接或正文，只出评论，挑一条就发</span></div></button>';
+      '<div class="etxt"><b>写条评论</b></div></button>';
     h += '</div>';
 
-    h += '<div class="ver">文匠 ' + (state.version || 'v3.0') + '<br>本地优先，解析与模型都能自己配</div>';
+    h += '<div class="ver">文匠 ' + (state.version || 'v3.0') + '</div>';
     return '<div class="screen">' + h + '</div>';
   }
 
@@ -286,11 +284,9 @@ window.WJUI = (function () {
 
     h += '<div class="panel" style="padding:16px">' +
       '<div style="font-size:14px;font-weight:600;color:var(--ink)">公众号没有公开热榜</div>' +
-      '<div class="sec-sub" style="margin-top:6px;line-height:1.65">微信不对外提供公众号热文榜。要看某篇公众号文章，把链接贴进来就能取正文。</div>' +
+
       '<button class="btn btn-soft btn-block mt-m" data-act="wx-parse">' + ic('link', 15) + ' 粘贴链接解析</button></div>';
 
-    h += '<div class="note">' + ic('globe', 14) +
-      '<div>数据来自微博、知乎、头条、百度、抖音、B 站等公开接口，只保留标题与热度。抓取失败会明确显示，不用假数据填充。</div></div>';
     h += '</aside></div>';
 
     h += '</div>';
@@ -313,14 +309,13 @@ window.WJUI = (function () {
     h += '<div class="cm-grid"><div class="cm-left">';
 
     if (c.mode === 'link') {
-      h += '<div class="field mt-m"><div class="field-head"><span class="lbl">链接地址</span>' +
-        '<span class="cnt">' + (c.link1 ? '已粘贴' : '公众号 / 头条 / 新闻站') + '</span></div>' +
+      h += '<div class="field mt-m"><div class="field-head"><span class="lbl">链接地址</span></div>' +
         '<textarea class="url" data-field="link1" placeholder="https://mp.weixin.qq.com/s/...">' + esc(c.link1) + '</textarea>' +
         '<div class="foot"><button class="mini-btn" data-act="paste">' + ic('copy', 12) + ' 从剪贴板</button>' +
         (c.link1 ? '<button class="mini-btn" data-act="clear-compose">' + ic('close', 12) + ' 清空</button>' : '') +
         '<button class="mini-btn" data-act="preview-link">' + ic('search', 12) + ' 先解析看看</button>' +
         '<button class="mini-btn" data-act="start" data-mode="text">' + ic('text', 12) + ' 直接粘全文</button>' +
-        '<div class="spacer"></div><span class="sec-sub">解析不通就直接粘全文，改写效果一样</span></div></div>';
+        '</div></div>';
     if (c.preview) {
       h += '<div class="pv">' +
         '<div class="pv-h"><b>' + esc(c.preview.title || '已取到正文') + '</b>' +
@@ -338,7 +333,7 @@ window.WJUI = (function () {
         '<div class="foot"><button class="mini-btn" data-act="paste-clip">' + ic('copy', 12) + ' 读剪贴板</button>' +
         '<button class="mini-btn" data-act="example">' + ic('sparkle', 12) + ' 用示例素材</button>' +
         (c.text1 ? '<button class="mini-btn" data-act="clear-compose">' + ic('close', 12) + ' 清空</button>' : '') +
-        '<div class="spacer"></div><span class="sec-sub">不会上传到任何服务器</span></div></div>';
+        '</div></div>';
     if (c.sourceImages && c.sourceImages.length) {
       h += '<div class="pv"><div class="pv-h"><b>原文配图</b>' +
         '<span class="pv-m">' + c.sourceImages.length + ' 张，已带进成稿</span></div>' +
@@ -356,41 +351,34 @@ window.WJUI = (function () {
       h += '<div class="field mt-s"><div class="field-head"><span class="lbl">素材 B</span>' +
         '<span class="cnt"><span data-cnt="text2">0</span> 字</span></div>' +
         '<textarea data-field="text2" placeholder="第二篇素材：不同角度、补充案例">' + esc(c.text2) + '</textarea></div>';
-      h += '<div class="note mt-s">' + ic('layers', 13) +
-        '<div>融合两篇的主旨与新事实，输出第三篇。这是产生<b>信息增量</b>的做法，不是换词洗稿。</div></div>';
+      h += '';
     }
 
     h += '</div><div class="cm-right">';
 
     /* 风格 */
-    h += '<div class="sec"><div class="sec-head"><div class="h2" style="font-size:15px">风格</div>' +
-      '<span class="sec-sub" data-style-tip>' + esc(styleDesc(c.style)) + '</span></div>';
+    h += '<div class="sec"><div class="sec-head"><div class="h2" style="font-size:15px">风格</div></div>';
     h += '<div class="hscroll" style="padding-bottom:2px">' + D.STYLES.map(function (s) {
       return '<button class="stylecard' + (c.style === s.key ? ' on' : '') + '" data-act="style" data-style="' + s.key + '">' +
-        '<i>' + ic(s.icon, 15) + '</i><b>' + esc(s.short) + '</b><span>' + esc(s.tone) + '</span></button>';
+        '<i>' + ic(s.icon, 15) + '</i><b>' + esc(s.short) + '</b></button>';
     }).join('') + '</div></div>';
 
     /* 强度 */
-    h += '<div class="sec"><div class="sec-head"><div class="h2" style="font-size:15px">改写强度</div>' +
-      '<span class="sec-sub">' + esc(strengthDesc(c.strength)) + '</span></div>';
+    h += '<div class="sec"><div class="sec-head"><div class="h2" style="font-size:15px">改写强度</div></div>';
     h += '<div class="seg" data-seg="strength"><span class="thumb"></span>' +
       D.STRENGTHS.map(function (s) {
         return '<button data-act="strength" data-strength="' + s.key + '" class="' + (c.strength === s.key ? 'on' : '') + '">' + esc(s.name) + '</button>';
       }).join('') + '</div></div>';
 
     /* 平台 */
-    h += '<div class="sec"><div class="sec-head"><div class="h2" style="font-size:15px">发布平台</div>' +
-      '<span class="sec-sub">决定结构、句长与语气</span></div>';
+    h += '<div class="sec"><div class="sec-head"><div class="h2" style="font-size:15px">发布平台</div></div>';
     h += '<div class="hscroll">' + D.PLATFORMS.map(function (p) {
       return '<button class="chip' + (c.platform === p.key ? ' on' : '') + '" data-act="platform" data-platform="' + p.key + '">' + esc(p.name) + '</button>';
     }).join('') + '</div>';
-    h += '<div class="sec-sub" data-platform-hint style="margin-top:8px;line-height:1.6">' +
-      esc(window.WJEngine.platformHint(c.platform)) + '</div></div>';
+    h += '</div>';
 
     /* 目标字数：用户定，不让平台替他决定 */
-    var lenTipText = window.WJEngine.lenTip(c.text1, c.words);
-    h += '<div class="sec"><div class="sec-head"><div class="h2" style="font-size:15px">目标字数</div>' +
-      '<span class="sec-sub" data-lentip>' + esc(lenTipText) + '</span></div>';
+    h += '<div class="sec"><div class="sec-head"><div class="h2" style="font-size:15px">目标字数</div></div>';
     h += '<div class="hscroll">' + D.LENGTHS.map(function (l) {
       return '<button class="chip' + (Number(c.words) === l.key ? ' on' : '') + '" data-act="words" data-words="' + l.key + '">' + esc(l.name) + '</button>';
     }).join('') + '</div></div>';
@@ -398,7 +386,7 @@ window.WJUI = (function () {
     /* 高级 */
     h += '<div class="sec"><button class="row row-card" data-act="toggle-adv">' +
       '<span class="ri">' + ic('settings', 15) + '</span>' +
-      '<span class="rt"><b>更多控制</b><small>' + (c.adv ? '已展开' : '自定义要求 · 去 AI 味 · 保真') + '</small></span>' +
+      '<span class="rt"><b>更多控制</b></span>' +
       '<span class="chev' + (c.adv ? ' is-open' : '') + '">' + ic('right', 15) + '</span></button>';
 
     if (c.adv) {
@@ -406,8 +394,8 @@ window.WJUI = (function () {
         '<textarea style="min-height:64px" data-field="extra" placeholder="例如：结尾加一句提问；不要出现「赋能」「闭环」这类词">' + esc(c.extra) + '</textarea></div>';
 
       h += '<div class="rows mt-s">' +
-        rowSwitch('sparkle', '去 AI 味', '删掉模板腔与排比句', c.deai, 'deai') +
-        rowSwitch('shield', '事实保真', '数字、人名、引语不改', c.faithful, 'faithful') +
+        rowSwitch('sparkle', '去 AI 味', '', c.deai, 'deai') +
+        rowSwitch('shield', '事实保真', '', c.faithful, 'faithful') +
         '</div>';
     }
     h += '</div></div></div></div>';
@@ -416,8 +404,7 @@ window.WJUI = (function () {
     var left = Math.max(0, state.quota.total - state.quota.used);
     h += '<div class="dock"><div class="dock-row" style="margin-bottom:8px;align-items:center">' +
       quotaPill(state) +
-      '<div class="spacer"></div>' +
-      '<span class="sec-sub">' + esc(styleName(c.style)) + ' · ' + esc(strengthName(c.strength)) + '</span></div>' +
+      '</div>' +
       '<button class="btn btn-primary btn-lg btn-block" data-act="generate"' + (left <= 0 ? ' disabled' : '') + '>' +
       ic('sparkle', 17) + (left <= 0 ? '今日额度已用完' : '开始改写') + '</button></div>';
 
@@ -426,7 +413,7 @@ window.WJUI = (function () {
 
   function rowSwitch(icon, title, desc, on, act) {
     return '<div class="row"><span class="ri">' + ic(icon, 14) + '</span>' +
-      '<span class="rt"><b>' + title + '</b><small>' + desc + '</small></span>' +
+      '<span class="rt"><b>' + title + '</b>' + (desc ? '<small>' + desc + '</small>' : '') + '</span>' +
       '<button class="sw' + (on ? ' on' : '') + '" data-act="toggle" data-key="' + act + '"></button></div>';
   }
 
@@ -452,7 +439,6 @@ window.WJUI = (function () {
   function commentView(state) {
     var c = state.comment;
     var h = '<div class="screen tight">';
-    h += '<p class="sec-sub" style="line-height:1.7">只出评论，不改写。粘一条链接或一段正文，按普通读者的口气写几条，挑一条复制就能发。</p>';
 
     h += '<div class="seg mt-m" data-seg="cmode"><span class="thumb"></span>' +
       ['link|链接', 'text|正文'].map(function (x) {
@@ -461,27 +447,24 @@ window.WJUI = (function () {
       }).join('') + '</div>';
 
     if (c.mode === 'link') {
-      h += '<div class="field mt-m"><div class="field-head"><span class="lbl">链接地址</span>' +
-        '<span class="cnt">' + (c.link ? '已粘贴' : '微博 / 小红书 / 公众号 / 抖音') + '</span></div>' +
+      h += '<div class="field mt-m"><div class="field-head"><span class="lbl">链接地址</span></div>' +
         '<textarea class="tall" style="min-height:84px;height:84px" data-field="clink" placeholder="https://...">' + esc(c.link) + '</textarea>' +
         '<div class="foot"><button class="mini-btn" data-act="cpaste">' + ic('copy', 12) + ' 从剪贴板</button>' +
         (c.link ? '<button class="mini-btn" data-act="cclear">' + ic('close', 12) + ' 清空</button>' : '') +
-        '<div class="spacer"></div><span class="sec-sub">解析后只用来写评论</span></div></div>';
+        '</div></div>';
     } else {
       h += '<div class="field mt-m"><div class="field-head"><span class="lbl">原文</span>' +
         '<span class="cnt">' + ((c.text || '').trim().length || '') + (c.text ? ' 字' : '') + '</span></div>' +
         '<textarea class="tall" style="min-height:140px" data-field="ctext" placeholder="把要评论的帖子正文粘进来，至少 30 字。">' + esc(c.text) + '</textarea></div>';
     }
 
-    h += '<div class="sec"><div class="sec-head"><div class="h2" style="font-size:15px">要几条</div>' +
-      '<span class="sec-sub">够挑就行，不用刷屏</span></div>' +
+    h += '<div class="sec"><div class="sec-head"><div class="h2" style="font-size:15px">要几条</div></div>' +
       '<div class="seg" data-seg="cnum"><span class="thumb"></span>' +
       [2, 4, 6].map(function (n) {
         return '<button data-act="cnum" data-n="' + n + '" class="' + (c.n === n ? 'on' : '') + '">' + n + ' 条</button>';
       }).join('') + '</div></div>';
 
-    h += '<div class="sec"><div class="sec-head"><div class="h2" style="font-size:15px">口气</div>' +
-      '<span class="sec-sub">' + esc(c.tone === 'sharp' ? '不客气，但讲道理' : c.tone === 'info' ? '补充信息，像内行' : '有共鸣，不肉麻') + '</span></div>' +
+    h += '<div class="sec"><div class="sec-head"><div class="h2" style="font-size:15px">口气</div></div>' +
       '<div class="hscroll">' +
       [['warm', '真诚共鸣'], ['sharp', '犀利一点'], ['info', '补充内情']].map(function (x) {
         return '<button class="chip' + (c.tone === x[0] ? ' on' : '') + '" data-act="ctone" data-tone="' + x[0] + '">' + x[1] + '</button>';
@@ -490,8 +473,7 @@ window.WJUI = (function () {
     if (c.err) h += '<div class="note warn mt-m">' + ic('alert', 14) + '<div>' + esc(c.err) + '</div></div>';
 
     if (c.list && c.list.length) {
-      h += '<div class="sec-head mt-m"><div class="h2" style="font-size:15px">可以这么评</div>' +
-        '<span class="sec-sub">' + c.list.length + ' 条 · 点整条复制</span></div>';
+      h += '<div class="sec-head mt-m"><div class="h2" style="font-size:15px">可以这么评</div></div>';
       h += c.list.map(function (x) {
         return '<button class="cm" data-act="copy" data-text="' + esc(x) + '">' +
           '<span class="cm-t">' + esc(x) + '</span>' +
@@ -504,7 +486,7 @@ window.WJUI = (function () {
     h += '<div style="height:104px"></div></div>';
 
     h += '<div class="dock"><div class="dock-row" style="margin-bottom:8px;align-items:center">' +
-      quotaPill(state) + '<div class="spacer"></div><span class="sec-sub">' + c.n + ' 条 · 真人语气</span></div>' +
+      quotaPill(state) + '</div>' +
       '<button class="btn btn-primary btn-lg btn-block" data-act="cmake"' + (c.busy ? ' disabled' : '') + '>' +
       ic('sparkle', 17) + (c.busy ? '正在写…' : '生成评论') + '</button></div>';
     return h;
@@ -576,7 +558,7 @@ window.WJUI = (function () {
       h += '<div class="note mt-m">' + ic('shield', 14) +
         '<div>发布时建议勾选平台的「AI 辅助创作」声明。<b>复制全文会自动附带声明</b>（可在「我的」关闭）。</div></div>';
     } else if (tab === 'titles') {
-      h += '<div class="sec-head mt-m"><div class="h2" style="font-size:15px">标题候选</div><span class="sec-sub">点一下替换</span></div>';
+      h += '<div class="sec-head mt-m"><div class="h2" style="font-size:15px">标题候选</div></div>';
       h += '<div class="panel" style="padding:2px 16px">' + r.titles.map(function (t, i) {
         return '<button class="ttl' + (t === r.title ? ' on' : '') + '" data-act="pick-title" data-t="' + i + '">' +
           '<span class="idx">' + (i + 1) + '</span><span class="txt">' + esc(t) + '</span>' +
@@ -624,7 +606,7 @@ window.WJUI = (function () {
     });
     imgs = imgs.slice(0, 8);
     var h = '<div class="sec-head mt-m"><div class="h2" style="font-size:15px">原文配图</div>' +
-      '<span class="sec-sub">' + (imgs.length ? imgs.length + ' 张 · 取自原文' : '取自原文页面，真实可考') + '</span></div>';
+      '<span class="sec-sub">' + (imgs.length ? imgs.length + ' 张' : '') + '</span></div>';
 
     /* 封面：沿用原文里选定的一张 */
     if (r.cover) {
@@ -703,7 +685,7 @@ window.WJUI = (function () {
       '<span class="mono" style="font-size:12px"><b>' + left + '</b> <span class="muted">/ ' + state.quota.total + '</span></span></div>' +
       '<div class="bar"><i style="width:' + Math.round((left / state.quota.total) * 100) + '%"></i></div>' +
       '<div style="display:flex;align-items:center;gap:8px;margin-top:11px">' +
-      '<span class="sec-sub">每日 0 点重置</span><div class="spacer"></div>' +
+      '<div class="spacer"></div>' +
       '<button class="mini-btn" data-act="open-quota">' + ic('zap', 12) + ' 补充额度</button></div></div>';
 
     /* 模型：读多服务商列表，别再读 migrate 后已经清空的老字段 */
@@ -713,12 +695,11 @@ window.WJUI = (function () {
     if (!act) act = ps[0] || null;
     var chatOn = null;
     for (var ci = 0; ci < ps.length; ci++) { if (ps[ci].model) { chatOn = ps[ci]; break; } }
-    var chatName = chatOn ? (chatOn.model + (chatOn.name ? ' · ' + chatOn.name : '')) : '';
-    h += '<div class="sec"><div class="sec-head"><div class="h2" style="font-size:15px">生成引擎</div>' +
-      '<span class="sec-sub">' + (chatOn ? '已接入 ' + ps.length + ' 家 · 走你的额度' : '未配置自有模型') + '</span></div>';
+    h += '<div class="sec"><div class="sec-head"><div class="h2" style="font-size:15px">生成引擎</div></div>';
     h += '<div class="rows">';
     h += '<button class="row" data-act="open-model"><span class="ri">' + ic('cpu', 15) + '</span>' +
-      '<span class="rt"><b>大模型配置</b><small>' + esc(chatName || '未选择模型，使用本机规则引擎') + '</small></span>' +
+      '<span class="rt"><b>大模型配置</b></span>' +
+      '<span class="rv">' + (chatOn ? '已接入' : '未配置') + '</span>' +
       '<span class="chev">' + ic('right', 15) + '</span></button>';
     h += '</div></div>';
 
@@ -731,14 +712,14 @@ window.WJUI = (function () {
       '<span class="chev">' + ic('right', 15) + '</span></button>';
     h += rowLike('shield', '复制时附带 AI 声明', s.declare ? '已开启' : '已关闭', 'toggle', 'declare', true, s.declare);
     h += '<button class="row" data-act="install-app"><span class="ri">' + ic('download', 15) + '</span>' +
-      '<span class="rt"><b>装到主屏幕</b><small>全屏打开、断网可用</small></span>' +
+      '<span class="rt"><b>装到主屏幕</b></span>' +
       '<span class="chev">' + ic('right', 15) + '</span></button>';
     var themeName = state.theme === 'light' ? '浅色' : state.theme === 'dark' ? '深色' : '跟随系统';
     var skinName = ({ glass: '玻璃', ink: '铅字', night: '夜作' })[state.skin] || '玻璃';
     /* 夜作强制深色，写「跟随系统」会骗人 */
     if (state.skin === 'night') themeName = '深色';
     h += '<button class="row" data-act="theme"><span class="ri">' + ic('layers', 15) + '</span>' +
-      '<span class="rt"><b>界面风格</b><small>三套皮肤 · 玻璃 / 铅字 / 夜作</small></span>' +
+      '<span class="rt"><b>界面风格</b></span>' +
       '<span class="rv">' + skinName + ' · ' + themeName + '</span>' +
       '<span class="chev">' + ic('right', 15) + '</span></button>';
     h += '</div></div>';
@@ -747,25 +728,26 @@ window.WJUI = (function () {
     h += '<div class="sec"><div class="sec-head"><div class="h2" style="font-size:15px">关于</div></div>';
     h += '<div class="rows">';
     h += '<button class="row" data-act="open-data"><span class="ri">' + ic('globe', 15) + '</span>' +
-      '<span class="rt"><b>数据来源与标注规则</b><small>哪些是实时数据，哪些是示例</small></span>' +
+      '<span class="rt"><b>数据来源与标注规则</b></span>' +
       '<span class="chev">' + ic('right', 15) + '</span></button>';
     var _pbs = window.WJLive.parseBases ? window.WJLive.parseBases() : [window.WJLive.parseBase()].filter(Boolean);
     var _pbName = !_pbs.length ? '未配置'
       : (_pbs.length === 1 && _pbs[0] === window.WJLive.CLOUD_DEFAULT ? '默认节点'
         : _pbs.length + ' 条通道');
     h += '<button class="row" data-act="parse-service"><span class="ri">' + ic('wand', 15) + '</span>' +
-      '<span class="rt"><b>解析服务</b><small>' + (_pbs.length ? '内置节点 · 粘贴链接即可抓正文' : '未配置') + '</small></span>' +
+      '<span class="rt"><b>解析服务</b></span>' +
       '<span class="rv"' + (_pbs.length ? '' : ' style="color:var(--warn)"') + '>' + _pbName + '</span>' +
       '<span class="chev">' + ic('right', 15) + '</span></button>';
 
     h += '<button class="row" data-act="open-compliance"><span class="ri">' + ic('shield', 15) + '</span>' +
-      '<span class="rt"><b>合规说明</b><small>AI 标识、原创声明、平台规则</small></span>' +
+      '<span class="rt"><b>合规说明</b></span>' +
       '<span class="chev">' + ic('right', 15) + '</span></button>';
     h += '<button class="row" data-act="open-about"><span class="ri">' + ic('help', 15) + '</span>' +
-      '<span class="rt"><b>关于文匠</b><small>版本 ' + (state.version || 'v2.0') + '</small></span>' +
+      '<span class="rt"><b>关于文匠</b></span>' +
+      '<span class="rv">' + (state.version || 'v2.0') + '</span>' +
       '<span class="chev">' + ic('right', 15) + '</span></button>';
     h += '<button class="row" data-act="clear-all"><span class="ri" style="color:var(--danger)">' + ic('trash', 15) + '</span>' +
-      '<span class="rt"><b style="color:var(--danger)">清除本机数据</b><small>作品、额度、配置全部重置</small></span></button>';
+      '<span class="rt"><b style="color:var(--danger)">清除本机数据</b></span></button>';
     h += '</div></div>';
 
     h += '<div class="ver">WENJIANG ' + (state.version || 'v3.0') + ' · 本地优先</div>';

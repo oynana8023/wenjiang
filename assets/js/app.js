@@ -6,7 +6,7 @@
 
   var D = window.WJData, E = window.WJEngine, L = window.WJLive, U = window.WJUI, C = window.WJCreate;
 
-  var VERSION = 'v3.12.0';
+  var VERSION = 'v3.12.1';
   var DAILY = 20;
   var KEY = 'wj.v2';
 
@@ -1740,29 +1740,15 @@
 
   var draft = null;   /* 正在编辑的服务商草稿（含模型列表），保存前不落盘 */
 
-  function provSummary(p) {
-    var bits = [];
-    if (p.model) bits.push('文案 ' + p.model);
-    var ms = (p.models || []).filter(function (m) { return m.kind !== 'other'; });
-    var ok = ms.filter(function (m) { return m.status === 'ok'; }).length;
-    if (ms.length) bits.push('已验证 ' + ok + '/' + ms.length);
-    return bits.join(' · ') || '还没选模型';
-  }
-
   function providerCard(p) {
     var isActive = p.id === state.settings.activeId;
-    var blocked = L.corsBlockedName ? L.corsBlockedName(p.base) : '';
-    var direct = blocked ? ('浏览器直连：不可（' + blocked + ' 不发跨域头，要中转）')
-      : (L.CORS_FRIENDLY && L.CORS_FRIENDLY.test(hostName(p.base) || '') ? '浏览器直连：可用（实测允许跨域）' : '');
     return '<div class="prov' + (isActive ? ' on' : '') + '">' +
       '<div class="pv-top">' +
       '<div class="pv-name">' + esc(p.name || hostName(p.base) || '未命名') +
       (isActive ? '<span class="pv-badge">默认</span>' : '') + '</div>' +
       '<div class="pv-host">' + esc(hostName(p.base) || '未填地址') + '</div>' +
       '</div>' +
-      '<div class="pv-meta">' + esc(provSummary(p)) + '</div>' +
-      (direct ? '<div class="pv-note" style="color:' + (blocked ? 'var(--warn)' : 'var(--acc)') + '">' + esc(direct) + '</div>' : '') +
-      (p.imgNote ? '<div class="pv-note">' + esc(p.imgNote) + '</div>' : '') +
+      '<div class="pv-meta">' + esc(p.model || '未选择模型') + '</div>' +
       '<div class="pv-acts">' +
       (isActive ? '' : '<button data-act="provider-default" data-id="' + p.id + '">设为默认</button>') +
       '<button data-act="provider-edit" data-id="' + p.id + '">编辑</button>' +
@@ -1772,25 +1758,17 @@
 
   function openModelSheet() {
     var ps = providers();
-    var act = activeProvider();
-    var html = '<p style="color:var(--ink-2)">可以同时接好几家服务商。生成时<b>只用你设为默认的那一个</b>，等它写完为止——推理模型思考久也不会被中途换掉。只有它明确报错时才会提示你，要不要换模型由你决定。</p>';
+    var html = '';
 
     if (ps.length) {
-      html += '<div class="provs mt-m">' + ps.map(providerCard).join('') + '</div>';
+      html += '<div class="provs">' + ps.map(providerCard).join('') + '</div>';
     } else {
-      html += '<div class="note mt-m">' + U.ic('cpu', 14) +
-        '<div>还没有可用模型。添加服务商、填 Key、选一个文案模型后才能调用大模型；' +
-        '不配置时只运行本机改写引擎。</div></div>';
+      html += '<div class="prov-empty">' + U.ic('cpu', 18) + '<span>还没有服务商</span></div>';
     }
 
     html += '<button class="btn btn-soft btn-block mt-m" data-act="provider-add">' +
       U.ic('plus', 15) + ' 添加服务商</button>';
-
-    html += '<div class="note mt-s">' + U.ic('key', 14) +
-      '<div>Key 只存在这台设备的浏览器里，不会上传。请求直接发给你填的服务商；' +
-      '遇到不给浏览器跨域的厂商（NVIDIA 等），自动经解析服务中转一次，Key 不落库。' +
-      (act ? '<br>当前默认：<b>' + esc(act.name || hostName(act.base)) + '</b>' : '') + '</div></div>' +
-      '<button class="btn btn-block mt-s" data-act="relay-set">' + U.ic('link', 15) + ' 跨域中转设置</button>';
+    html += '<button class="m-link" data-act="relay-set">' + U.ic('link', 14) + ' 跨域中转设置</button>';
 
     openSheet(html, { title: '模型服务商' });
   }
@@ -1850,32 +1828,22 @@
     html += '<div class="presets">' + L.presets.map(function (x) {
       return '<button class="preset" data-act="use-preset" data-key="' + esc(x.key) + '">' + esc(x.name) + '</button>';
     }).join('') + '</div>';
-    html += '<div class="sec-sub" style="margin:-2px 0 10px">点一个填好地址，再粘贴 Key 就行</div>';
 
-    html += '<div class="field"><div class="field-head"><span class="lbl">名字</span>' +
-      '<span class="cnt">随手起，方便认</span></div>' +
-      '<input data-mfield="name" value="' + esc(draft.name) + '" placeholder="OpenAI / 智谱 / 硅基流动"></div>';
-    html += '<div class="field mt-s"><div class="field-head"><span class="lbl">Base URL</span>' +
-      '<span class="cnt">OpenAI 兼容</span></div>' +
-      '<input data-mfield="base" value="' + esc(draft.base) + '" placeholder="https://api.openai.com/v1" autocapitalize="off" autocorrect="off" spellcheck="false"></div>';
-    html += '<div class="field mt-s"><div class="field-head"><span class="lbl">API Key</span>' +
-      '<span class="cnt">只存本机</span></div>' +
-      '<input data-mfield="key" type="password" value="' + esc(draft.key) + '" placeholder="sk-..." autocapitalize="off" spellcheck="false"></div>';
+    html += '<div class="mfield"><label>名称</label>' +
+      '<input data-mfield="name" value="' + esc(draft.name) + '" placeholder="例如 DeepSeek" autocomplete="off"></div>';
+    html += '<div class="mfield"><label>Base URL</label>' +
+      '<input data-mfield="base" value="' + esc(draft.base) + '" placeholder="https://api.example.com/v1" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></div>';
+    html += '<div class="mfield"><label>API Key</label>' +
+      '<div class="mfield-row"><input data-mfield="key" type="password" value="' + esc(draft.key) + '" placeholder="sk-..." autocomplete="off" autocapitalize="off" spellcheck="false">' +
+      '<button type="button" class="mfield-eye" data-act="toggle-key">显示</button></div></div>';
     html += '<button class="btn btn-primary btn-block mt-s" data-act="fetch-models">' +
       U.ic('refresh', 16) + ' 连接并获取模型</button>';
     html += '<div id="modelStatus" class="mstat">' + modelStatHtml() + '</div>';
-    html += '<div class="sec-sub" style="margin:-4px 0 10px;line-height:1.65">' +
-      '允许浏览器直连的（<b>DeepSeek / 硅基流动 / 阿里百炼 / Kimi</b>）填完就能用；' +
-      '<b>智谱 GLM、OpenAI、NVIDIA</b> 这几家不发跨域头，必须经中转——要么配解析服务，要么换上面那几家。' +
-      '卡片上会直接标出这一家能不能直连。</div>';
     html += '<div id="modelToolbar">' + modelToolbarHtml() + '</div>';
     html += '<div id="modelList">' + modelListHtml() + '</div>';
     html += '<div id="modelSel" class="msel">' + modelSelHtml() + '</div>';
-    html += '<div class="madd"><input data-madd placeholder="列表里没有？手动填模型名" autocapitalize="off" spellcheck="false">' +
+    html += '<div class="madd"><input data-madd placeholder="模型名称" autocomplete="off" autocapitalize="off" spellcheck="false">' +
       '<button data-act="add-model">添加并测试</button></div>';
-    html += '<div class="note mt-s">' + U.ic('info', 14) +
-      '<div>「可用」不是看名字猜的：每次都会让模型真的写一句 20 字左右的中文，写不成句、要充值、没权限、无此模型的一律剔除。' +
-      '所以标了可用，拿去生成就一定出得来内容。</div></div>';
 
     openSheet(html, {
       title: draft.isNew ? '添加服务商' : '编辑服务商',
@@ -1892,7 +1860,7 @@
         ' · 已确认可用 <b style="color:var(--ok)">' + s.ok + '</b>' +
         '<button class="mlink" data-act="probe-stop">停</button>';
     }
-    if (!s.all) return '还没拉取过模型列表';
+    if (!s.all) return '';
     var chatOk = s.ok - (s.imgOk || 0);
     return '文案 <b>' + s.chat + '</b> · 可用 <b style="color:var(--ok)">' + chatOk + '</b>' +
       ' · 待测 <b>' + Math.max(0, s.chat - s.chatOk - s.chatBad) + '</b>' +
@@ -1972,14 +1940,10 @@
 
   function modelListHtml() {
     var all = (draft && draft.models) || [];
-    if (!all.length) {
-      return '<div class="note">' + U.ic('cpu', 14) +
-        '<div>点上面的按钮读 <b>/models</b>，把这家能用的模型全列出来。多数服务商有几百个，' +
-        '里面一半是向量、语音、审核模型，还有一半要额外充值，所以拉完会自动试一批、把不能用的标出来。</div></div>';
-    }
+    if (!all.length) return '';
     var list = modelVisible();
     if (!list.length) {
-      return '<div class="note">' + U.ic('alert', 14) + '<div>这个筛选下没有模型。换个词，或点「只看可用」取消筛选。</div></div>';
+      return '<div class="m-empty">没有匹配的模型</div>';
     }
     var show = draft.show || 40;
     var h = list.slice(0, show).map(modelRow).join('');
@@ -1990,10 +1954,9 @@
   }
 
   function modelSelHtml() {
-    if (!draft) return '';
-    var c = draft.model ? esc(draft.model) : '未选';
-    return '当前文案：<b>' + c + '</b>' +
-      (draft.model ? '<button class="mlink" data-act="test-model" style="margin-top:6px">测一下当前文案模型</button>' : '');
+    if (!draft || !draft.model) return '';
+    return '当前文案：<b>' + esc(draft.model) + '</b>' +
+      '<button class="mlink" data-act="test-model" style="margin-top:6px">测一下当前文案模型</button>';
   }
 
   function renderModelArea(keepSearch) {
@@ -2227,14 +2190,8 @@
     var cur = L.relayOverride() || '';
     var auto = L.parseBases();
     openSheet(
-      '<p style="color:var(--ink-2)">NVIDIA 这类厂商不返回跨域头，浏览器直连一定失败；' +
-      '智谱、百炼的地址规则也不一样。App 会先直连，失败后自动改用下面的通道代发一次，Key 只在这次请求里带上，不写进服务器。</p>' +
-      '<div class="field mt-m"><div class="field-head"><span class="lbl">中转地址</span>' +
-      '<span class="cnt">留空 = 自动</span></div>' +
-      '<input data-relay value="' + esc(cur) + '" placeholder="https://你的-worker.workers.dev" autocapitalize="off" spellcheck="false"></div>' +
-      '<div class="note mt-s">' + U.ic('globe', 14) +
-      '<div>自动使用解析服务：<b>' + esc(auto.length ? auto.join(' · ') : '未配置') + '</b><br>' +
-      '中转只放行 /models、/chat/completions 这几个路径。</div></div>',
+      '<div class="field"><div class="field-head"><span class="lbl">中转地址</span></div>' +
+      '<input data-relay value="' + esc(cur) + '" placeholder="https://你的-worker.workers.dev" autocapitalize="off" spellcheck="false"></div>',
       {
         title: '跨域中转',
         foot: '<button class="btn btn-primary btn-block" data-act="save-relay">保存</button>' +
@@ -2249,24 +2206,12 @@
     var list = L.parseBases();
     var key = L.parseKey ? L.parseKey() : '';
     var html =
-      '<p style="color:var(--ink-2);line-height:1.6">浏览器读不了别人的网页（跨域限制），抓正文要有个接口代抓。' +
-      'App 已内置一个公共解析节点，粘贴链接即可自动抓正文，无需配置。' +
-      '想用更稳的自家服务，可在下面填自己的地址，填了就优先用你的。</p>' +
-
-      (list.length
-        ? '<div class="note mt-s" style="border-color:rgba(217,255,75,.28)">' + U.ic('check', 13) +
-          '<div>已配置 <b>' + list.length + '</b> 条服务地址，解析时优先用它们。</div></div>'
-        : '') +
-      '<div class="field mt-m"><div class="field-head"><span class="lbl">服务地址</span>' +
-      '<span class="sec-sub">一行一个，留空 = 用内置通道</span></div>' +
+      '<div class="field"><div class="field-head"><span class="lbl">服务地址</span></div>' +
       '<textarea data-field="parsebases" rows="2" spellcheck="false" placeholder="https://你的解析接口（可留空）">' +
       esc(list.join('\n')) + '</textarea></div>' +
-      '<div class="field mt-s"><div class="field-head"><span class="lbl">访问口令</span>' +
-      '<span class="sec-sub">接口设了口令才填，可留空</span></div>' +
+      '<div class="field mt-s"><div class="field-head"><span class="lbl">访问口令</span></div>' +
       '<input data-field="parsekey" value="' + esc(key) + '" spellcheck="false" placeholder="可留空"></div>' +
-      '<div id="parse-test" class="note mt-s">' + U.ic('info', 14) +
-      '<div>接口格式：<b>GET /api/health</b>（返回 {ok:true}）和 <b>GET /api/parse?url=</b>（返回 {ok,title,text}）。' +
-      '详细文档看仓库说明。</div></div>';
+      '<div id="parse-test" class="mstat"></div>';
     openSheet(html, {
       title: '解析服务',
       foot: '<button class="btn btn-primary btn-block" data-act="save-parse">保存并检测</button>' +
@@ -4022,6 +3967,16 @@
         fetchModels();
         break;
 
+      case 'toggle-key': {
+        var keyInput = document.querySelector("[data-mfield='key']");
+        if (keyInput) {
+          var showing = keyInput.type === 'password';
+          keyInput.type = showing ? 'text' : 'password';
+          t.textContent = showing ? '隐藏' : '显示';
+        }
+        break;
+      }
+
       case 'use-preset': {
         if (!draft) break;
         var pr = L.presets.filter(function (x) { return x.key === t.dataset.key; })[0];
@@ -4497,24 +4452,21 @@
     }).join('');
 
     var opts = [
-      { v: 'auto', name: '跟随系统', desc: '白天浅色、夜里深色' },
-      { v: 'dark', name: '深色', desc: '低亮度环境更省眼' },
-      { v: 'light', name: '浅色', desc: '强光下更清楚' }
+      { v: 'auto', name: '跟随系统', desc: '' },
+      { v: 'dark', name: '深色', desc: '' },
+      { v: 'light', name: '浅色', desc: '' }
     ];
-    var themeRows = state.skin === 'night' ? '<div class="note mt-m">' + U.ic('moon', 14) +
-      '<div>夜作本身是深色工作台，明暗切换对它是关闭的。</div></div>'
-      : '<div class="sec-head mt-m"><div class="h2" style="font-size:15px">明暗</div>' +
-        '<span class="sec-sub">当前：' + THEME_LABEL[state.theme] + '</span></div>' +
+    var themeRows = state.skin === 'night' ? ''
+      : '<div class="sec-head mt-m"><div class="h2" style="font-size:15px">明暗</div></div>' +
         '<div class="rows">' + opts.map(function (o) {
           return '<button class="row" data-act="set-theme" data-v="' + o.v + '">' +
             '<span class="ri">' + U.ic(o.v === 'light' ? 'sun' : o.v === 'dark' ? 'moon' : 'settings', 15) + '</span>' +
-            '<span class="rt"><b>' + o.name + '</b><small>' + o.desc + '</small></span>' +
+            '<span class="rt"><b>' + o.name + '</b></span>' +
             (state.theme === o.v ? '<span style="color:var(--acc)">' + U.ic('check', 15) + '</span>' : '') +
             '</button>';
         }).join('') + '</div>';
 
-    openSheet('<div class="sec-head"><div class="h2" style="font-size:15px">风格</div>' +
-      '<span class="sec-sub">三套随时切换</span></div><div class="skin-grid">' + cards + '</div>' + themeRows,
+    openSheet('<div class="sec-head"><div class="h2" style="font-size:15px">风格</div></div><div class="skin-grid">' + cards + '</div>' + themeRows,
       { title: '外观' });
   }
 
