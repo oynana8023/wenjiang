@@ -2875,6 +2875,7 @@ window.WJLive = (function () {
     var best = null, bs = -1e9;
     (models || []).forEach(function (m) {
       if (m.kind !== 'chat' || m.status === 'missing' || m.status === 'paid' || m.status === 'auth' || m.status === 'error') return;
+      if (m.ping && m.ping !== 'ok') return;
       if (exclude && exclude.indexOf(m.id) > -1) return;
       /* 识图模型能聊，但写长稿通常更差，同等条件下排在纯文本模型后面 */
       var s = rankOf(m) + (m.status === 'ok' ? 100 : 0) - (VISION_RE.test(String(m.id).toLowerCase()) ? 30 : 0);
@@ -2980,6 +2981,94 @@ window.WJLive = (function () {
       throw ae;
     }
     return stat;
+  }
+
+  /* 只测延迟，不生成内容：每个模型发一次 max_tokens=1 的最小请求。
+     这是「选模型」用的测速，正文测试只对最终选中的那一个做。 */
+  var PING_ASK = '.';
+  function nowMs() {
+    return (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+  }
+
+  async function pingModel(cfg, model, opts) {
+    opts = opts || {};
+    var base = normBase(cfg.base);
+    var t0 = nowMs();
+    var body = {
+      model: model || cfg.model,
+      messages: [{ role: 'user', content: PING_ASK }],
+      max_tokens: 1,
+      temperature: 0,
+      stream: false
+    };
+    var d;
+    try {
+      d = await llmJSON(base, '/chat/completions', { key: cfg.key, ms: opts.ms || 12000, body: body });
+    } catch (e1) {
+      /* o 系列 / gpt-5 只认 max_completion_tokens，也不收 temperature */
+      if (!(e1.status === 400 && /max_tokens|max_completion|temperature|unsupported|parameter/i.test(e1.message || ''))) throw e1;
+      d = await llmJSON(base, '/chat/completions', {
+        key: cfg.key,
+        ms: opts.ms || 12000,
+        body: {
+          model: model || cfg.model,
+          messages: [{ role: 'user', content: PING_ASK }],
+          max_completion_tokens: 1,
+          stream: false
+        }
+      });
+    }
+    return { ok: true, ms: Math.max(1, Math.round(nowMs() - t0)), usage: (d && d.usage) || null };
+  }
+
+  async function pingModels(cfg, models, opts) {
+    opts = opts || {};
+    var list = (models || []).filter(function (m) { return m.kind === 'chat'; });
+    if (opts.limit) list = list.slice(0, opts.limit);
+    var stat = { ok: 0, paid: 0, missing: 0, auth: 0, limited: 0, slow: 0, error: 0, total: list.length };
+    if (!list.length) return stat;
+    var touched = [];
+
+    await pool(list, opts.conc || 8, async function (m) {
+      touched.push(m);
+      if (opts.stop && opts.stop()) return;
+      try {
+        var r = await pingModel(cfg, m.id, { ms: opts.ms });
+        m.ping = 'ok';
+        m.latency = r.ms;
+        m.why = '';
+        stat.ok++;
+      } catch (e) {
+        var w = whyFail(e.status, e.message);
+        m.ping = w;
+        m.latency = null;
+        m.why = String(e.message || '').slice(0, 120);
+        stat[w] = (stat[w] || 0) + 1;
+      }
+    }, function (done, total, m) {
+      if (opts.onTick) opts.onTick(done, total, m, stat);
+    });
+
+    if (stat.auth >= Math.max(1, Math.ceil(stat.total * 0.6))) {
+      touched.forEach(function (m) {
+        if (m.ping === 'auth') { m.ping = ''; m.why = ''; }
+      });
+      var ae = new Error('Key 没通过验证（' + stat.auth + '/' + stat.total + ' 个模型都返回 401/403）');
+      ae.code = 'AUTH';
+      throw ae;
+    }
+    return stat;
+  }
+
+  /* 延迟最低的可用模型；已有内容验证的优先 30ms，避免只差几毫秒就换掉已验证的。 */
+  function fastestChat(models) {
+    var best = null, bm = Infinity;
+    (models || []).forEach(function (m) {
+      if (m.kind !== 'chat' || m.ping !== 'ok' || typeof m.latency !== 'number' || m.status === 'error') return;
+      var score = m.latency - (m.status === 'ok' ? 30 : 0);
+      if (score < bm) { bm = score; best = m; }
+    });
+    return best;
   }
 
   /* 用识图模型核对「图里到底有没有这个东西」。没有就重画，这是唯一能自动
@@ -3376,6 +3465,9 @@ window.WJLive = (function () {
     listModels: listModels,
     testModel: testModel,
     probeModels: probeModels,
+    pingModel: pingModel,
+    pingModels: pingModels,
+    fastestChat: fastestChat,
     bestChat: bestChat,
     rankOf: rankOf,
     whyFail: whyFail,

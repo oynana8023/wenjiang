@@ -6,7 +6,7 @@
 
   var D = window.WJData, E = window.WJEngine, L = window.WJLive, U = window.WJUI, C = window.WJCreate;
 
-  var VERSION = 'v3.12.1';
+  var VERSION = 'v3.12.2';
   var DAILY = 20;
   var KEY = 'wj.v2';
 
@@ -1785,30 +1785,41 @@
     error: { t: '失败', c: 'warn' }
   };
 
+  function msText(ms) {
+    if (typeof ms !== 'number' || ms < 0) return '';
+    return ms < 1000 ? (Math.round(ms) + ' ms') : ((ms / 1000).toFixed(1) + ' s');
+  }
+
+  function hardPing(m) {
+    return m && (m.ping === 'paid' || m.ping === 'missing' || m.ping === 'auth' || m.ping === 'error');
+  }
+
   function draftStats() {
     var all = (draft && draft.models) || [];
-    var s = { all: all.length, chat: 0, image: 0, other: 0, ok: 0, imgOk: 0, chatOk: 0, chatBad: 0, tested: 0, bad: 0 };
+    var s = {
+      all: all.length, chat: 0, image: 0, other: 0,
+      pingDone: 0, pingOk: 0, pingBad: 0,
+      contentOk: 0, contentBad: 0, bad: 0,
+      fastest: null, fastestId: ''
+    };
     all.forEach(function (m) {
       if (m.kind === 'chat') s.chat++;
       else if (m.kind === 'image') s.image++;
       else s.other++;
-      if (m.status) s.tested++;
-      var isBad = m.status === 'paid' || m.status === 'missing' || m.status === 'auth' || m.status === 'error';
-      if (isBad) s.bad++;
-      if (m.status === 'ok') {
-        s.ok++;
-        if (m.kind === 'image') s.imgOk++;
-        if (m.kind === 'chat') s.chatOk++;
+      if (m.ping) s.pingDone++;
+      if (m.ping === 'ok') {
+        s.pingOk++;
+        if (typeof m.latency === 'number' && (s.fastest === null || m.latency < s.fastest)) {
+          s.fastest = m.latency;
+          s.fastestId = m.id;
+        }
       }
-      if (isBad && m.kind === 'chat') s.chatBad++;
+      if (m.ping && m.ping !== 'ok') s.pingBad++;
+      if (m.status === 'ok') s.contentOk++;
+      if (m.status === 'error') s.contentBad++;
+      if (hardPing(m) || m.status === 'error') s.bad++;
     });
     return s;
-  }
-
-  function statusTag(m) {
-    if (!m.status) return '<span class="ms">未测</span>';
-    var d = MST[m.status] || MST.error;
-    return '<span class="ms ' + d.c + '">' + d.t + '</span>';
   }
 
   function openProviderSheet(id, tab) {
@@ -1820,7 +1831,7 @@
     draft.q = '';
     draft.onlyOk = false;
     draft.hideBad = true;
-    draft.probing = false;
+    draft.pinging = false;
     draft.stopFlag = false;
     draft.show = 40;
 
@@ -1843,7 +1854,7 @@
     html += '<div id="modelList">' + modelListHtml() + '</div>';
     html += '<div id="modelSel" class="msel">' + modelSelHtml() + '</div>';
     html += '<div class="madd"><input data-madd placeholder="模型名称" autocomplete="off" autocapitalize="off" spellcheck="false">' +
-      '<button data-act="add-model">添加并测试</button></div>';
+      '<button data-act="add-model">添加并测速</button></div>';
 
     openSheet(html, {
       title: draft.isNew ? '添加服务商' : '编辑服务商',
@@ -1855,16 +1866,16 @@
   function modelStatHtml() {
     if (!draft) return '';
     var s = draftStats();
-    if (draft.probing) {
-      return '<span class="spin"></span> 正在逐个试：<b>' + draft.tested + '</b> / ' + (draft.probingTotal || 0) +
-        ' · 已确认可用 <b style="color:var(--ok)">' + s.ok + '</b>' +
-        '<button class="mlink" data-act="probe-stop">停</button>';
+    if (draft.pinging) {
+      return '<span class="spin"></span> 测速：<b>' + draft.tested + '</b> / ' + (draft.pingingTotal || 0) +
+        ' · 可连 <b style="color:var(--ok)">' + s.pingOk + '</b>' +
+        '<button class="mlink" data-act="ping-stop">停</button>';
     }
     if (!s.all) return '';
-    var chatOk = s.ok - (s.imgOk || 0);
-    return '文案 <b>' + s.chat + '</b> · 可用 <b style="color:var(--ok)">' + chatOk + '</b>' +
-      ' · 待测 <b>' + Math.max(0, s.chat - s.chatOk - s.chatBad) + '</b>' +
-      (s.bad ? ' · 已剔除 <b style="color:var(--danger)">' + s.bad + '</b>' : '');
+    var h = '文案 <b>' + s.chat + '</b> · 可连 <b style="color:var(--ok)">' + s.pingOk + '</b>';
+    if (s.fastest !== null) h += ' · 最快 <b>' + msText(s.fastest) + '</b>';
+    if (s.contentOk) h += ' · 已验证 <b style="color:var(--ok)">' + s.contentOk + '</b>';
+    return h;
   }
 
   function modelToolbarHtml() {
@@ -1882,21 +1893,16 @@
     }).join('') + '</div>';
     h += '<div class="msearch">' + U.ic('search', 14) +
       '<input data-msearch value="' + esc(draft.q || '') + '" placeholder="搜模型名：glm / deepseek / qwen" autocapitalize="off" spellcheck="false"></div>';
-    var untested = (draft.models || []).filter(function (m) { return m.kind === 'chat' && !m.status; }).length;
     h += '<div class="macts">' +
-      '<button class="mbtn" data-act="probe-top">' + (untested ? '测 20 个未测' : '试前 20') + '</button>' +
-      '<button class="mbtn" data-act="probe-all">分批测（每次 20）</button>' +
-      '<button class="mbtn' + (draft.onlyOk ? ' on' : '') + '" data-act="filter-ok">只看可用</button>' +
+      '<button class="mbtn' + (draft.pinging ? ' on' : '') + '" data-act="ping-all"' + (draft.pinging ? ' disabled' : '') + '>' +
+      (draft.pinging ? '测速中…' : '重测延迟') + '</button>' +
+      (draft.pinging ? '<button class="mbtn" data-act="ping-stop">停</button>' : '') +
+      '<button class="mbtn' + (draft.onlyOk ? ' on' : '') + '" data-act="filter-ok">只看可连</button>' +
       (s.bad ? '<button class="mbtn' + (!draft.hideBad ? ' on' : '') + '" data-act="filter-bad">' +
-        (draft.hideBad ? '查看已剔除 ' + s.bad : '收起已剔除') + '</button>' : '') +
+        (draft.hideBad ? '查看失败 ' + s.bad : '收起失败') + '</button>' : '') +
       '</div>';
-    if (untested) {
-      h += '<div class="mhint">还有 <b>' + untested + '</b> 个没测。一次只测 20 个，避免几百个模型一起发请求把页面卡死；' +
-        '测完一批再点一次就行，测过的结果都会留着。</div>';
-    }
-    if (s.bad) {
-      h += '<div class="mhint">已把 ' + s.bad + ' 个确认不能用的（要充值 / 无此模型 / Key 无效 / 写不出内容）从列表里收起。' +
-        '<button class="mlink" data-act="purge-bad">彻底删掉</button></div>';
+    if (!s.pingDone && s.chat && !draft.pinging) {
+      h += '<div class="mhint">先测延迟，不生成正文；选中模型后再做内容测试。</div>';
     }
     return h;
   }
@@ -1907,14 +1913,13 @@
     var q = String(draft.q || '').trim().toLowerCase();
     var out = all.filter(function (m) { return (m.kind || 'chat') === tab; });
     if (q) out = out.filter(function (m) { return String(m.id).toLowerCase().indexOf(q) > -1; });
-    if (draft.onlyOk) out = out.filter(function (m) { return m.status === 'ok'; });
-    /* 默认只留「可用」和「还没测」的。确认不能用的收起来，列表才干净。 */
-    if (draft.hideBad) out = out.filter(function (m) {
-      return m.status !== 'paid' && m.status !== 'missing' && m.status !== 'auth' && m.status !== 'error';
-    });
+    if (draft.onlyOk) out = out.filter(function (m) { return m.ping === 'ok' || m.status === 'ok'; });
+    if (draft.hideBad) out = out.filter(function (m) { return !hardPing(m) && m.status !== 'error'; });
     out.sort(function (a, b) {
-      var sa = (a.status === 'ok' ? 100 : a.status ? -10 : 0) + L.rankOf(a);
-      var sb = (b.status === 'ok' ? 100 : b.status ? -10 : 0) + L.rankOf(b);
+      if (a.id === draft.model) return -1;
+      if (b.id === draft.model) return 1;
+      var sa = a.ping === 'ok' ? 100000 - Math.min(a.latency || 0, 99999) : (a.ping ? -1000 : 500 + L.rankOf(a));
+      var sb = b.ping === 'ok' ? 100000 - Math.min(b.latency || 0, 99999) : (b.ping ? -1000 : 500 + L.rankOf(b));
       return sb - sa || a.id.localeCompare(b.id);
     });
     return out;
@@ -1926,11 +1931,23 @@
       var label = { vision: '看图', reason: '推理', fast: '快', heavy: '大' }[t] || t;
       return '<span class="tg ' + t + '">' + label + '</span>';
     }).join('');
-    var tone = m.status === 'ok' ? 'ok' : (m.status === 'limited' || m.status === 'slow' ? 'warn' : (m.status ? 'bad' : ''));
-    var note = m.status && m.status !== 'ok' ? (m.why || (MST[m.status] || MST.error).t) : m.family;
+    var tone = m.ping === 'ok' ? 'ok' : (m.ping === 'limited' || m.ping === 'slow' ? 'warn' : (hardPing(m) ? 'bad' : ''));
+    var note = m.family;
+    var lat = '';
+    if (m.ping && m.ping !== 'ok') {
+      note = m.why || (MST[m.ping] || MST.error).t;
+      lat = '<span class="mlat bad">' + (MST[m.ping] || MST.error).t + '</span>';
+    } else if (m.ping === 'ok') {
+      if (m.status === 'ok') note = '已验证' + (m.family ? ' · ' + m.family : '');
+      lat = '<span class="mlat ok">' + msText(m.latency) + '</span>';
+    } else if (m.status === 'ok') {
+      note = '已验证' + (m.family ? ' · ' + m.family : '');
+      lat = '<span class="mlat ok">已验证</span>';
+    }
     var body = '<span class="mdot ' + tone + '"></span>' +
       '<span class="mt"><span class="mn">' + esc(m.id) + '</span>' +
-      '<span class="md">' + esc(note) + (tags ? ' ' + tags : '') + '</span></span>';
+      '<span class="md">' + esc(note) + (tags ? ' ' + tags : '') + '</span></span>' +
+      lat;
     if (draft.tab === 'other') {
       return '<div class="model off">' + body + '</div>';
     }
@@ -1955,8 +1972,14 @@
 
   function modelSelHtml() {
     if (!draft || !draft.model) return '';
-    return '当前文案：<b>' + esc(draft.model) + '</b>' +
-      '<button class="mlink" data-act="test-model" style="margin-top:6px">测一下当前文案模型</button>';
+    var m = draft.models.filter(function (x) { return x.id === draft.model; })[0];
+    var meta = '';
+    if (m) {
+      if (m.ping === 'ok' && m.latency != null) meta += ' · ' + msText(m.latency);
+      if (m.status === 'ok') meta += ' · 已验证';
+    }
+    return '<span>当前文案：<b>' + esc(draft.model) + '</b>' + meta + '</span>' +
+      '<button class="mlink" data-act="test-model">测试所选模型</button>';
   }
 
   function renderModelArea(keepSearch) {
@@ -1986,35 +2009,32 @@
         old.models.forEach(function (m) { if (m && m.id) map[m.id] = m; });
         models.forEach(function (m) {
           var o = map[m.id];
-          if (o && o.status) { m.status = o.status; m.why = o.why; }
+          if (!o) return;
+          if (o.status) { m.status = o.status; m.why = o.why; m.said = o.said; }
+          if (o.ping) { m.ping = o.ping; m.why = m.why || o.why; }
+          if (typeof o.latency === 'number') m.latency = o.latency;
         });
       }
       draft.models = models;
       draft.show = 40;
-      var bc = L.bestChat(draft.models);
-      if (!draft.model || !draft.models.some(function (m) { return m.id === draft.model; })) {
-        draft.model = bc ? bc.id : '';
-      }
       if (!draft.name) {
         var inp = document.querySelector("[data-mfield='name']");
         if (inp && !inp.value) inp.value = hostName(draft.base);
       }
       renderModelArea();
-      /* 拉完列表直接把用户带到列表位置，不用在表单里往下翻 */
       setTimeout(function () {
         var anchor = document.getElementById('modelStatus');
         if (anchor && anchor.scrollIntoView) anchor.scrollIntoView({ block: 'start', behavior: 'smooth' });
       }, 60);
       var s = draftStats();
-      toast('拿到 ' + s.all + ' 个：文案 ' + s.chat + ' · 其他 ' + s.other, 3200);
-      /* 先自动试一小批，挑一个真能用的当默认，不用用户一个个点。
-         没填 Key 就别试了：列表能读、调用必然 401，只会刷一排红标。 */
+      toast('拿到 ' + s.all + ' 个，开始测延迟', 2800);
+      /* 不在这里让模型写正文。只发最小请求测延迟，选好模型后再单独做内容测试。 */
       var localHost = /^https?:\/\/(localhost|127\.|\[::1\]|0\.0\.0\.0)/i.test(draft.base);
       if (!draft.key && !localHost) {
-        toast('列表拿到了，但调用要 Key：填好 Key 再点「试前 20」', 3800);
+        toast('列表拿到了，填好 Key 再测延迟', 3400);
         return;
       }
-      await runProbe(6, true);
+      await runLatency(0, true);
     } catch (e) {
       if (st) st.innerHTML = '<span style="color:var(--danger)">获取失败</span>';
       if (ls) ls.innerHTML = fetchFailHtml(e);
@@ -2046,63 +2066,54 @@
       '</div></div>';
   }
 
-  /* 逐个真测：并发 4，随时可停 */
-  async function runProbe(limit, quiet) {
-    if (!draft || draft.probing) return;
+  /* 只要延迟，不生成正文：每个模型发一次 max_tokens=1 的最小请求。 */
+  async function runLatency(limit, quiet) {
+    if (!draft || draft.pinging) return;
     readProviderForm();
     if (!draft.base) { toast('先填 Base URL'); return; }
-    var targets = draft.models.filter(function (m) { return m.kind === 'chat' && !m.status; });
-    if (!targets.length) {
-      targets = draft.models.filter(function (m) { return m.kind === 'chat'; });
-    }
+    var targets = draft.models.filter(function (m) { return m.kind === 'chat'; });
     if (limit) targets = targets.slice(0, limit);
     if (!targets.length) { toast('没有可测的文案模型'); return; }
 
-    draft.probing = true;
+    draft.pinging = true;
     draft.stopFlag = false;
     draft.tested = 0;
-    draft.probingTotal = targets.length;
+    draft.pingingTotal = targets.length;
     renderModelArea();
 
     var stat = null;
     try {
-      stat = await L.probeModels({ base: draft.base, key: draft.key }, targets, {
-        conc: 4,
-        ms: 20000,
+      stat = await L.pingModels({ base: draft.base, key: draft.key }, targets, {
+        conc: 8,
+        ms: 12000,
         stop: function () { return draft.stopFlag; },
         onTick: function (done, total) {
           draft.tested = done;
-          draft.probingTotal = total;
+          draft.pingingTotal = total;
           renderModelArea(true);
         }
       });
     } catch (e) {
-      draft.probing = false;
+      draft.pinging = false;
       renderModelArea();
       if (e.code === 'AUTH') {
         toast('Key 没通过验证：' + e.message + '。检查 Key、账户权限和余额后重试。', 5000);
       } else {
-        toast('测试中断：' + (e.message || ''), 3200);
+        toast('测速中断：' + (e.message || ''), 3200);
       }
       return;
     }
-    draft.probing = false;
+    draft.pinging = false;
 
-    var b = L.bestChat(draft.models);
-    if (b && (!draft.model || !draft.models.some(function (m) { return m.id === draft.model && m.status === 'ok'; }))) {
+    var b = L.fastestChat(draft.models);
+    var cur = draft.models.filter(function (m) { return m.id === draft.model; })[0];
+    if (b && (!cur || cur.ping !== 'ok')) {
       draft.model = b.id;
-      var mi = document.querySelector("[data-mfield='model']");
-      if (mi) mi.value = b.id;
     }
-    draft.show = Math.max(draft.show || 40, 40);
     renderModelArea();
-    if (!quiet) {
-      toast('测完 ' + (stat ? stat.total : 0) + ' 个：可用 ' + (stat ? stat.ok : 0) +
-        ' · 要付费 ' + (stat ? stat.paid : 0) + ' · 不存在 ' + (stat ? stat.missing : 0), 4000);
-    } else if (stat && stat.ok) {
-      toast('自动挑了 ' + stat.ok + ' 个能用的，默认已选 ' + draft.model, 3200);
-    } else if (stat) {
-      toast('前 ' + stat.total + ' 个都没通过，建议点「全测一遍」或检查 Key', 4000);
+    if (!quiet || (stat && stat.ok)) {
+      toast('测速完成：可连 ' + (stat ? stat.ok : 0) + ' / ' + (stat ? stat.total : 0) +
+        (b ? '，已选最快 ' + b.id : ''), 3600);
     }
   }
 
@@ -2114,24 +2125,25 @@
     var exist = draft.models.filter(function (m) { return m.id === id; })[0];
     if (!exist) {
       var a = L.annotate(id);
-      exist = { id: id, kind: a.kind, tags: a.tags, family: a.family, good: a.good, status: '' };
+      exist = { id: id, kind: a.kind, tags: a.tags, family: a.family, good: a.good, status: '', ping: '' };
       draft.models.unshift(exist);
     }
     draft.model = id;
     if (inp) inp.value = '';
     renderModelArea();
-    toast('已加入，正在试 ' + id + '…');
+    toast('已加入，测延迟…');
     try {
-      var t = await L.testModel({ base: draft.base, key: draft.key, model: id }, id);
-      exist.status = 'ok';
+      var p = await L.pingModel({ base: draft.base, key: draft.key }, id);
+      exist.ping = 'ok';
+      exist.latency = p.ms;
       exist.why = '';
-      exist.said = t.text;
-      toast('可以用：' + String(t.text).slice(0, 16));
+      toast('已加入：' + msText(p.ms) + '。点「测试所选模型」验证内容', 3600);
     } catch (e) {
       var w = L.whyFail(e.status, e.message);
-      exist.status = w;
+      exist.ping = w;
+      exist.latency = null;
       exist.why = String(e.message || '').slice(0, 120);
-      toast('不能用：' + (exist.why || w), 4000);
+      toast('连不上：' + (exist.why || w), 4000);
     }
     renderModelArea();
   }
@@ -2157,14 +2169,19 @@
     var ps = providers();
     var i = -1;
     for (var j = 0; j < ps.length; j++) if (ps[j].id === draft.id) i = j;
-    /* 选中的模型如果已被判死，别让用户带着它保存 */
-    var bad = draft.models.filter(function (m) { return m.id === draft.model && m.status && m.status !== 'ok' && m.status !== 'limited'; })[0];
+    /* 选中的模型如果延迟测试已判死，别让用户带着它保存 */
+    var bad = draft.models.filter(function (m) {
+      return m.id === draft.model && (hardPing(m) || m.status === 'error');
+    })[0];
     if (bad) {
-      var b = L.bestChat(draft.models);
+      var b = L.fastestChat(draft.models) || L.bestChat(draft.models);
       if (b) {
         draft.model = b.id;
         toast('原来选的 ' + bad.id + ' 不可用，已换成 ' + b.id, 3600);
       }
+    } else if (!draft.model && draft.models.length) {
+      var b0 = L.fastestChat(draft.models) || L.bestChat(draft.models);
+      if (b0) draft.model = b0.id;
     }
     var rec = {
       id: draft.id,
@@ -4013,12 +4030,8 @@
 
       case 'purge-bad':
         if (!draft) break;
-        var badN = draft.models.filter(function (m) {
-          return m.status === 'paid' || m.status === 'missing' || m.status === 'auth' || m.status === 'error';
-        }).length;
-        draft.models = draft.models.filter(function (m) {
-          return !(m.status === 'paid' || m.status === 'missing' || m.status === 'auth' || m.status === 'error');
-        });
+        var badN = draft.models.filter(function (m) { return hardPing(m) || m.status === 'error'; }).length;
+        draft.models = draft.models.filter(function (m) { return !hardPing(m) && m.status !== 'error'; });
         draft.show = 40;
         renderModelArea();
         toast('已删掉 ' + badN + ' 个不能用的', 2600);
@@ -4030,18 +4043,13 @@
         renderModelArea();
         break;
 
-      case 'probe-top':
-        runProbe(20);
+      case 'ping-all':
+        runLatency(0);
         break;
 
-      /* 分批：每次最多 20 个，测完提示还剩多少。绝不再一次性把几百个模型全发出去。 */
-      case 'probe-all':
-        runProbe(20);
-        break;
-
-      case 'probe-stop':
+      case 'ping-stop':
         if (draft) draft.stopFlag = true;
-        toast('已停，测过的结果都留着');
+        toast('已停，测过的延迟都留着');
         break;
 
       case 'add-model':
@@ -4081,22 +4089,28 @@
           if (mi) mi.value = draft.model;
           renderModelArea();
           var pm0 = draft.models.filter(function (m) { return m.id === draft.model; })[0];
-          toast('已选中 ' + t.dataset.id + (pm0 && pm0.status && pm0.status !== 'ok' ? '（这个还没验证通过）' : ''), 2600);
+          var tag0 = pm0 && pm0.ping === 'ok' ? '（' + msText(pm0.latency) + '）' : (pm0 && pm0.ping ? '（' + (MST[pm0.ping] || MST.error).t + '）' : '');
+          toast('已选中 ' + t.dataset.id + tag0, 2600);
         }
         break;
 
       case 'test-model':
         if (!draft) return;
+        if (!draft.model) { toast('先选一个模型'); return; }
         readProviderForm();
-        toast('测试中…');
+        toast('只测试所选模型…');
         try {
           var tr = await L.testModel({ base: draft.base, key: draft.key, model: draft.model }, draft.model);
-          toast('连通：' + tr.text.slice(0, 12));
+          toast('内容测试通过：' + String(tr.text || '').slice(0, 18), 3600);
           var tm = draft.models.filter(function (m) { return m.id === draft.model; })[0];
-          if (tm) { tm.status = 'ok'; tm.why = ''; renderModelArea(); }
+          if (tm) { tm.status = 'ok'; tm.why = ''; tm.said = tr.text; }
         } catch (e) {
-          toast('失败：' + (e.message || ''));
+          var tw = L.whyFail(e.status, e.message);
+          var tm2 = draft.models.filter(function (m) { return m.id === draft.model; })[0];
+          if (tm2) { tm2.status = 'error'; tm2.why = String(e.message || '').slice(0, 120); }
+          toast('内容测试失败：' + (e.message || tw), 4200);
         }
+        renderModelArea();
         break;
 
       case 'open-style':
