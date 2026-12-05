@@ -1,6 +1,6 @@
 {
   "name": "wenjiang-ai",
-  "version": "3.12.10",
+  "version": "3.12.11",
   "private": true,
   "description": "文匠 AI — 把一条链接，写成你的稿",
   "type": "commonjs",

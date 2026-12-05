@@ -2118,6 +2118,13 @@ window.WJLive = (function () {
       if (!mb) continue;
       var text = plainText(mb.text || '');
       if (text.length < 12) continue;
+      /* 微博搜索会混进同热度的无关帖，必须正文里真的带这个话题才算 */
+      var probe = word.length > 12 ? word.slice(0, 12) : word;
+      if (text.indexOf(probe) < 0) {
+        var toks = word.match(/[\u4e00-\u9fa5A-Za-z0-9]{2,}/g) || [];
+        var hit = toks.some(function (t) { return t.length >= 2 && text.indexOf(t) >= 0; });
+        if (!hit) continue;
+      }
       var imgs = [];
       (mb.pics || []).forEach(function (p) {
         var u = (p.large && p.large.url) || p.url || '';
