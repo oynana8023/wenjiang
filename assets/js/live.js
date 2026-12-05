@@ -15,8 +15,11 @@ window.WJLive = (function () {
      用户也可以在「我的 → 解析服务」填自己的 Worker / VPS，填了就以用户的为准。
      解析时并行探活、谁先返回用谁，一条挂了不影响另一条；默认节点若哪天不可用，
      probe 探活 + deadMap 冷却会自动跳过它，不会一直拖时间。 */
-  var CLOUD_DEFAULT = 'https://ae4456e3164821b38.app.workbuddy.host';
-  var CLOUD_CODE = 'KQNPRGHZG2';
+  /* 旧的内置节点（app.workbuddy.host）已经过期，所有请求都返回 404。
+     不再把失效地址塞给用户；留空时直接走下面的公共阅读器。 */
+  var CLOUD_DEFAULT = '';
+  var CLOUD_CODE = '';
+  var LEGACY_CLOUD = 'https://ae4456e3164821b38.app.workbuddy.host';
   var BASES_KEY = 'wj.parse.bases';
   var KEY_KEY = 'wj.parse.key';
 
@@ -47,7 +50,7 @@ window.WJLive = (function () {
           var out = [];
           arr.forEach(function (x) {
             var b = tidyBase(x);
-            if (b && out.indexOf(b) < 0) out.push(b);
+            if (b && b !== LEGACY_CLOUD && out.indexOf(b) < 0) out.push(b);
           });
           /* 数组是空的（以前手动清空过）也回退到默认节点，避免解析全废 */
           if (out.length) return out;
@@ -58,6 +61,7 @@ window.WJLive = (function () {
     var one = null;
     try { one = localStorage.getItem('wj.parse.base'); } catch (e) { /* ignore */ }
     one = tidyBase(one);
+    if (one === LEGACY_CLOUD) one = '';
     /* 没配任何地址时用内置默认节点，保证开箱即用；用户配置始终优先。 */
     return one ? [one] : (CLOUD_DEFAULT ? [CLOUD_DEFAULT] : []);
   }
@@ -92,7 +96,7 @@ window.WJLive = (function () {
     var k = parseKey();
     if (k) q.push('key=' + encodeURIComponent(k));
     /* 默认云端用内置的分享码；站内同源 / 自建服务沿用页面 URL 里的 sharecode（没有就不带） */
-    var sc = b === CLOUD_DEFAULT ? CLOUD_CODE : shareCode();
+    var sc = (CLOUD_DEFAULT && b === CLOUD_DEFAULT) ? CLOUD_CODE : shareCode();
     if (sc) q.push('sharecode=' + encodeURIComponent(sc));
     return b + path + (q.length ? '?' + q.join('&') : '');
   }
@@ -701,7 +705,11 @@ window.WJLive = (function () {
      但「一条都没有」比「有几条可能通」更糟。全部并发、各自 10 秒硬超时，
      谁先回来用谁，失败不拖累别的通道。 */
   var PROXIES = [
-    { id: 'jina', label: '公共阅读器', text: true, wrap: function (u) { return 'https://r.jina.ai/' + u; } },
+    /* cors.tools 的 read 接口直接吐纯文本，带 Access-Control-Allow-Origin，
+       对普通文章页比“抓 HTML 再自己解”稳定，放在第一位。 */
+    { id: 'cors_tools', label: '公共阅读器 B', json: true, wrap: function (u) { return 'https://cors.tools/read?url=' + encodeURIComponent(u) + '&format=json'; } },
+    { id: 'corsdev', label: '公共代理 D', wrap: function (u) { return 'https://proxy.cors.dev/' + u; } },
+    { id: 'jina', label: '公共阅读器 A', text: true, wrap: function (u) { return 'https://r.jina.ai/' + u; } },
     { id: 'corslol', label: '公共通道 C', wrap: function (u) { return 'https://api.cors.lol/?url=' + encodeURIComponent(u); } },
     { id: 'allorigins', label: '公共代理 A', wrap: function (u) { return 'https://api.allorigins.win/raw?url=' + encodeURIComponent(u); } },
     { id: 'codetabs', label: '公共代理 B', wrap: function (u) { return 'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(u); } }
@@ -2188,6 +2196,13 @@ window.WJLive = (function () {
     PROXIES.forEach(function (p) {
       tasks.push({ label: p.label, via: p.id, run: async function () {
         var target = p.wrap(url);
+        if (p.json) {
+          var raw = await getText(target, 12000, { headers: { Accept: 'application/json' } });
+          var d = JSON.parse(raw);
+          var text = clean(d.text || d.content || '');
+          if (text.length < minLen) throw new Error('正文只有 ' + text.length + ' 字');
+          return { title: d.title || '', text: text.slice(0, 12000), chars: text.length, images: d.images || [] };
+        }
         if (p.text) {
           var body = await getText(target, 12000, { headers: { Accept: 'text/plain' } });
           body = body.replace(/^Title:.*$/gm, '').replace(/^URL Source:.*$/gm, '').trim();

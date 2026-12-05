@@ -729,12 +729,12 @@ window.WJUI = (function () {
       '<span class="rt"><b>数据来源与标注规则</b></span>' +
       '<span class="chev">' + ic('right', 15) + '</span></button>';
     var _pbs = window.WJLive.parseBases ? window.WJLive.parseBases() : [window.WJLive.parseBase()].filter(Boolean);
-    var _pbName = !_pbs.length ? '未配置'
+    var _pbName = !_pbs.length ? '公共阅读器'
       : (_pbs.length === 1 && _pbs[0] === window.WJLive.CLOUD_DEFAULT ? '默认节点'
         : _pbs.length + ' 条通道');
     h += '<button class="row" data-act="parse-service"><span class="ri">' + ic('wand', 15) + '</span>' +
       '<span class="rt"><b>解析服务</b></span>' +
-      '<span class="rv"' + (_pbs.length ? '' : ' style="color:var(--warn)"') + '>' + _pbName + '</span>' +
+      '<span class="rv">' + _pbName + '</span>' +
       '<span class="chev">' + ic('right', 15) + '</span></button>';
 
     h += '<button class="row" data-act="open-compliance"><span class="ri">' + ic('shield', 15) + '</span>' +

@@ -6,7 +6,7 @@
 
   var D = window.WJData, E = window.WJEngine, L = window.WJLive, U = window.WJUI, C = window.WJCreate;
 
-  var VERSION = 'v3.12.5';
+  var VERSION = 'v3.12.6';
   var DAILY = 20;
   var KEY = 'wj.v2';
 
@@ -2238,6 +2238,7 @@
       esc(list.join('\n')) + '</textarea></div>' +
       '<div class="field mt-s"><div class="field-head"><span class="lbl">访问口令</span></div>' +
       '<input data-field="parsekey" value="' + esc(key) + '" spellcheck="false" placeholder="可留空"></div>' +
+      '<div class="field-foot"><span class="muted">留空时使用内置公共阅读器</span></div>' +
       '<div id="parse-test" class="mstat"></div>';
     openSheet(html, {
       title: '解析服务',
@@ -2256,7 +2257,7 @@
     var wh = L.walledHost ? L.walledHost(r.base || '') : '';
     if (wh) {
       return '国内连不上 · ' + wh + ' 被按域名拦了（SNI 阻断），换 DNS / 改 hosts / 固定 IP 都没用。' +
-        '清空这个地址，改用 App 内置解析通道。';
+        '清空这个地址，改用内置公共阅读器。';
     }
     if (s0 === 401) return 'HTTP 401 · 这服务设了口令，把 PARSE_KEY 填到上面「访问口令」再检测';
     if (s0 === 403) return 'HTTP 403 · 被这个地址挡了。它多半不是解析服务——' +
@@ -2300,6 +2301,10 @@
   async function runParseTest(list) {
     var box = document.getElementById('parse-test');
     if (!box) return [];
+    if (!(list && list.length)) {
+      box.innerHTML = '<div style="width:100%" class="sec-sub">留空时走内置公共阅读器，不需要检测。</div>';
+      return [];
+    }
     box.innerHTML = '<div style="width:100%" class="sec-sub">正在检测…</div>';
     var rows = await L.checkBases(list);
     rows.sort(function (a, b) { return (b.ok ? 1 : 0) - (a.ok ? 1 : 0) || a.ms - b.ms; });
@@ -2455,12 +2460,12 @@
       ? '这台设备上没有可用的解析通道。可以先粘全文；要更稳就到「解析服务」填一个服务地址。'
       : deadBase
         ? '地址是填了的，但这次连不上：可能服务地址失效或当前网络拦了它。' +
-          '点下面「去检测」看一眼，绿的只是刚才超时，红的就清空地址改用内置通道。'
+          '点下面「去检测」看一眼，绿的只是刚才超时，红的就清空地址改用公共阅读器。'
         : dead
       ? '这条链接本身已经打不开了（作者删除、内容下架，或分享链接过期）。换一条新分享出来的链接最稳；' +
         '也可以长按把正文复制下来，走「直接粘全文」，改写效果一样。'
       : offline
-        ? '解析通道这一次没响应。点<b>再试一次</b>；还是不行就到「我的 → 解析服务」清空地址改用内置通道。'
+        ? '解析通道这一次没响应。点<b>再试一次</b>；还是不行就到「我的 → 解析服务」清空地址改用公共阅读器。'
         : '通道是通的，是这一页本身不给正文：微博、抖音、快手这些页面由脚本渲染，知乎有风控，常常只拿到空壳。' +
           '换成文章页链接最稳；只有标题也能先写起来。';
 
@@ -4199,7 +4204,7 @@
           if (L.invalidateProbe) L.invalidateProbe();
           render('same');
           closeSheet();
-          toast('已关闭解析服务');
+          toast('已切换为公共阅读器');
           break;
         }
         toast('正在检测…');
