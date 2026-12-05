@@ -800,6 +800,52 @@ window.WJLive = (function () {
     return mdToText(body.slice(0, cut).join('\n'));
   }
 
+  /* 知乎问题页对未登录访客是登录墙：Firecrawl 也只能拿到 30 来个字的空壳。
+     但知乎热榜的公开 API 不需要登录，每条热榜都带一段回答摘要。
+     如果这个链接正好是热榜问题，就把摘要当作正文兜底，至少能写起来。 */
+  var ZH_CACHE = 'wj.zhihu.hot.v1';
+
+  function zhihuQid(u) {
+    var m = String(u || '').match(/zhihu\.com\/question\/(\d+)/);
+    return m ? m[1] : '';
+  }
+
+  async function zhihuHotList() {
+    try {
+      var c = JSON.parse(localStorage.getItem(ZH_CACHE) || 'null');
+      if (c && c.at && Date.now() - c.at < 10 * 60000 && c.list && c.list.length) return c.list;
+    } catch (e) { /* ignore */ }
+    var raw = await postJSON('https://api.firecrawl.dev/v1/scrape', {
+      url: 'https://api.zhihu.com/topstory/hot-list?limit=100',
+      formats: ['markdown']
+    }, 20000);
+    var r = JSON.parse(raw);
+    var md = (r && r.data && r.data.markdown) || '';
+    var a = md.indexOf('{'), b = md.lastIndexOf('}');
+    if (a < 0 || b <= a) throw new Error('热榜返回为空');
+    /* 知乎的问题 id 是 19 位，直接 JSON.parse 会掉精度（...8842 变成 ...8800），
+       先把长整数 id 转成字符串，再做匹配。 */
+    var d = JSON.parse(md.slice(a, b + 1).replace(/\"id\":(\d{15,})/g, '\"id\":\"$1\"'));
+    var list = (d.data || []).map(function (x) {
+      var t = x.target || {};
+      return { id: String(t.id || ''), title: t.title || '', excerpt: t.excerpt || '' };
+    }).filter(function (x) { return x.id && x.title; });
+    try { localStorage.setItem(ZH_CACHE, JSON.stringify({ at: Date.now(), list: list })); } catch (e) { /* ignore */ }
+    return list;
+  }
+
+  async function zdFetch(url, ms) {
+    var qid = zhihuQid(url);
+    if (!qid) { var e0 = new Error('不是知乎问题链接'); e0.code = 'NOT_ZHIHU'; throw e0; }
+    var list = await zhihuHotList();
+    var hit = null;
+    for (var i = 0; i < list.length; i++) if (list[i].id === qid) { hit = list[i]; break; }
+    if (!hit) throw new Error('知乎问题未登录只能看登录墙，且不在当前热榜里');
+    var text = clean(String(hit.excerpt || '').replace(/\n+/g, '\n'));
+    if (text.length < 60) throw new Error('知乎热榜摘要只有 ' + text.length + ' 字');
+    return { title: hit.title, text: text, chars: text.length, images: [], via: '知乎热榜' };
+  }
+
   async function dsFetch(url, ms) {
     var k = dsKey();
     if (!k) {
@@ -2274,6 +2320,10 @@ window.WJLive = (function () {
         return { title: parsed.title, text: parsed.text.slice(0, 12000), chars: parsed.text.length };
       } });
     });
+
+    if (zhihuQid(url)) {
+      tasks.push({ label: '知乎热榜摘要', via: '知乎热榜', run: function () { return zdFetch(url, 20000); } });
+    }
 
     /* 地址填了但全被标成「不通」：不能骗用户说「没配置」。单独给一个错误码，
        界面提示「连不上，去检测一下」，并提供粘贴全文的退路。 */
