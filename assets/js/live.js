@@ -363,6 +363,23 @@ window.WJLive = (function () {
     }
   }
 
+  /* 需要 POST 的公共解析服务（Firecrawl）：请求体是 JSON，返回也是 JSON。 */
+  async function postJSON(url, body, ms) {
+    var tk = timeout(ms || 22000);
+    try {
+      var r = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+        signal: tk.signal
+      });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return await r.text();
+    } finally {
+      tk.done();
+    }
+  }
+
   /* 探测是否有同源后端（本机 node server.js 或自建部署）。
      缓存的是 Promise 而不是结果：页面渲染时十几个地方同时问，
      只该发一次请求，否则静态托管下一屏能刷出十几个 404。 */
@@ -705,8 +722,11 @@ window.WJLive = (function () {
      但「一条都没有」比「有几条可能通」更糟。全部并发、各自 10 秒硬超时，
      谁先回来用谁，失败不拖累别的通道。 */
   var PROXIES = [
+    /* Firecrawl 的公开 scrape 接口不需要 Key，能在服务端渲染 JS 再返回 HTML，
+       对头条、腾讯新闻这类脚本页比纯 HTML 代理可靠。放在第一位，失败再并发其他通道。 */
+    { id: 'firecrawl', label: '公共解析服务', firecrawl: true, wrap: function () { return 'https://api.firecrawl.dev/v1/scrape'; } },
     /* cors.tools 的 read 接口直接吐纯文本，带 Access-Control-Allow-Origin，
-       对普通文章页比“抓 HTML 再自己解”稳定，放在第一位。 */
+       对普通文章页比“抓 HTML 再自己解”稳定。 */
     { id: 'cors_tools', label: '公共阅读器 B', json: true, wrap: function (u) { return 'https://cors.tools/read?url=' + encodeURIComponent(u) + '&format=json'; } },
     { id: 'corsdev', label: '公共代理 D', wrap: function (u) { return 'https://proxy.cors.dev/' + u; } },
     { id: 'jina', label: '公共阅读器 A', text: true, wrap: function (u) { return 'https://r.jina.ai/' + u; } },
@@ -751,6 +771,33 @@ window.WJLive = (function () {
     t = t.replace(/`{1,3}([^`]*)`{1,3}/g, '$1');
     t = t.replace(/^\s*[-*_]{3,}\s*$/gm, '');
     return { text: clean(t), images: imgs.slice(0, 8) };
+  }
+
+  /* Firecrawl 的 markdown 会把整页导航、推荐流一起带回来。
+     从标题所在的那一行开始截，到「举报 / 相关推荐 / 评论」这些站尾标记为止，
+     只留正文，避免把推荐位的另一篇文章当成正文。 */
+  function firecrawlBody(md, title) {
+    var raw = String(md || '');
+    var lines = raw.split('\n');
+    var nt = String(title || '').replace(/\s+/g, '').replace(/[-|｜—].*$/, '').trim();
+    var start = -1;
+    if (nt.length >= 6) {
+      var probe = nt.slice(0, Math.min(18, nt.length));
+      for (var i = 0; i < lines.length; i++) {
+        if (/^#{1,6}\s/.test(lines[i]) && lines[i].replace(/\\\|/g, '|').replace(/\s+/g, '').indexOf(probe) > -1) { start = i; break; }
+      }
+    }
+    if (start < 0 && nt.length >= 6) {
+      var at = raw.indexOf(nt.slice(0, Math.min(18, nt.length)));
+      if (at > -1) start = raw.slice(0, at).split('\n').length - 1;
+    }
+    var body = lines.slice(start > -1 ? start + 1 : 0);
+    var stop = /^(举报|评论\s*\d+\s*$|相关推荐|推荐阅读|热门推荐|大家都在看|延伸阅读|今日头条推荐引擎|编辑[:：]|责编[:：]|免责声明)/;
+    var cut = body.length;
+    for (var k = 0; k < body.length; k++) {
+      if (stop.test(body[k].trim())) { cut = k; break; }
+    }
+    return mdToText(body.slice(0, cut).join('\n'));
   }
 
   async function dsFetch(url, ms) {
@@ -2196,6 +2243,15 @@ window.WJLive = (function () {
     PROXIES.forEach(function (p) {
       tasks.push({ label: p.label, via: p.id, run: async function () {
         var target = p.wrap(url);
+        if (p.firecrawl) {
+          var raw = await postJSON(target, { url: url, formats: ['markdown'], onlyMainContent: true }, 22000);
+          var d = JSON.parse(raw);
+          if (!d.success || !d.data || !d.data.markdown) throw new Error((d.error || '公共解析服务没返回正文'));
+          var title = (d.data.metadata && d.data.metadata.title) || '';
+          var body = firecrawlBody(d.data.markdown, title);
+          if (body.text.length < minLen) throw new Error('正文只有 ' + body.text.length + ' 字');
+          return { title: title, text: body.text.slice(0, 12000), chars: body.text.length, images: body.images || [] };
+        }
         if (p.json) {
           var raw = await getText(target, 12000, { headers: { Accept: 'application/json' } });
           var d = JSON.parse(raw);
@@ -2256,7 +2312,7 @@ window.WJLive = (function () {
 
     try {
       /* 没配自己的服务时，公共线路给 12 秒就够了：再等下去只是让用户干瞪眼 */
-      return await attempt(tasks, bases.length ? 20000 : 9000);
+      return await attempt(tasks, bases.length ? 20000 : 24000);
     } catch (e0) {
       /* 被标记「不通」的地址再给一次机会：可能刚换了网络 */
       if (spare.length) {
@@ -2299,7 +2355,7 @@ window.WJLive = (function () {
       err.title = (e0 && e0.title) || titleHint;
       err.code = (e0 && e0.code) || '';
       /* 没有任何一条能用的通道：先把「最省事的办法」摆在最前面 */
-      if (!bases.length && !dsKey()) {
+      if (!bases.length && !dsKey() && !tasks.length) {
         err.code = 'NO_CHANNEL';
         err.message = '这次没取到正文';
         err.detail = '两条路：\n' +
