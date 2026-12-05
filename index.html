@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 文匠 AI · 单文件构建 2026-12-05T08:24:49.382Z · 源文件见 src/ 与 assets/ -->
+<!-- 文匠 AI · 单文件构建 2026-12-05T08:27:16.417Z · 源文件见 src/ 与 assets/ -->
 <html lang="zh-CN" data-theme="light" data-skin="glass">
 <head>
 <meta charset="UTF-8">
@@ -17580,6 +17580,10 @@ window.WJLive = (function () {
         label: '微博镜像',
         run: function () { return weiboRssTopic(title, n, Math.max(10000, Math.min(16000, deadline - Date.now()))); }
       });
+      fallback.push({
+        label: '相关报道',
+        run: function () { return newsPosts(title, n); }
+      });
     }
 
     var liveErr = null;
@@ -21696,7 +21700,7 @@ window.WJCreate = (function () {
 
   var D = window.WJData, E = window.WJEngine, L = window.WJLive, U = window.WJUI, C = window.WJCreate;
 
-  var VERSION = 'v3.12.13';
+  var VERSION = 'v3.12.14';
   var DAILY = 20;
   var KEY = 'wj.v2';
 

@@ -2283,6 +2283,10 @@ window.WJLive = (function () {
         label: '微博镜像',
         run: function () { return weiboRssTopic(title, n, Math.max(10000, Math.min(16000, deadline - Date.now()))); }
       });
+      fallback.push({
+        label: '相关报道',
+        run: function () { return newsPosts(title, n); }
+      });
     }
 
     var liveErr = null;

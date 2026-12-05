@@ -6,7 +6,7 @@
 
   var D = window.WJData, E = window.WJEngine, L = window.WJLive, U = window.WJUI, C = window.WJCreate;
 
-  var VERSION = 'v3.12.13';
+  var VERSION = 'v3.12.14';
   var DAILY = 20;
   var KEY = 'wj.v2';
 
