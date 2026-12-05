@@ -6,7 +6,7 @@
 
   var D = window.WJData, E = window.WJEngine, L = window.WJLive, U = window.WJUI, C = window.WJCreate;
 
-  var VERSION = 'v3.12.12';
+  var VERSION = 'v3.12.13';
   var DAILY = 20;
   var KEY = 'wj.v2';
 
@@ -1460,7 +1460,8 @@
        这两种都要二级页；只有真正的文章页才去抓正文。 */
     var tid = srcId === 'toutiao' ? (L.topicId(url) || (/^\d{8,}$/.test(String(it.id || '')) ? String(it.id) : '')) : '';
     /* 微博热搜 = 话题；头条 /trending/{id} = 话题。这两种才走二级页，其余是文章 */
-    var isTopic = srcId === 'weibo' || (srcId === 'toutiao' && !!tid);
+    var isTopic = srcId === 'weibo' || (srcId === 'toutiao' && !!tid) ||
+      isSearch || srcId === 'zhihu' || srcId === 'douyin';
     var topicUrl = url || (srcId === 'weibo'
       ? 'https://s.weibo.com/weibo?q=' + encodeURIComponent('#' + it.title + '#')
       : (tid ? 'https://www.toutiao.com/trending/' + tid + '/' : ''));
@@ -1582,7 +1583,7 @@
         '<button class="btn btn-soft btn-block mt-s" data-act="topic-retry">' + U.ic('refresh', 15) + ' 重试实时</button>'
       : '';
     return head + '<div class="topic-head"><span class="h2" style="font-size:14px">' +
-      (items.length ? '大家在这个话题下发的' : '这个话题还没有公开内容') + '</span>' +
+      (items.length ? ((t.header && t.header.label) || '大家在这个话题下发的') : '这个话题还没有公开内容') + '</span>' +
       '<span class="sec-sub">' + (items.length ? items.length + ' 条 · ' + via : via) + '</span></div>' + nums + rows + few + warn +
       (!all && items.length > show
         ? '<button class="btn btn-soft btn-block mt-s" data-act="topic-all">查看全部 ' + items.length + ' 条</button>'
@@ -1606,8 +1607,10 @@
       (!pics && p.pics
         ? '<div class="sec-sub" style="margin-top:10px">原帖还有 ' + p.pics + ' 张图，这里只同步了文字；点下面「打开原帖」看图。</div>'
         : '');
-    var foot = '<button class="btn btn-primary btn-block" data-act="post-write" data-idx="' + (idx > -1 ? idx : 0) + '">' +
-      U.ic('wand', 16) + ' 用这条写</button>' +
+    var foot = (p.url ? '<button class="btn btn-primary btn-block" data-act="post-parse" data-idx="' + (idx > -1 ? idx : 0) + '">' +
+      U.ic('wand', 16) + ' 解析原帖全文并开写</button>' : '') +
+      '<button class="btn btn-soft btn-block" data-act="post-write" data-idx="' + (idx > -1 ? idx : 0) + '">' +
+      U.ic('edit', 15) + ' 用这段文字写</button>' +
       (p.url ? '<button class="btn btn-soft btn-block" data-act="open-url" data-url="' + esc(p.url) + '">' + U.ic('external', 15) + ' 打开原帖</button>' : '') +
       '<button class="btn btn-ghost btn-block" data-act="copy" data-text="' + esc(String(p.text || '')) + '">复制这段文字</button>';
     openSheet(html, { title: '这条帖子', foot: foot });
@@ -3854,6 +3857,14 @@
         var tp = topicCache.data && topicCache.data.items && topicCache.data.items[Number(t.dataset.idx)];
         if (!tp) break;
         openPostSheet(tp);
+        break;
+      }
+
+      case 'post-parse': {
+        var pp = topicCache.data && topicCache.data.items && topicCache.data.items[Number(t.dataset.idx)];
+        if (!pp || !pp.url) { toast('这条帖子没有可解析的原帖链接'); break; }
+        closeSheet();
+        await parseAndGo(pp.url, String(pp.text || '').slice(0, 40));
         break;
       }
 

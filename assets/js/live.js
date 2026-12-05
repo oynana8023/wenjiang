@@ -2170,6 +2170,70 @@ window.WJLive = (function () {
     return { items: items, header: { title: word, talkCount: Number((d.data && d.data.cardlistInfo && d.data.cardlistInfo.total) || 0) } , from: '微博实时' };
   }
 
+  /* 非微博/头条的话题，平台自己的搜索接口大多要登录或签名。
+     用 Bing 新闻 RSS（Firecrawl 服务端取）补一层「相关报道」，
+     至少点开话题能看到此刻真有内容，而不是一个空框。 */
+  async function newsPosts(kw, n) {
+    var word = String(kw || '').replace(/^#+|#+$/g, '').trim();
+    if (!word) throw new Error('没有话题词');
+    var q = word.length > 18 ? word.slice(0, 18) : word;
+    var tries = [q];
+    if (q.length > 10) tries.push(q.slice(0, 10));
+    var items = [];
+    for (var t = 0; t < tries.length && !items.length; t++) {
+      var target = 'https://www.bing.com/news/search?q=' + encodeURIComponent(tries[t]) + '&format=rss';
+      var raw = await postJSON('https://api.firecrawl.dev/v1/scrape', { url: target, formats: ['rawHtml'] }, 18000);
+      var r = JSON.parse(raw);
+      var xml = (r && r.data && r.data.rawHtml) || '';
+      if (!xml) continue;
+      var blocks = xml.match(/<item>[\s\S]*?<\/item>/g) || [];
+      for (var i = 0; i < blocks.length && items.length < (n || 12); i++) {
+        var b = blocks[i];
+        var tm = b.match(/<title>([\s\S]*?)<\/title>/);
+        var lm = b.match(/<link>([\s\S]*?)<\/link>/);
+        var dm = b.match(/<description>([\s\S]*?)<\/description>/);
+        var pm = b.match(/<pubDate>([\s\S]*?)<\/pubDate>/);
+        var title = plainText(tm && tm[1] || '');
+        var link = String(lm && lm[1] || '').trim();
+        var um = link.match(/[?&]url=([^&]+)/);
+        if (um) { try { link = decodeURIComponent(um[1]); } catch (e) { /* ignore */ } }
+        var desc = plainText(dm && dm[1] || '');
+        if (!title || !link) continue;
+        items.push({
+          id: '',
+          url: link,
+          author: '相关报道',
+          avatar: '',
+          at: pm && pm[1] ? (Date.parse(pm[1]) || 0) : 0,
+          text: (desc && desc.length > 18 ? desc : title).slice(0, 400),
+          images: [],
+          pics: 0,
+          likes: 0,
+          comments: 0
+        });
+      }
+    }
+    if (!items.length) throw new Error('这个话题暂时没有相关报道');
+    return { items: items, header: { title: word, label: '这个话题的相关报道', talkCount: items.length }, from: '相关报道' };
+  }
+
+  async function zhihuTopic(kw, n) {
+    var word = String(kw || '').replace(/^#+|#+$/g, '').trim();
+    var list = await zhihuHotList();
+    var hit = null;
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].title === word || (list[i].title && (list[i].title.indexOf(word) >= 0 || word.indexOf(list[i].title) >= 0))) { hit = list[i]; break; }
+    }
+    if (!hit) throw new Error('这个问题不在当前知乎热榜里');
+    var text = clean(hit.excerpt || '');
+    if (text.length < 30) throw new Error('知乎只给了很短的摘要');
+    return {
+      items: [{ id: hit.id, url: 'https://www.zhihu.com/question/' + hit.id, author: '知乎热榜', avatar: '', at: 0, text: text, images: [], pics: 0, likes: 0, comments: 0 }],
+      header: { title: hit.title, label: '知乎热榜里的回答摘要', talkCount: 1 },
+      from: '知乎热榜'
+    };
+  }
+
   async function topic(src, id, title, n, opts) {
     src = src || 'weibo';
     var budget = (opts && opts.budget) || 12000;
@@ -2204,6 +2268,12 @@ window.WJLive = (function () {
     /* 第二梯队：微博镜像。只有文字（微博的图在镜像里被换成了「[图片]」），
        所以配了解析服务时不让它抢——先让服务端那条跑，它挂了才用镜像。 */
     var fallback = [];
+    if (src === 'zhihu' && String(title || '').trim()) {
+      fallback.push({ label: '知乎热榜', run: function () { return zhihuTopic(title, n); } });
+    }
+    if (src !== 'weibo' && src !== 'toutiao' && String(title || '').trim()) {
+      fallback.push({ label: '相关报道', run: function () { return newsPosts(title, n); } });
+    }
     if (src === 'weibo' && String(title || '').trim()) {
       fallback.push({
         label: '微博实时',
@@ -3678,6 +3748,8 @@ window.WJLive = (function () {
     pxOrder: pxOrder,
     clearHotMemo: clearHotMemo,
     ttTopicLive: ttTopicLive,
+    newsPosts: newsPosts,
+    zhihuTopic: zhihuTopic,
     topicId: topicId,
     topicSnapshot: topicSnapshot,
     warmTopics: warmTopics,
