@@ -6,7 +6,7 @@
 
   var D = window.WJData, E = window.WJEngine, L = window.WJLive, U = window.WJUI, C = window.WJCreate;
 
-  var VERSION = 'v3.12.11';
+  var VERSION = 'v3.12.12';
   var DAILY = 20;
   var KEY = 'wj.v2';
 
@@ -2238,7 +2238,7 @@
       esc(list.join('\n')) + '</textarea></div>' +
       '<div class="field mt-s"><div class="field-head"><span class="lbl">访问口令</span></div>' +
       '<input data-field="parsekey" value="' + esc(key) + '" spellcheck="false" placeholder="可留空"></div>' +
-      '<div class="field-foot"><span class="muted">留空时使用内置公共解析服务（Firecrawl）</span></div>' +
+      '<div class="field-foot"><span class="muted">内置公共解析链接已填好，免 Key 可直接用；也可以换成自己的 Worker。</span></div>' +
       '<div id="parse-test" class="mstat"></div>';
     openSheet(html, {
       title: '解析服务',

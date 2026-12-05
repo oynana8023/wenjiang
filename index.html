@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 文匠 AI · 单文件构建 2026-12-05T06:45:46.343Z · 源文件见 src/ 与 assets/ -->
+<!-- 文匠 AI · 单文件构建 2026-12-05T08:10:09.897Z · 源文件见 src/ 与 assets/ -->
 <html lang="zh-CN" data-theme="light" data-skin="glass">
 <head>
 <meta charset="UTF-8">
@@ -15312,9 +15312,10 @@ window.WJLive = (function () {
      用户也可以在「我的 → 解析服务」填自己的 Worker / VPS，填了就以用户的为准。
      解析时并行探活、谁先返回用谁，一条挂了不影响另一条；默认节点若哪天不可用，
      probe 探活 + deadMap 冷却会自动跳过它，不会一直拖时间。 */
-  /* 旧的内置节点（app.workbuddy.host）已经过期，所有请求都返回 404。
-     不再把失效地址塞给用户；留空时直接走下面的公共阅读器。 */
-  var CLOUD_DEFAULT = '';
+  /* 旧的内置节点（app.workbuddy.host）已经过期，整站返回 404，不能再填回去。
+     换成一个同样免 Key、公开、带 CORS 的解析链接：cors.tools/read 会把网页转成正文 JSON，
+     浏览器可以直接取。地址就显示在「我的 → 解析服务」里，用户也可以随时换成自己的 Worker。 */
+  var CLOUD_DEFAULT = 'https://cors.tools/read';
   var CLOUD_CODE = '';
   var LEGACY_CLOUD = 'https://ae4456e3164821b38.app.workbuddy.host';
   var BASES_KEY = 'wj.parse.bases';
@@ -15363,6 +15364,15 @@ window.WJLive = (function () {
     return one ? [one] : (CLOUD_DEFAULT ? [CLOUD_DEFAULT] : []);
   }
 
+  function isLinkReader(b) {
+    return /^https?:\/\/cors\.tools\/read\/?$/i.test(String(b || '').trim());
+  }
+
+  /* 只给 /api/* 这种自建服务用的地址：公共阅读链接不支持这些接口 */
+  function serviceBases() {
+    return parseBases().filter(function (b) { return !isLinkReader(b); });
+  }
+
   function setParseBases(list) {
     var arr = [];
     (list || []).forEach(function (x) {
@@ -15404,6 +15414,9 @@ window.WJLive = (function () {
   /* 探活：不只看 /api/health，404 之后再去看一眼根路径到底是什么，
      这样界面才能说清「403 是被人挡住」还是「这地址压根不是解析服务」。 */
   async function probeBase(base, ms) {
+    if (isLinkReader(base)) {
+      return { base: base, ok: true, ms: 0, at: Date.now(), version: '', runtime: 'reader', status: 200, hint: 'reader', error: '' };
+    }
     var k = base || '(same)';
     var c = probeCache[k];
     if (c && Date.now() - c.at < PROBE_TTL) return c;
@@ -15467,7 +15480,17 @@ window.WJLive = (function () {
     probeCache = {};
   }
 
+  async function readWithLink(base, url, minLen, ms, title) {
+    var target = String(base).replace(/\/+$/, '') + '?url=' + encodeURIComponent(url) + '&format=json';
+    var body = await getText(target, ms || 20000, { headers: { Accept: 'application/json' } });
+    var d = JSON.parse(body);
+    var text = clean((d && (d.text || d.content || d.markdown)) || '');
+    if (text.length < minLen) throw new Error('正文只有 ' + text.length + ' 字');
+    return { title: (d && d.title) || title || '', text: text.slice(0, 12000), chars: text.length, images: (d && d.images) || [], via: '公共解析链接' };
+  }
+
   async function callBase(base, url, minLen, ms, title) {
+    if (isLinkReader(base)) return readWithLink(base, url, minLen, ms, title);
     var d = await getJSON(apiUrl(base, '/api/parse', { url: url, title: title || '' }), ms || 22000);
     if (!d) throw new Error('返回为空');
     if (!d.ok) {
@@ -15544,7 +15567,7 @@ window.WJLive = (function () {
   async function meta(url, srcId) {
     var hit = readMetaCache(url);
     if (hit) return hit;
-    var bases = parseBases();
+    var bases = serviceBases();
     try {
       if (await hasServer()) {
         var d0 = await callMeta('', url, srcId, 20000);
@@ -15926,7 +15949,7 @@ window.WJLive = (function () {
        内置公共节点（app.workbuddy.host）带 CORS、带 sharecode 即可用，
        服务端已能抓实时榜（头条官方接口补了 Referer），所以静态站先走它拿实时数据；
        节点不可达再退回浏览器直连竞速。 */
-    if (CLOUD_DEFAULT) {
+    if (CLOUD_DEFAULT && !isLinkReader(CLOUD_DEFAULT)) {
       try {
         var url = apiUrl(CLOUD_DEFAULT, '/api/hot', { src: id });
         if (force) url += '&force=1';
@@ -17447,7 +17470,7 @@ window.WJLive = (function () {
   async function topic(src, id, title, n, opts) {
     src = src || 'weibo';
     var budget = (opts && opts.budget) || 12000;
-    var bases = parseBases().filter(function (b) { return !isBaseDead(b); });
+    var bases = serviceBases().filter(function (b) { return !isBaseDead(b); });
     if (await hasServer()) bases = [''].concat(bases);
 
     var deadline = Date.now() + budget;
@@ -17555,7 +17578,7 @@ window.WJLive = (function () {
     if (/^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$/.test(h)) {
       return (location.origin || '') + '/api/img?u=' + encodeURIComponent(s);
     }
-    var bases = parseBases();
+    var bases = serviceBases();
     if (!bases.length) return s;
     return bases[0].replace(/\/+$/, '') + '/api/img?u=' + encodeURIComponent(s);
   }
@@ -18926,6 +18949,8 @@ window.WJLive = (function () {
     parseBase: parseBase,
     setParseBase: setParseBase,
     parseBases: parseBases,
+    serviceBases: serviceBases,
+    isLinkReader: isLinkReader,
     setParseBases: setParseBases,
     parseKey: parseKey,
     setParseKey: setParseKey,
@@ -21599,7 +21624,7 @@ window.WJCreate = (function () {
 
   var D = window.WJData, E = window.WJEngine, L = window.WJLive, U = window.WJUI, C = window.WJCreate;
 
-  var VERSION = 'v3.12.11';
+  var VERSION = 'v3.12.12';
   var DAILY = 20;
   var KEY = 'wj.v2';
 
@@ -23831,7 +23856,7 @@ window.WJCreate = (function () {
       esc(list.join('\n')) + '</textarea></div>' +
       '<div class="field mt-s"><div class="field-head"><span class="lbl">访问口令</span></div>' +
       '<input data-field="parsekey" value="' + esc(key) + '" spellcheck="false" placeholder="可留空"></div>' +
-      '<div class="field-foot"><span class="muted">留空时使用内置公共解析服务（Firecrawl）</span></div>' +
+      '<div class="field-foot"><span class="muted">内置公共解析链接已填好，免 Key 可直接用；也可以换成自己的 Worker。</span></div>' +
       '<div id="parse-test" class="mstat"></div>';
     openSheet(html, {
       title: '解析服务',
