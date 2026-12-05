@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 文匠 AI · 单文件构建 2026-12-05T08:27:16.417Z · 源文件见 src/ 与 assets/ -->
+<!-- 文匠 AI · 单文件构建 2026-12-05T09:10:25.876Z · 源文件见 src/ 与 assets/ -->
 <html lang="zh-CN" data-theme="light" data-skin="glass">
 <head>
 <meta charset="UTF-8">
@@ -2835,6 +2835,12 @@ button.row:active .ri {
   border-radius: var(--r-xs);
   border: 1px solid var(--line);
 }
+
+.pv-imgs.one { grid-template-columns: 1fr; }
+.pv-imgs.one img {
+  aspect-ratio: 16 / 9;
+  max-height: 300px;
+}
 /* =============================================================================
    创作流：步骤 / 任务卡 / 证据 / 成稿预览 / 视频与素材 / 模型设置
    ============================================================================= */
@@ -3666,6 +3672,24 @@ button.row:active .ri {
 }
 
 /* 话题 / 选题 */
+.tp-imgs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 10px;
+}
+.tp-imgs.one { grid-template-columns: 1fr; }
+.tp-imgs img {
+  width: 100%;
+  height: 96px;
+  object-fit: cover;
+  border-radius: 8px;
+  background: var(--surface-3);
+  border: 1px solid var(--line);
+  display: block;
+}
+.tp-imgs.one img { height: 168px; }
+
 .tp,
 .topic-box {
   border: 1px solid var(--line);
@@ -16097,11 +16121,27 @@ window.WJLive = (function () {
 
   /* Markdown → 纯文本 + 图片地址。抓回来是 "# 标题\n\n正文![](图)" 这种，
      直接喂给改写提示词会带一堆 # 和 **，先转干净。 */
+  /* 页面里的 logo、头像、16×16 跟踪像素、二维码经常排在正文图前面，
+     直接取前 8 张会把真正的配图挤掉。按尺寸和文件名先筛一遍。 */
+  function imgOk(u) {
+    var s = String(u || '').trim();
+    if (!s || /^data:/i.test(s) || /^</.test(s) || /Base64-Image|placeholder/i.test(s)) return false;
+    if (!/^https?:\/\//i.test(s)) return false;
+    if (/\.svg(?:[?#]|$)/i.test(s)) return false;
+    if (/logo|avatar|favicon|spacer|blank\.|pixel|tracking|qrcode|qr_code|wx_qr|emoji|icon\/|statics\/|fluent-icons/i.test(s)) return false;
+    var w = s.match(/[?&](?:w|width)=(\d+)/i);
+    var h = s.match(/[?&](?:h|height)=(\d+)/i);
+    if (w && Number(w[1]) < 200) return false;
+    if (h && Number(h[1]) < 140) return false;
+    if (/\/w\/\d{1,2}\/|\/s\/\d{1,2}\/|_\d{1,2}x\d{1,2}\.(?:png|jpg|jpeg|webp)$/i.test(s)) return false;
+    return true;
+  }
+
   function mdToText(md) {
     var imgs = [];
     var t = String(md || '');
     t = t.replace(/!\[[^\]]*\]\(([^)\s]+)[^)]*\)/g, function (_, u) {
-      if (u && !/^data:/.test(u) && imgs.indexOf(u) < 0) imgs.push(u);
+      if (imgOk(u) && imgs.indexOf(u) < 0) imgs.push(u);
       return '';
     });
     t = t.replace(/\[([^\]]*)\]\(([^)\s]+)[^)]*\)/g, '$1');
@@ -16133,6 +16173,15 @@ window.WJLive = (function () {
       if (at > -1) start = raw.slice(0, at).split('\n').length - 1;
     }
     var body = lines.slice(start > -1 ? start + 1 : 0);
+    /* 不少站点的正文前面还挂着「首页 \ 频道 \ 栏目」面包屑和发布时间，
+       从第一段真正的正文（够长且带中文标点）开始，前面的导航整段丢掉。 */
+    var cutTop = 0;
+    for (var q = 0; q < Math.min(body.length, 24); q++) {
+      var bq = body[q].replace(/\s+/g, ' ');
+      if (bq.length >= 40 && /[，。！？；]/.test(bq)) { cutTop = q; break; }
+      if (/^(首页|所在位置|发布时间|来源[:：]|编辑[:：]|责任编辑|上一篇|下一篇)/.test(bq.trim())) { cutTop = q + 1; continue; }
+    }
+    if (cutTop > 0) body = body.slice(cutTop);
     var stop = /^(举报|评论\s*\d+\s*$|相关推荐|推荐阅读|热门推荐|大家都在看|延伸阅读|今日头条推荐引擎|编辑[:：]|责编[:：]|免责声明)/;
     var cut = body.length;
     for (var k = 0; k < body.length; k++) {
@@ -17491,10 +17540,13 @@ window.WJLive = (function () {
         var dm = b.match(/<description>([\s\S]*?)<\/description>/);
         var pm = b.match(/<pubDate>([\s\S]*?)<\/pubDate>/);
         var title = plainText(tm && tm[1] || '');
-        var link = String(lm && lm[1] || '').trim();
+        var link = String(lm && lm[1] || '').replace(/&amp;/g, '&').trim();
         var um = link.match(/[?&]url=([^&]+)/);
         if (um) { try { link = decodeURIComponent(um[1]); } catch (e) { /* ignore */ } }
         var desc = plainText(dm && dm[1] || '');
+        var im = b.match(/<News:Image>([\s\S]*?)<\/News:Image>/i);
+        var cover = im ? String(im[1] || '').replace(/&amp;/g, '&').trim() : '';
+        if (cover) cover = cover.replace(/^http:/, 'https:');
         if (!title || !link) continue;
         items.push({
           id: '',
@@ -17503,8 +17555,8 @@ window.WJLive = (function () {
           avatar: '',
           at: pm && pm[1] ? (Date.parse(pm[1]) || 0) : 0,
           text: (desc && desc.length > 18 ? desc : title).slice(0, 400),
-          images: [],
-          pics: 0,
+          images: cover ? [cover] : [],
+          pics: cover ? 1 : 0,
           likes: 0,
           comments: 0
         });
@@ -17646,15 +17698,18 @@ window.WJLive = (function () {
   function imgUrl(u) {
     var s = String(u || '');
     if (!s) return '';
-    if (!/sinaimg\.cn|weibocdn\.com|sina\.com\.cn/i.test(s)) return s;
+    /* 这些站点的图默认带防盗链，浏览器直接 <img> 会 403；
+       统一走新浪同源转发或 images.weserv.nl 这类图片代理。 */
+    if (!/sinaimg\.cn|weibocdn\.com|sina\.com\.cn|gtimg\.com|qpic\.cn|zhimg\.com|byteimg\.com|hdslb\.com|xiaohongshu\.com|douyinpic\.com|baidu\.com|bdimg\.com|pstatp\.com|toutiaoimg\.com/i.test(s)) return s;
     var h = (typeof location !== 'undefined' && location.hostname) || '';
     /* 页面本身就跑在解析服务上（localhost / 自建域名）：同源转发，别绕公网 */
     if (/^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$/.test(h)) {
       return (location.origin || '') + '/api/img?u=' + encodeURIComponent(s);
     }
     var bases = serviceBases();
-    if (!bases.length) return s;
-    return bases[0].replace(/\/+$/, '') + '/api/img?u=' + encodeURIComponent(s);
+    if (bases.length) return bases[0].replace(/\/+$/, '') + '/api/img?u=' + encodeURIComponent(s);
+    /* 没配自建服务时，不能把防盗链图直接丢回浏览器；用公共图片代理兜一层。 */
+    return 'https://images.weserv.nl/?url=' + encodeURIComponent(s) + '&w=900';
   }
 
   async function parseLink(raw, onStep, hintTitle) {
@@ -21700,7 +21755,7 @@ window.WJCreate = (function () {
 
   var D = window.WJData, E = window.WJEngine, L = window.WJLive, U = window.WJUI, C = window.WJCreate;
 
-  var VERSION = 'v3.12.14';
+  var VERSION = 'v3.12.15';
   var DAILY = 20;
   var KEY = 'wj.v2';
 
@@ -23292,12 +23347,13 @@ window.WJCreate = (function () {
     if (p.at) meta.push(fmtPublished(p.at) || U.fmtTime(p.at));
     if (p.likes) meta.push('赞 ' + U.fmtHot(p.likes));
     if (p.comments) meta.push('评 ' + U.fmtHot(p.comments));
+    var picN = (p.images || []).length;
     var pics = (p.images || []).map(function (u) {
       return '<img src="' + esc(L.imgUrl(u)) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">';
     }).join('');
     var html = '<div class="pv-meta">' + esc(meta.join(' · ')) + '</div>' +
       '<div class="pv-text">' + esc(String(p.text || '')).replace(/\n/g, '<br>') + '</div>' +
-      (pics ? '<div class="pv-imgs">' + pics + '</div>' : '') +
+      (pics ? '<div class="pv-imgs' + (picN === 1 ? ' one' : '') + '">' + pics + '</div>' : '') +
       (!pics && p.pics
         ? '<div class="sec-sub" style="margin-top:10px">原帖还有 ' + p.pics + ' 张图，这里只同步了文字；点下面「打开原帖」看图。</div>'
         : '');

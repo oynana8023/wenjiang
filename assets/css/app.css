@@ -2800,6 +2800,12 @@ button.row:active .ri {
   border-radius: var(--r-xs);
   border: 1px solid var(--line);
 }
+
+.pv-imgs.one { grid-template-columns: 1fr; }
+.pv-imgs.one img {
+  aspect-ratio: 16 / 9;
+  max-height: 300px;
+}
 /* =============================================================================
    创作流：步骤 / 任务卡 / 证据 / 成稿预览 / 视频与素材 / 模型设置
    ============================================================================= */
@@ -3631,6 +3637,24 @@ button.row:active .ri {
 }
 
 /* 话题 / 选题 */
+.tp-imgs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 10px;
+}
+.tp-imgs.one { grid-template-columns: 1fr; }
+.tp-imgs img {
+  width: 100%;
+  height: 96px;
+  object-fit: cover;
+  border-radius: 8px;
+  background: var(--surface-3);
+  border: 1px solid var(--line);
+  display: block;
+}
+.tp-imgs.one img { height: 168px; }
+
 .tp,
 .topic-box {
   border: 1px solid var(--line);

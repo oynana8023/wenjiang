@@ -6,7 +6,7 @@
 
   var D = window.WJData, E = window.WJEngine, L = window.WJLive, U = window.WJUI, C = window.WJCreate;
 
-  var VERSION = 'v3.12.14';
+  var VERSION = 'v3.12.15';
   var DAILY = 20;
   var KEY = 'wj.v2';
 
@@ -1598,12 +1598,13 @@
     if (p.at) meta.push(fmtPublished(p.at) || U.fmtTime(p.at));
     if (p.likes) meta.push('赞 ' + U.fmtHot(p.likes));
     if (p.comments) meta.push('评 ' + U.fmtHot(p.comments));
+    var picN = (p.images || []).length;
     var pics = (p.images || []).map(function (u) {
       return '<img src="' + esc(L.imgUrl(u)) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">';
     }).join('');
     var html = '<div class="pv-meta">' + esc(meta.join(' · ')) + '</div>' +
       '<div class="pv-text">' + esc(String(p.text || '')).replace(/\n/g, '<br>') + '</div>' +
-      (pics ? '<div class="pv-imgs">' + pics + '</div>' : '') +
+      (pics ? '<div class="pv-imgs' + (picN === 1 ? ' one' : '') + '">' + pics + '</div>' : '') +
       (!pics && p.pics
         ? '<div class="sec-sub" style="margin-top:10px">原帖还有 ' + p.pics + ' 张图，这里只同步了文字；点下面「打开原帖」看图。</div>'
         : '');
