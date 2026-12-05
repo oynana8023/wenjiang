@@ -6,7 +6,7 @@
 
   var D = window.WJData, E = window.WJEngine, L = window.WJLive, U = window.WJUI, C = window.WJCreate;
 
-  var VERSION = 'v3.12.4';
+  var VERSION = 'v3.12.5';
   var DAILY = 20;
   var KEY = 'wj.v2';
 
@@ -2241,11 +2241,12 @@
       '<div id="parse-test" class="mstat"></div>';
     openSheet(html, {
       title: '解析服务',
-      foot: '<button class="btn btn-primary btn-block" data-act="save-parse">保存并检测</button>' +
-        '<div class="dock-row" style="margin-top:8px">' +
-        '<button class="btn btn-soft" style="flex:1" data-act="test-parse">只检测</button>' +
-        '<button class="btn" style="flex:1;background:var(--surface-2);color:var(--ink-2)" data-act="reset-parse">清空地址</button>' +
-        '</div>'
+      foot: '<div class="sheet-actions">' +
+        '<button class="btn btn-primary btn-block" data-act="save-parse">保存并检测</button>' +
+        '<div class="sheet-action-row">' +
+        '<button class="btn btn-soft" data-act="test-parse">只检测</button>' +
+        '<button class="btn btn-ghost" data-act="reset-parse">清空地址</button>' +
+        '</div></div>'
     });
   }
 
@@ -2270,7 +2271,7 @@
   function parseTestHtml(rows) {
     if (!rows || !rows.length) return '<div class="sec-sub">没有可检测的地址</div>';
     return rows.map(function (r) {
-      var name = r.base || '站内同源';
+      var name = rows.length === 1 ? '当前服务地址' : (r.base || '站内同源');
       var ok = !!r.ok;
       var self = r.base && r.base.replace(/\/+$/, '') === location.origin;
       var tail = ok
@@ -2471,24 +2472,27 @@
       : offline ? '解析服务没连上，不是这一页的问题。'
       : (msg && msg !== '这个链接没取到正文') ? msg : '服务器连上了，但这一页没把正文交出来。';
 
+    var foot = '';
+    if (hint) {
+      foot += '<button class="btn btn-primary btn-block" data-act="title-write" data-title="' + esc(hint) + '">' +
+        U.ic('edit', 16) + ' 就用这个标题写</button>';
+    }
+    var minor = '';
+    if (lastFail) minor += '<button class="btn btn-soft" data-act="retry-parse">' + U.ic('refresh', 16) + ' 再试一次</button>';
+    if (err && err.url) minor += '<button class="btn btn-ghost" data-act="copy" data-text="' + esc(err.url) + '">' + U.ic('copy', 15) + ' 只复制链接</button>';
+    if (minor) foot += '<div class="sheet-action-row">' + minor + '</div>';
+    if (noCh || deadBase || offline) {
+      foot += '<button class="btn ' + (hint ? 'btn-soft' : 'btn-primary') + ' btn-block" data-act="parse-service">' + U.ic('wand', 15) + ' ' +
+        (noCh ? '去配置解析服务' : '去检测解析服务') + '</button>';
+    }
+    foot += '<button class="btn btn-ghost btn-block" data-act="to-text">改成粘贴全文</button>';
+
     openSheet(
       '<p>' + esc(lead) + '</p>' +
       '<div class="note mt-s">' + U.ic('info', 14) + '<div>' + why + '</div></div>' + detail,
       {
         title: '这个链接没取到正文',
-        foot: (hint
-            ? '<button class="btn btn-primary btn-block" data-act="title-write" data-title="' + esc(hint) + '">' +
-              U.ic('edit', 16) + ' 就用这个标题写</button>'
-            : '') +
-          (lastFail
-            ? '<button class="btn btn-soft btn-block" data-act="retry-parse">' + U.ic('refresh', 16) + ' 再试一次</button>'
-            : '') +
-          (err && err.url
-            ? '<button class="btn btn-ghost btn-block" data-act="copy" data-text="' + esc(err.url) + '">' + U.ic('copy', 15) + ' 只复制链接</button>'
-            : '') +
-          (noCh || deadBase || offline ? '<button class="btn btn-primary btn-block" data-act="parse-service">' + U.ic('wand', 15) + ' ' +
-            (noCh ? '去配置解析服务' : '去检测解析服务') + '</button>' : '') +
-          '<button class="btn btn-ghost btn-block" data-act="to-text">改成粘贴全文（照样能改写）</button>'
+        foot: '<div class="sheet-actions">' + foot + '</div>'
       }
     );
   }

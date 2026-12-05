@@ -5542,6 +5542,25 @@ html[data-vt] .view > * {
   justify-content: center;
 }
 
+/* 多操作弹层：主操作独占一行，次操作两两并排，避免按钮互相压住 */
+.sheet-foot > .sheet-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  width: 100%;
+}
+
+.sheet-action-row {
+  display: flex;
+  gap: var(--sp-2);
+}
+
+.sheet-action-row .btn {
+  flex: 1 1 0;
+  min-width: 0;
+  width: auto;
+}
+
 /* 桌面断点 */
 @media (min-width: 1180px) {
   /* 通用：紧版式页放宽，表单不再挤在 720 里 */
