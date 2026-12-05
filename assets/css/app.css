@@ -1744,9 +1744,17 @@ button.row:active .ri {
 .sheet-foot {
   flex: none;
   display: flex;
+  flex-wrap: wrap;
   gap: var(--sp-2);
   padding: var(--sp-3) var(--sp-5) var(--sp-5);
   border-top: 1px solid var(--line);
+}
+
+/* 弹层底部按钮：整行按钮和双列行各自占满一行，窄屏不会把第三个按钮挤出屏幕 */
+.sheet-foot > .row2,
+.sheet-foot > .btn-block {
+  flex: 1 1 100%;
+  min-width: 0;
 }
 
 .backdrop {

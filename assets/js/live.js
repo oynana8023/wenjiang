@@ -543,6 +543,24 @@ window.WJLive = (function () {
     return normList(await getJSON(AGG + '/' + id, 6000));
   }
 
+  /* 热榜直连全挂时，用免 Key 的 Firecrawl 去抓同一份 codelife 榜单。
+     它从服务端发起，不受浏览器跨域和本地网络拦截影响。 */
+  var FC_HOT = {
+    weibo: 'KqndgxeLl9', zhihu: 'mproPpoq6O', douyin: 'DpQvNABoNE',
+    baidu: 'Jb0vmloB1G', bilibili: '74KvxwokxM', '36kr': 'Q1Vd5Ko85R',
+    ithome: '74Kvx59dkx', toutiao: 'x9ozB4KoXb'
+  };
+
+  async function hotCodelifeFC(id) {
+    var target = CODELIFE + '&id=' + encodeURIComponent(id) + '&_t=' + Date.now();
+    var raw = await postJSON('https://api.firecrawl.dev/v1/scrape', { url: target, formats: ['markdown'] }, 16000);
+    var r = JSON.parse(raw);
+    var md = (r && r.data && r.data.markdown) || '';
+    var a = md.indexOf('{'), b = md.lastIndexOf('}');
+    if (a < 0 || b <= a) throw new Error('热榜返回为空');
+    return normList(JSON.parse(md.slice(a, b + 1)));
+  }
+
   function runProv(r, id) {
     if (r.k === '60s') return hot60(r.p);
     if (r.k === 'codelife') return hotCodelife(r.p);
@@ -643,7 +661,10 @@ window.WJLive = (function () {
     if (!got && slow.length) {
       got = await raceList(slow.map(function (r) {
         return { label: '聚合镜像', run: function () { return runProv(r, id); } };
-      }), 5000);
+      }), 5000).catch(function () { return null; });
+    }
+    if (!got && FC_HOT[id]) {
+      got = await raceList([{ label: '公共热榜', run: function () { return hotCodelifeFC(FC_HOT[id]); } }], 16000).catch(function () { return null; });
     }
     if (!got) throw new Error('实时通道都没返回');
     return got.list;
@@ -2077,6 +2098,48 @@ window.WJLive = (function () {
     return null;
   }
 
+  /* 微博话题实时抓取：m.weibo.cn 的搜索接口要访客 Cookie，浏览器拿不到；
+     让 Firecrawl 从服务端去取 JSON，再把 mblog 转成和镜像一致的结构。 */
+  async function weiboSearchFC(kw, n) {
+    var word = String(kw || '').replace(/^#+|#+$/g, '').trim();
+    if (!word) throw new Error('没有话题词');
+    var target = 'https://m.weibo.cn/api/container/getIndex?containerid=100103type%3D1%26q%3D' + encodeURIComponent(word);
+    var raw = await postJSON('https://api.firecrawl.dev/v1/scrape', { url: target, formats: ['markdown'] }, 18000);
+    var r = JSON.parse(raw);
+    var md = (r && r.data && r.data.markdown) || '';
+    var a = md.indexOf('{'), b = md.lastIndexOf('}');
+    if (a < 0 || b <= a) throw new Error('微博返回为空');
+    var d = JSON.parse(md.slice(a, b + 1));
+    if (!d || d.ok !== 1) throw new Error('微博接口没有返回内容');
+    var cards = (d.data && d.data.cards) || [];
+    var items = [];
+    for (var i = 0; i < cards.length && items.length < (n || 12); i++) {
+      var mb = cards[i].mblog;
+      if (!mb) continue;
+      var text = plainText(mb.text || '');
+      if (text.length < 12) continue;
+      var imgs = [];
+      (mb.pics || []).forEach(function (p) {
+        var u = (p.large && p.large.url) || p.url || '';
+        if (u) imgs.push(String(u).replace(/^http:/, 'https:'));
+      });
+      items.push({
+        id: String(mb.id || mb.bid || ''),
+        url: mb.id ? 'https://m.weibo.cn/detail/' + mb.id : '',
+        author: (mb.user && mb.user.screen_name) || '微博网友',
+        avatar: (mb.user && (mb.user.avatar_hd || mb.user.profile_image_url)) || '',
+        at: mb.created_at ? Date.parse(mb.created_at) || 0 : 0,
+        text: text,
+        images: imgs.slice(0, 4),
+        pics: (mb.pics || []).length,
+        likes: Number(mb.attitudes_count || 0),
+        comments: Number(mb.comments_count || 0)
+      });
+    }
+    if (!items.length) throw new Error('微博话题下没有可读帖子');
+    return { items: items, header: { title: word, talkCount: Number((d.data && d.data.cardlistInfo && d.data.cardlistInfo.total) || 0) } , from: '微博实时' };
+  }
+
   async function topic(src, id, title, n, opts) {
     src = src || 'weibo';
     var budget = (opts && opts.budget) || 12000;
@@ -2112,6 +2175,10 @@ window.WJLive = (function () {
        所以配了解析服务时不让它抢——先让服务端那条跑，它挂了才用镜像。 */
     var fallback = [];
     if (src === 'weibo' && String(title || '').trim()) {
+      fallback.push({
+        label: '微博实时',
+        run: function () { return weiboSearchFC(title, n); }
+      });
       fallback.push({
         label: '微博镜像',
         run: function () { return weiboRssTopic(title, n, Math.max(10000, Math.min(16000, deadline - Date.now()))); }
