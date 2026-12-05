@@ -3653,7 +3653,7 @@ button.row:active .ri {
   border: 1px solid var(--line);
   display: block;
 }
-.tp-imgs.one img { height: 168px; }
+.tp-imgs.one img { height: 120px; }
 
 .tp,
 .topic-box {

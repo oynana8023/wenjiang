@@ -6,7 +6,7 @@
 
   var D = window.WJData, E = window.WJEngine, L = window.WJLive, U = window.WJUI, C = window.WJCreate;
 
-  var VERSION = 'v3.12.15';
+  var VERSION = 'v3.12.16';
   var DAILY = 20;
   var KEY = 'wj.v2';
 
@@ -2506,16 +2506,22 @@
     );
   }
 
-  async function parseAndGo(url, title) {
+  async function parseAndGo(url, title, extraImages) {
     toast('正在取正文…');
     try {
       var pr = await L.parseLink(url, function (label) { toast('解析中 · ' + label); }, title);
+      /* 有些视频稿/快讯页只剩几十个字，正文里的图也没了；
+         但热榜列表本身带了封面，别让它白抓，合并进来一起展示。 */
+      var imgs = (pr.images || []).slice();
+      (extraImages || []).forEach(function (u) {
+        if (u && imgs.indexOf(u) < 0) imgs.push(u);
+      });
       state.compose.mode = 'text';
       state.compose.text1 = pr.text;
       state.compose.sourceTitle = pr.title || title || '';
       state.compose.sourceUrl = url;
       state.compose.sourceNote = pr.note || '';
-      state.compose.sourceImages = pr.images || [];
+      state.compose.sourceImages = imgs;
       state.compose.sourceVideo = !!pr.video;
       state.result = null;
       go('compose', { nav: 'push' });
@@ -3865,7 +3871,7 @@
         var pp = topicCache.data && topicCache.data.items && topicCache.data.items[Number(t.dataset.idx)];
         if (!pp || !pp.url) { toast('这条帖子没有可解析的原帖链接'); break; }
         closeSheet();
-        await parseAndGo(pp.url, String(pp.text || '').slice(0, 40));
+        await parseAndGo(pp.url, String(pp.text || '').slice(0, 40), pp.images || []);
         break;
       }
 

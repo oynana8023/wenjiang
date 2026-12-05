@@ -852,13 +852,23 @@ window.WJLive = (function () {
       if (at > -1) start = raw.slice(0, at).split('\n').length - 1;
     }
     var body = lines.slice(start > -1 ? start + 1 : 0);
-    /* 不少站点的正文前面还挂着「首页 \ 频道 \ 栏目」面包屑和发布时间，
-       从第一段真正的正文（够长且带中文标点）开始，前面的导航整段丢掉。 */
+    /* 正文前常挂站点导航和栏目条，先按行清掉，再从第一段真正的正文开始。 */
+    var navLine = /^(·\s*)?(首页|要闻|北京|科技|AI|看热点|更多|搜索|网页设置|安装电脑版|内容更精彩|关注|打开APP|下载APP|登录|注册)(\s*·?\s*)$/i;
+    var body2 = [];
+    body.forEach(function (line) {
+      var bq = line.replace(/\s+/g, ' ').trim();
+      if (!bq) return;
+      if (navLine.test(bq)) return;
+      if (/^正在浏览[:：]/.test(bq)) return;
+      if (/^(界面新闻|新浪新闻|腾讯新闻|网易新闻|凤凰网|央视新闻)\s*$/.test(bq)) return;
+      if (/^(Skills服务|服务NEW|网页设置|安装电脑版|内容更精彩)$/i.test(bq)) return;
+      body2.push(line);
+    });
+    body = body2;
     var cutTop = 0;
-    for (var q = 0; q < Math.min(body.length, 24); q++) {
-      var bq = body[q].replace(/\s+/g, ' ');
-      if (bq.length >= 40 && /[，。！？；]/.test(bq)) { cutTop = q; break; }
-      if (/^(首页|所在位置|发布时间|来源[:：]|编辑[:：]|责任编辑|上一篇|下一篇)/.test(bq.trim())) { cutTop = q + 1; continue; }
+    for (var q = 0; q < Math.min(body.length, 60); q++) {
+      var bq2 = body[q].replace(/\s+/g, ' ');
+      if (bq2.length >= 40 && /[，。！？；]/.test(bq2)) { cutTop = q; break; }
     }
     if (cutTop > 0) body = body.slice(cutTop);
     var stop = /^(举报|评论\s*\d+\s*$|相关推荐|推荐阅读|热门推荐|大家都在看|延伸阅读|今日头条推荐引擎|编辑[:：]|责编[:：]|免责声明)/;
@@ -2381,11 +2391,11 @@ window.WJLive = (function () {
        统一走新浪同源转发或 images.weserv.nl 这类图片代理。 */
     if (!/sinaimg\.cn|weibocdn\.com|sina\.com\.cn|gtimg\.com|qpic\.cn|zhimg\.com|byteimg\.com|hdslb\.com|xiaohongshu\.com|douyinpic\.com|baidu\.com|bdimg\.com|pstatp\.com|toutiaoimg\.com/i.test(s)) return s;
     var h = (typeof location !== 'undefined' && location.hostname) || '';
-    /* 页面本身就跑在解析服务上（localhost / 自建域名）：同源转发，别绕公网 */
-    if (/^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$/.test(h)) {
+    var bases = serviceBases();
+    /* 本机若真跑着带 /api/img 的服务，才走同源；GitHub Pages 上没有这条路由。 */
+    if (bases.length && /^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$/.test(h)) {
       return (location.origin || '') + '/api/img?u=' + encodeURIComponent(s);
     }
-    var bases = serviceBases();
     if (bases.length) return bases[0].replace(/\/+$/, '') + '/api/img?u=' + encodeURIComponent(s);
     /* 没配自建服务时，不能把防盗链图直接丢回浏览器；用公共图片代理兜一层。 */
     return 'https://images.weserv.nl/?url=' + encodeURIComponent(s) + '&w=900';
